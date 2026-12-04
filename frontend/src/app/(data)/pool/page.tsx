@@ -91,7 +91,7 @@ function Finding({ snapshot: s, collateral: c }: { snapshot?: PoolSnapshot; coll
         <span className="live-dot size-1.5 rounded-full bg-accent" aria-hidden />
         Live from Avalanche Fuji, block {formatInt(s.blockNumber)}
       </p>
-      <h1 className="mt-3 font-serif text-[clamp(1.9rem,4.2vw,3rem)] font-normal leading-[1.08] tracking-[-0.01em] text-ink text-balance">
+      <h1 className="mt-3 font-serif text-[clamp(1.8rem,3.6vw,2.6rem)] leading-[1.05] text-ink text-balance">
         {c.activeCount === 0
           ? `No active loans right now. The pool holds ${formatUsdc(s.poolValue)} USDC, waiting to fund phones.`
           : `${formatPct(c.freshRatio, 0)} of active loan principal sits on phones that signed a heartbeat on chain in the last 24 hours.`}
