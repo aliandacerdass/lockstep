@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- testOnly lets `adb shell dpm remove-active-admin` drop Device Owner during development. -->
+    <application android:testOnly="true">
+        <!-- Debug builds only. Exported for `adb shell am broadcast`, but guarded by DUMP, which
+             the adb shell user holds and normal apps cannot obtain. -->
+        <receiver
+            android:name=".DebugUnlockReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="com.lockstep.DEBUG_UNLOCK" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

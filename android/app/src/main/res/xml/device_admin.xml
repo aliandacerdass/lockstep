@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<device-admin>
+    <!-- Lock task + user restrictions are Device Owner APIs; no wipe policy is requested, ever. -->
+    <uses-policies>
+        <force-lock />
+    </uses-policies>
+</device-admin>
