@@ -37,6 +37,13 @@ class LockPolicyTest {
         assertEquals(0, LockPolicy.effectiveLevel(LockPolicy.Input(now, view(3), now, now - 1, poolClosed = true)))
     }
 
+    @Test fun poolPaidUntilIsComparedWithChainTimeNotThePhoneClock() {
+        // Phone clock one hour behind: the pool's paidUntil looks "in the future" to the phone only.
+        val paidUntil = now + 600
+        assertEquals(0, LockPolicy.effectiveLevel(LockPolicy.Input(now, view(3), now, paidUntil)))
+        assertEquals(3, LockPolicy.effectiveLevel(LockPolicy.Input(now, view(3), now, paidUntil, chainNowSec = now + 3600)))
+    }
+
     @Test fun noLoanOrNeverReadIsOpen() {
         assertEquals(0, lvl(view(3, loan = 0)))
         assertEquals(0, lvl(null))

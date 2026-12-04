@@ -14,8 +14,18 @@ import java.util.concurrent.TimeUnit
 class ChainClient(private val http: OkHttpClient = defaultHttp) {
     data class Block(val number: Long, val hash: ByteArray)
 
-    fun deviceView(rpc: String, lockRegistry: String, deviceId: ByteArray): DeviceView =
-        Abi.decodeDeviceView(ethCall(rpc, lockRegistry, Abi.call(Abi.SEL_DEVICE_VIEW, deviceId)))
+    /**
+     * Lock state with the level evaluated at `atSec`. The caller supplies the clock (the money
+     * chain's block time): an idle L1 only has the time of its last block.
+     */
+    fun deviceViewAt(rpc: String, lockRegistry: String, deviceId: ByteArray, atSec: Long): DeviceView =
+        Abi.decodeDeviceView(ethCall(rpc, lockRegistry, Abi.call(Abi.SEL_DEVICE_VIEW_AT, deviceId, Hex.word(atSec))))
+
+    /** Timestamp of the chain's latest block (unix seconds). */
+    fun latestTimestamp(rpc: String): Long {
+        val blk = rpc(rpc, "eth_getBlockByNumber", JSONArray().put("latest").put(false)) as JSONObject
+        return BigInteger(blk.getString("timestamp").removePrefix("0x"), 16).toLong()
+    }
 
     fun poolPaidUntil(rpc: String, pool: String, loanId: BigInteger): Long =
         Abi.words(ethCall(rpc, pool, Abi.call(Abi.SEL_PAID_UNTIL, Hex.word(loanId))))[0].toLong()

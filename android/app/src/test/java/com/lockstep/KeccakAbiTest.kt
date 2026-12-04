@@ -17,7 +17,8 @@ class KeccakAbiTest {
     @Test
     fun selectorsMatchKeccak() {
         fun sel(sig: String) = Hex.encode(Keccak.hash256(sig.toByteArray())).substring(2, 10)
-        assertEquals(Abi.SEL_DEVICE_VIEW, sel("deviceView(bytes32)"))
+        assertEquals(Abi.SEL_DEVICE_VIEW_AT, sel("deviceViewAt(bytes32,uint256)"))
+        assertEquals(Abi.SEL_IS_CLOSED, sel("isClosed(uint256)"))
         assertEquals(Abi.SEL_PAID_UNTIL, sel("paidUntil(uint256)"))
         assertEquals(Abi.SEL_AMOUNT_DUE, sel("amountDue(uint256)"))
     }

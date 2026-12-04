@@ -22,13 +22,13 @@ class Config(ctx: Context) {
 
     /** Device chain (LockRegistry + HeartbeatHub). Fuji C-Chain until the LOCKSTEP L1 is live. */
     var deviceRpcUrl: String
-        get() = p.getString("deviceRpcUrl", null) ?: BuildConfig.DEFAULT_RPC_URL
-        set(v) = setOverride("deviceRpcUrl", v, BuildConfig.DEFAULT_RPC_URL)
+        get() = p.getString("deviceRpcUrl", null) ?: BuildConfig.DEFAULT_DEVICE_RPC_URL
+        set(v) = setOverride("deviceRpcUrl", v, BuildConfig.DEFAULT_DEVICE_RPC_URL)
 
     /** Money chain (LockstepPool) on C-Chain. */
     var moneyRpcUrl: String
-        get() = p.getString("moneyRpcUrl", null) ?: BuildConfig.DEFAULT_RPC_URL
-        set(v) = setOverride("moneyRpcUrl", v, BuildConfig.DEFAULT_RPC_URL)
+        get() = p.getString("moneyRpcUrl", null) ?: BuildConfig.DEFAULT_MONEY_RPC_URL
+        set(v) = setOverride("moneyRpcUrl", v, BuildConfig.DEFAULT_MONEY_RPC_URL)
 
     /** EVM chainId of the device chain (goes into the signed heartbeat payload). */
     var deviceChainId: Long

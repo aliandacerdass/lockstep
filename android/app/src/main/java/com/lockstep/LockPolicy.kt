@@ -24,6 +24,8 @@ object LockPolicy {
         val poolPaidUntil: Long?,
         /** Money-chain pool says the loan is closed (covers a lost close notification). */
         val poolClosed: Boolean = false,
+        /** Money-chain block time, the clock `paidUntil` is compared with; the phone clock if unknown. */
+        val chainNowSec: Long = nowSec,
     )
 
     fun effectiveLevel(i: Input): Int {
@@ -33,7 +35,7 @@ object LockPolicy {
         if (i.nowSec - lastRead >= lease) return 0
         if (v.loanId.signum() == 0) return 0
         if (v.closed || v.disputed || i.poolClosed) return 0
-        if (i.poolPaidUntil != null && i.poolPaidUntil >= i.nowSec) return 0
+        if (i.poolPaidUntil != null && i.poolPaidUntil >= i.chainNowSec) return 0
         if (v.level <= 0) return 0
         return v.level.coerceAtMost(3)
     }

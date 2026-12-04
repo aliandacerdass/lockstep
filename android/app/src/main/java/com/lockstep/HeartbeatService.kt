@@ -86,10 +86,15 @@ class HeartbeatService : Service() {
         }
         if (deviceId != null) store.deviceId = Hex.encode(deviceId)
 
+        // Chain time: the money chain's latest block time decides "late" for both chains, so a wrong
+        // phone clock or an idle device chain cannot shift the lock. The phone clock is the fallback
+        // and still runs the lease.
+        val chainNow = runCatching { chain.latestTimestamp(cfg.moneyRpcUrl) }.getOrDefault(now)
+
         // 1. Device chain: lock level (the lock source). Failures keep the cached view; the lease still runs.
         if (deviceId != null) {
             try {
-                val v = chain.deviceView(cfg.deviceRpcUrl, cfg.lockRegistry, deviceId)
+                val v = chain.deviceViewAt(cfg.deviceRpcUrl, cfg.lockRegistry, deviceId, chainNow)
                 store.saveView(v, now)
                 lastError = null
             } catch (e: Exception) {
@@ -133,7 +138,7 @@ class HeartbeatService : Service() {
 
         // 3. Decide.
         val suspended = store.debugSuspendUntil > now
-        val decided = LockPolicy.effectiveLevel(LockPolicy.Input(now, view, readAt, poolPaidUntil, poolClosed))
+        val decided = LockPolicy.effectiveLevel(LockPolicy.Input(now, view, readAt, poolPaidUntil, poolClosed, chainNow))
         val level = if (suspended) 0 else decided
         val closed = view?.closed == true || poolClosed
         // Device restrictions (factory-reset / safe-boot blocks) are only justified while this

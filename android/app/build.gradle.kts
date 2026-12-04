@@ -17,6 +17,10 @@ fun fujiAddress(name: String): String =
 val relayToken: String = rootProject.file("../.env").takeIf { it.exists() }?.readLines()
     ?.firstOrNull { it.startsWith("RELAY_TOKEN=") }?.substringAfter("=")?.trim().orEmpty()
 
+/** "money" (C-Chain: pool) or "device" (the L1, or C-Chain while the L1 is not used). */
+@Suppress("UNCHECKED_CAST")
+fun chain(key: String): Map<String, Any> = (fuji["chains"] as Map<String, Map<String, Any>>).getValue(key)
+
 android {
     namespace = "com.lockstep"
     compileSdk = 36
@@ -32,8 +36,9 @@ android {
 
         buildConfigField("String", "DEFAULT_RELAYER_URL", "\"https://lockstep-omega.vercel.app\"")
         buildConfigField("String", "RELAY_TOKEN", "\"$relayToken\"")
-        buildConfigField("String", "DEFAULT_RPC_URL", "\"https://api.avax-test.network/ext/bc/C/rpc\"")
-        buildConfigField("long", "DEFAULT_CHAIN_ID", "${fuji["chainId"]}L")
+        buildConfigField("String", "DEFAULT_DEVICE_RPC_URL", "\"${chain("device")["rpcUrl"]}\"")
+        buildConfigField("String", "DEFAULT_MONEY_RPC_URL", "\"${chain("money")["rpcUrl"]}\"")
+        buildConfigField("long", "DEFAULT_CHAIN_ID", "${chain("device")["chainId"]}L")
         buildConfigField("String", "DEFAULT_LOCK_REGISTRY", "\"${fujiAddress("LockRegistry")}\"")
         buildConfigField("String", "DEFAULT_HEARTBEAT_HUB", "\"${fujiAddress("HeartbeatHub")}\"")
         buildConfigField("String", "DEFAULT_DEVICE_REGISTRY", "\"${fujiAddress("DeviceRegistry")}\"")
