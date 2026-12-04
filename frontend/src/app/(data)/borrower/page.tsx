@@ -8,6 +8,7 @@ import { erc20Abi, hexToString, isHex, type Hex } from "viem";
 import { useWriteContract } from "wagmi";
 import { lockRegistryAbi } from "@/abi/LockRegistry";
 import { lockstepPoolAbi } from "@/abi/LockstepPool";
+import { LoanTimeline } from "@/components/LoanTimeline";
 import { PhoneSimulator } from "@/components/PhoneSimulator";
 import { Stamp } from "@/components/Stamp";
 import { RequireWallet, useWallet } from "@/components/Wallet";
@@ -300,6 +301,10 @@ function LoanView({ data }: { data: Found }) {
               )}
             </div>
           </div>
+        </Panel>
+
+        <Panel title="What the chains recorded" aside={<span className="text-xs text-muted">newest first</span>}>
+          <LoanTimeline loanId={data.loanId} />
         </Panel>
 
         <Panel title="Fail-open check" aside={<span className="text-xs text-muted">what the phone evaluates</span>}>
