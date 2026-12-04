@@ -1,0 +1,164 @@
+"use client";
+
+import { useState } from "react";
+import { formatDuration, formatUsdc } from "@/lib/format";
+
+interface Props {
+  level: number;
+  /** Chain time (unix seconds) shown on the clock, in UTC. */
+  now: number;
+  amountDue: bigint;
+  /** Seconds until the next restriction step, if one is scheduled. */
+  nextStepIn: number | null;
+  onPay?: () => void;
+  payDisabled?: boolean;
+}
+
+const APPS = [
+  { name: "Phone", essential: true },
+  { name: "Messages", essential: true },
+  { name: "M-Pesa", essential: true },
+  { name: "Camera", essential: false },
+  { name: "Browser", essential: false },
+  { name: "WhatsApp", essential: false },
+  { name: "Maps", essential: false },
+  { name: "Music", essential: false },
+  { name: "Settings", essential: false },
+] as const;
+
+/**
+ * Simulator of the LOCKSTEP Android app (Device Owner kiosk). It renders what the real app shows at
+ * each lock level; it is not the phone. Emergency calls, incoming calls/SMS and the payment app are
+ * available at every level (consumer rule 3).
+ */
+export function PhoneSimulator({ level, now, amountDue, nextStepIn, onPay, payDisabled }: Props) {
+  const [dialer, setDialer] = useState(false);
+  const due = `${formatUsdc(amountDue)} USDC`;
+  const d = new Date(now * 1000);
+  const clock = d.toISOString().slice(11, 16);
+  const date = d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+
+  return (
+    <div className="mx-auto w-[272px] select-none">
+      <div className="rounded-[38px] border border-[#2a3531] bg-[#1b2422] p-2.5 shadow-[0_1px_0_#46524d_inset,0_18px_40px_-18px_rgba(19,32,28,.45)]">
+        <div className="relative h-[520px] overflow-hidden rounded-[30px] bg-[#e9eeec]">
+          {/* status bar */}
+          <div className={`flex items-center justify-between px-6 pb-1 pt-3 text-[11px] font-semibold ${level === 3 ? "text-white/80" : "text-ink"}`}>
+            <span>{clock}</span>
+            <span className="h-4 w-16 rounded-full bg-[#1b2422]" aria-hidden />
+            <span>LTE</span>
+          </div>
+
+          {level === 3 ? (
+            <Kiosk due={due} onPay={onPay} payDisabled={payDisabled} onEmergency={() => setDialer(true)} />
+          ) : (
+            <div className="px-4">
+              {level === 1 && (
+                <Banner tone="notice" title="Payment due">
+                  Pay {due} to keep full access.{nextStepIn !== null && <> Apps are restricted in {formatDuration(nextStepIn)}.</>}
+                </Banner>
+              )}
+              {level === 2 && (
+                <Banner tone="partial" title="Apps restricted">
+                  Calls, SMS and M-Pesa still work. Pay {due} to restore all apps.
+                  {nextStepIn !== null && <> Full restriction in {formatDuration(nextStepIn)}.</>}
+                </Banner>
+              )}
+              {level === 0 && (
+                <div className="mt-6 text-center">
+                  <p className="font-serif text-4xl text-ink">{clock}</p>
+                  <p className="mt-1 text-xs text-muted">{date} (UTC)</p>
+                </div>
+              )}
+
+              <ul className={`grid grid-cols-3 gap-x-3 gap-y-4 ${level === 0 ? "mt-10" : "mt-5"}`}>
+                {APPS.map((a) => {
+                  const blocked = level === 2 && !a.essential;
+                  return (
+                    <li key={a.name} className="flex flex-col items-center gap-1">
+                      <span
+                        className={`relative grid size-12 place-items-center rounded-2xl text-sm font-bold ${
+                          blocked ? "bg-[#d3dad7] text-[#9aa6a1]" : a.essential ? "bg-accent text-white" : "bg-white text-ink-2"
+                        }`}
+                      >
+                        {a.name.slice(0, 1)}
+                        {blocked && (
+                          <svg viewBox="0 0 16 16" className="absolute -bottom-1 -right-1 size-5 rounded-full bg-white p-0.5 text-lv2" aria-label="restricted">
+                            <rect x="3.5" y="7" width="9" height="6.5" rx="1.2" fill="currentColor" />
+                            <path d="M5.5 7V5.3a2.5 2.5 0 015 0V7" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                          </svg>
+                        )}
+                      </span>
+                      <span className={`text-[10px] ${blocked ? "text-[#9aa6a1]" : "text-ink-2"}`}>{a.name}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {level > 0 && (
+                <button
+                  type="button"
+                  onClick={onPay}
+                  disabled={payDisabled}
+                  className="absolute inset-x-4 bottom-6 h-11 rounded-xl bg-ink text-sm font-semibold text-white disabled:opacity-60"
+                >
+                  Pay now
+                </button>
+              )}
+            </div>
+          )}
+
+          {dialer && (
+            <div className="absolute inset-0 z-10 flex flex-col bg-white px-5 pt-12">
+              <p className="text-center text-xs font-semibold text-lv3">Emergency call</p>
+              <p className="mt-3 text-center font-serif text-4xl text-ink">112</p>
+              <p className="mt-3 text-center text-xs leading-relaxed text-muted">
+                The emergency dialer opens at every lock level. The simulator does not place calls.
+              </p>
+              <div className="mt-auto pb-6">
+                <button type="button" onClick={() => setDialer(false)} className="h-11 w-full rounded-xl border border-line-strong text-sm font-semibold text-ink">
+                  Close dialer
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Banner({ tone, title, children }: { tone: "notice" | "partial"; title: string; children: React.ReactNode }) {
+  const cls = tone === "notice" ? "border-lv1/40 bg-warn-soft" : "border-lv2/40 bg-[#fde9da]";
+  return (
+    <div className={`mt-3 rounded-xl border px-3 py-2.5 text-[11.5px] leading-snug text-ink-2 ${cls}`} role="status">
+      <p className="font-semibold text-ink">{title}</p>
+      <p className="mt-0.5">{children}</p>
+    </div>
+  );
+}
+
+function Kiosk({ due, onPay, payDisabled, onEmergency }: { due: string; onPay?: () => void; payDisabled?: boolean; onEmergency: () => void }) {
+  return (
+    <div className="absolute inset-0 flex flex-col bg-ink px-5 pt-14 text-white">
+      <svg viewBox="0 0 24 24" className="mx-auto size-9 text-white/90" aria-hidden>
+        <rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        <path d="M8 10.5V8a4 4 0 018 0v2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      </svg>
+      <p className="mt-4 text-center font-serif text-[22px] leading-tight">This phone is restricted until the next payment</p>
+      <p className="mt-3 text-center text-xs text-white/70">Amount due</p>
+      <p className="text-center text-xl font-semibold">{due}</p>
+      <p className="mt-4 text-center text-[11px] leading-relaxed text-white/60">
+        Incoming calls, SMS and government alerts still work. Your data is untouched; the phone unlocks within seconds of payment.
+      </p>
+      <div className="mt-auto space-y-2.5 pb-6">
+        <button type="button" onClick={onPay} disabled={payDisabled} className="h-11 w-full rounded-xl bg-white text-sm font-semibold text-ink disabled:opacity-60">
+          Pay now
+        </button>
+        <button type="button" onClick={onEmergency} className="h-11 w-full rounded-xl border border-white/40 text-sm font-semibold text-white">
+          Emergency call
+        </button>
+      </div>
+    </div>
+  );
+}

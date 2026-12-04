@@ -1,0 +1,106 @@
+{
+  "network": "fuji",
+  "chainId": 43113,
+  "deploymentBlock": 62051965,
+  "usdc": "0x4B0a3494DfE605bEDD545c5c16e6282Ad79e562a",
+  "usdcFaucet": "0x68Eb26CF201262cAd4cdE1749783027CD0b8b539",
+  "teleporterMessenger": "0x253b2784c75e510dD0fF1da844684a1aC0aa5fcf",
+  "contracts": [
+    {
+      "name": "DeviceRegistry",
+      "role": "Device chain: enrolls hardware P-256 keys, blocks double financing",
+      "address": "0x80009906b27CF9c88C43A2aD2305A0735DE15571",
+      "deployTx": "0xf4844fa40e11184449dcbb6ba806d002f436d3df7372378330f1068bcbfd3ebb"
+    },
+    {
+      "name": "HeartbeatHub",
+      "role": "Device chain: verifies P-256 phone heartbeats and lock receipts (precompile 0x0100)",
+      "address": "0xf66731e18D5bee5213F08D6a6bD8884ADc928571",
+      "deployTx": "0x7352474e6389d5a56b61885747cec8c0ac7deaefea9859cc7ac3c7fb63541996"
+    },
+    {
+      "name": "LockRegistry",
+      "role": "Device chain: receives pool notifications, computes lock levels, disputes, late unlocks, unlock-only emergency role",
+      "address": "0x73d1aC12fb4fDcFF792eCEad99bfb0C992e5da0C",
+      "deployTx": "0x2ab0e8daa2f19eb37657c2c36dff62a9ffa6a3775e819d6726cff518ca2f3084"
+    },
+    {
+      "name": "InvestorRegistry",
+      "role": "KYC tiers and expiry for tranche investors",
+      "address": "0xdf7e6887dCCD10adc69C0581f119Cf913397897e",
+      "deployTx": "0x58b60c0a03ff37ff43ae294acb35028db0024f3fb758dfbfaabc6a1b1e16b4e6"
+    },
+    {
+      "name": "OriginatorRegistry",
+      "role": "Lenders, distributors, per-lender limits, model price caps",
+      "address": "0xB4D8365B1Bc230e77F04D28896262dAE1d4b5510",
+      "deployTx": "0xc09a179188b3164fd75b4ad0eaab3ab7d4f3e793235b18eee9a44afe37fcef3f"
+    },
+    {
+      "name": "LockstepPool",
+      "role": "Loan book: originations, repayments, NAV, loss waterfall, notifications",
+      "address": "0x02aebb36B10a8Af07224AC756a794b59D789c3A4",
+      "deployTx": "0xca855806af75ed2e575e88c6609e91fdbfc5e4a3aa2feb78089d25a9209fb857"
+    },
+    {
+      "name": "LoanNFT",
+      "role": "ERC-721 per loan, transferable only to pool or recovery address",
+      "address": "0x34b18456A756cB6A8106D5EFcF3E9049C2cD8175",
+      "deployTx": "0xca855806af75ed2e575e88c6609e91fdbfc5e4a3aa2feb78089d25a9209fb857"
+    },
+    {
+      "name": "SeniorVault",
+      "role": "ERC-4626 senior tranche (KYC tier 1)",
+      "address": "0x90cCCcc75EC3223e4dfe6929b664b7E4f77348CD",
+      "deployTx": "0xac093489305083d91ce48bc857e7fe5edaa610293b0dec936c5b4663503e61ee"
+    },
+    {
+      "name": "JuniorVault",
+      "role": "ERC-4626 junior first-loss tranche (KYC tier 2)",
+      "address": "0xf77f2D03A80BE9fea4a12c5246Fe856961925f46",
+      "deployTx": "0x43f2a6ccf45ae6774d725b6e8c95e7d72dac8dcf794fdcc93f61fc7998fe849d"
+    },
+    {
+      "name": "LocalNotifier",
+      "role": "Same-chain notifier from pool to LockRegistry (L1 fallback mode)",
+      "address": "0xea3E3c40EF7eaD4C8037b43B7977a11786B20837",
+      "deployTx": "0xe36678a429150b24ac565cfa7b49e813088513aa2c528aa0320bdfba205857ef"
+    }
+  ],
+  "wiring": [
+    {
+      "what": "LockRegistry.setLocalNotifier(LocalNotifier,true)",
+      "txHash": "0x901f79ea6477732823f08f48728c6d46dda2e247453b9d5188bdd3cfa0b6f636"
+    }
+  ],
+  "demoDevice": {
+    "deviceIdNote": "software P-256 stand-in key for the phone, enrolled without attestation",
+    "loanId": 1
+  },
+  "demoTransactions": [
+    {
+      "what": "Junior (first-loss) tranche deposit, 200 USDC",
+      "txHash": "0x4a053262d6610b893bccaa4c82a139c0b3cbc79b4cee6dc9ab99b36ec6ea1e19"
+    },
+    {
+      "what": "Senior tranche deposit, 600 USDC",
+      "txHash": "0xe19f7a317f89d73508b5be0bdb4631ccd3da475702ee6c4845a4ce1959150482"
+    },
+    {
+      "what": "Enroll device P-256 public key (software stand-in, no attestation)",
+      "txHash": "0x1c1b24f00418c0747c9fd9c9fc632ae8fc2dc49bfdb6b00cf232dbd5ec42212a"
+    },
+    {
+      "what": "Originate loan 1: 120 USDC phone paid straight to the distributor, DEMO lock profile",
+      "txHash": "0x9b25dbafdfea3c73c0541ad507ce5e463bad3a82068cb6b92015b8792ce924e2"
+    },
+    {
+      "what": "Device heartbeat verified onchain by the P-256 precompile",
+      "txHash": "0xa2c21bc8fe529a6bd6f29082ab8f89339277770649183e705e6ba46fe5770494"
+    },
+    {
+      "what": "Borrower pays amount due; lock level 3 -> 0 (Unlocked)",
+      "txHash": "0xbd22907ea58ff4b10fa4e0de5b330ebc6b29ea18052524b6c3224eb310aa10a5"
+    }
+  ]
+}

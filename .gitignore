@@ -32,3 +32,4 @@ artifacts/
 
 # Foundry broadcast logs (deployment record lives in deployments/fuji.json)
 contracts/broadcast/
+*.tsbuildinfo
