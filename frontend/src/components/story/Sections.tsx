@@ -200,36 +200,72 @@ export function Problem() {
   const [ref, seen] = useInView<HTMLDivElement>();
   return (
     <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-32">
-      <div ref={ref} className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
-        <div>
-          <h2 className="max-w-[18ch] font-serif text-4xl leading-tight text-ink sm:text-5xl">The collateral is real. The investor just cannot see it.</h2>
-          <p className="mt-6 max-w-[54ch] text-[16px] leading-relaxed text-ink-2">
-            Pay-as-you-go lenders finance phones and lock them remotely when a payment is missed. The people who fund those loans only
-            get the lender&apos;s spreadsheet: they cannot tell whether a phone still exists, still checks in, or is really locked. So the
-            money is expensive, often 18% or more once currency hedging is added, and it arrives slowly.
-          </p>
-          <p className="mt-4 max-w-[54ch] text-[16px] leading-relaxed text-ink-2">
-            Onchain credit pools moved the loan onto a blockchain, but not the collateral. LOCKSTEP moves the collateral.
-          </p>
-        </div>
-        <ol className="divide-y divide-line self-start overflow-hidden rounded-2xl border border-line bg-surface">
-          {[
-            ["Today", "A lender reports its book once a month. Investors take it on trust.", "text-muted"],
-            ["With LOCKSTEP", "Each financed phone proves it is alive every day, with a signature its own chip makes.", "text-ink"],
-            ["For the borrower", "The lock follows published rules. Calls, SMS and mobile money keep working, and paying unlocks in seconds.", "text-ink"],
-          ].map(([k, v, tone], i) => (
-            <li
-              key={k}
-              className="bg-surface px-6 py-6 transition-[opacity,transform] duration-700 ease-out"
-              style={{ opacity: seen ? 1 : 0, transform: `translateY(${seen ? 0 : 14}px)`, transitionDelay: `${i * 120}ms` }}
-            >
-              <p className="text-sm font-semibold text-accent-ink">{k}</p>
-              <p className={`mt-1.5 text-[17px] leading-snug ${tone}`}>{v}</p>
-            </li>
-          ))}
-        </ol>
+      <h2 className="max-w-[22ch] font-serif text-4xl leading-tight text-ink sm:text-5xl">The collateral is real. The investor just cannot see it.</h2>
+      <p className="mt-6 max-w-[62ch] text-[17px] leading-relaxed text-ink-2">
+        Pay-as-you-go lenders lock a phone when a payment is missed. The people funding those loans only get a monthly spreadsheet, so
+        the money is expensive, often 18% or more with currency hedging. Onchain credit pools moved the loan onto a blockchain, but not
+        the collateral.
+      </p>
+      <div ref={ref} className="mt-12 grid gap-5 md:grid-cols-2">
+        <Compare
+          title="Without LOCKSTEP"
+          tag="unverified"
+          tagTone="text-danger"
+          body="The lender says thousands of phones are out there and paying. The investor has no way to check a single one."
+          seen={seen}
+          kind="report"
+        />
+        <Compare
+          title="With LOCKSTEP"
+          tag="verified on chain"
+          tagTone="text-accent-ink"
+          body="Every financed phone signs a heartbeat with its own chip. Anyone can check it on Avalanche, any day."
+          seen={seen}
+          kind="beats"
+        />
       </div>
     </section>
+  );
+}
+
+/** Side-by-side: a flat monthly report against a live heartbeat trace. */
+function Compare({ title, tag, tagTone, body, seen, kind }: { title: string; tag: string; tagTone: string; body: string; seen: boolean; kind: "report" | "beats" }) {
+  const beat = "h34l6-14 7 26 6-12h27";
+  return (
+    <div className="rounded-2xl border border-line bg-surface p-6">
+      <p className="flex items-center justify-between">
+        <span className="text-lg font-bold text-ink">{title}</span>
+        <span className={`font-mono text-[11px] uppercase tracking-[0.06em] ${tagTone}`}>{tag}</span>
+      </p>
+      <svg viewBox="0 0 400 110" className="mt-6 h-28 w-full" aria-hidden>
+        <line x1="0" x2="400" y1="70" y2="70" stroke="var(--color-line)" strokeDasharray="3 5" />
+        {kind === "report" ? (
+          <>
+            {[60, 160, 260, 360].map((x) => (
+              <g key={x}>
+                <rect x={x - 16} y="38" width="32" height="40" rx="4" fill="var(--color-sunken)" stroke="var(--color-line-strong)" />
+                <path d={`M${x - 8} 50h16M${x - 8} 58h16M${x - 8} 66h10`} stroke="var(--color-muted)" strokeWidth="1.5" />
+              </g>
+            ))}
+            <text x="200" y="104" fill="var(--color-muted)" fontSize="12" textAnchor="middle" fontFamily="var(--font-mono)">monthly report, taken on trust</text>
+          </>
+        ) : (
+          <>
+            <path
+              d={`M0 70${beat}${beat}${beat}${beat}${beat}`}
+              fill="none"
+              stroke="var(--color-accent)"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+              style={{ strokeDasharray: 700, strokeDashoffset: seen ? 0 : 700, transition: "stroke-dashoffset 1.8s cubic-bezier(.16,1,.3,1) .2s" }}
+            />
+            <circle cx="400" cy="70" r="4" fill="var(--color-accent)" className="live-dot" />
+            <text x="200" y="104" fill="var(--color-muted)" fontSize="12" textAnchor="middle" fontFamily="var(--font-mono)">signed heartbeat, every day</text>
+          </>
+        )}
+      </svg>
+      <p className="mt-4 text-[16px] leading-relaxed text-ink-2">{body}</p>
+    </div>
   );
 }
 
