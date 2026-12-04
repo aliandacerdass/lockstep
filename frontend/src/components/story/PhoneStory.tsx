@@ -128,7 +128,7 @@ export function PhoneStory() {
                         ? "border-[var(--color-pulse)]/50 bg-white/[0.08] text-[#e6efe9]"
                         : on
                           ? "border-white/15 text-[#b9c7c1]"
-                          : "border-white/10 text-[#6f817a]"
+                          : "border-white/10 text-[#7f918a]"
                     }`}
                   >
                     <span className="font-mono text-[11px]">{x.lane}</span>

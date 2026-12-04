@@ -130,7 +130,7 @@ function CapitalPanel({ snapshot: s, collateral: c }: { snapshot?: PoolSnapshot;
           </span>
         </div>
         <div className="mt-1 flex justify-between text-xs">
-          <span className="font-semibold text-junior">Junior buffer {formatPct(s ? buffer : null)}</span>
+          <span className="font-semibold text-junior-ink">Junior buffer {formatPct(s ? buffer : null)}</span>
           <span className="font-semibold text-senior">Senior {formatPct(s ? 1 - buffer : null)}</span>
         </div>
       </div>
