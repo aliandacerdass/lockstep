@@ -1,80 +1,110 @@
 {
   "network": "fuji",
-  "chainId": 43113,
-  "deploymentBlock": 62067391,
+  "chains": {
+    "money": {
+      "chainId": 43113,
+      "name": "Avalanche Fuji C-Chain",
+      "rpcUrl": "https://api.avax-test.network/ext/bc/C/rpc",
+      "explorer": "https://testnet.snowtrace.io",
+      "logsApi": "https://api.routescan.io/v2/network/testnet/evm/43113/etherscan/api",
+      "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+      "deploymentBlock": 62082315
+    },
+    "device": {
+      "chainId": 43113,
+      "name": "Avalanche Fuji C-Chain",
+      "rpcUrl": "https://api.avax-test.network/ext/bc/C/rpc",
+      "explorer": "https://testnet.snowtrace.io",
+      "logsApi": "https://api.routescan.io/v2/network/testnet/evm/43113/etherscan/api",
+      "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
+      "deploymentBlock": 62082315
+    }
+  },
   "usdc": "0x4B0a3494DfE605bEDD545c5c16e6282Ad79e562a",
   "usdcFaucet": "0x68Eb26CF201262cAd4cdE1749783027CD0b8b539",
   "teleporterMessenger": "0x253b2784c75e510dD0fF1da844684a1aC0aa5fcf",
   "contracts": [
     {
       "name": "DeviceRegistry",
+      "chain": "device",
       "role": "Device chain: enrolls hardware P-256 keys, blocks double financing",
-      "address": "0xe20aBe447C02137725F66D1aDDe7f3C57636a507",
-      "deployTx": "0xf10669af7a7e58dff711173c033b63fe750478ccb4558a5d54686e151eb2b7b4"
+      "address": "0xA74f0e2fb3f8B52f602D50CD2b1A9f6e0D1a116c",
+      "deployTx": "0x0481e7c8212158c8b4fda284725b72310f6b3ba7f72e020c0c930e98e165a9ed"
     },
     {
       "name": "HeartbeatHub",
+      "chain": "device",
       "role": "Device chain: verifies P-256 phone heartbeats and lock receipts (precompile 0x0100)",
-      "address": "0x7148D7a9116e1a7A177df20B47078dd872a42216",
-      "deployTx": "0xc97ee93b8ec1714bdc340e3e817ef5f67aba3426fadf119865b671c1309b1b27"
+      "address": "0x9762AebF5C91077530903c2D1F56E5F4F531d7Fc",
+      "deployTx": "0x63dc351bd284eddfa71f4ea709bde189689350c75ec2051b2aca11939e8464c6"
     },
     {
       "name": "LockRegistry",
+      "chain": "device",
       "role": "Device chain: receives pool notifications, computes lock levels, disputes, late unlocks, unlock-only emergency role",
-      "address": "0xCC1F6eA1e183Bd91c7a5DE7006820f6075072F91",
-      "deployTx": "0xf98df46df34ded95daf0ca52274f1cf6bbfada46345016a1276b239ff3f19a9d"
+      "address": "0xcb7239bfE3024168F4fD7364Fa144a8e810BdBD5",
+      "deployTx": "0x1af4f419d8c0f4d6c8cf807fa5d260a1298fdf75be8b5a59241a26ce07ba0a58"
     },
     {
       "name": "InvestorRegistry",
+      "chain": "money",
       "role": "KYC tiers and expiry for tranche investors",
-      "address": "0x478bf71f21144A770808C3af2015912e27Ac0FC5",
-      "deployTx": "0x4a80c24e43e65c89e1052a13aaa31d4414796547ba5672a49c4755bfa9c051ba"
+      "address": "0xF17Ee8E4BAB9d9c145f802C3554b06965A0f5860",
+      "deployTx": "0xee786b8919d9191fc7732ef407ceda5438ea50f4938411bf2190be226de14971"
     },
     {
       "name": "OriginatorRegistry",
+      "chain": "money",
       "role": "Lenders, distributors, per-lender limits, model price caps",
-      "address": "0xFF2470E38823234048CCC0C93984BD5e7DFA03B5",
-      "deployTx": "0xe53dfe345ab38cd5faffe75a83cdd74c8f5cac2b98401a7a7ef3cbf58dcf1f49"
+      "address": "0x597a5020F28507eD2975b20Ce0402f576Cc7D94a",
+      "deployTx": "0xa773acbe40c4114d633e31a5580fbcf9bd76040a6e92a5293550d1407d255493"
     },
     {
       "name": "LockstepPool",
+      "chain": "money",
       "role": "Loan book: originations, repayments, NAV, loss waterfall, notifications",
-      "address": "0xeB30C9Cbf7d76388da5f58527ca18B965E0352a7",
-      "deployTx": "0xa6f1ad4bb9df188527ca6f7fed1795031b0e3c654bf79b289bc9de90fb0964e4"
+      "address": "0xC7669CF274569D9986dF63cd33428C1d1c7fc70c",
+      "deployTx": "0xc169b55fbc4f4e64e5dd08727ff5333f1f852ca3ff26e01c2d9561e53213010f"
     },
     {
       "name": "LoanNFT",
+      "chain": "money",
       "role": "ERC-721 per loan, transferable only to pool or recovery address",
-      "address": "0x9c7838944135Cf7AafB675CA56b68Df4cf2E866E",
-      "deployTx": "0xa6f1ad4bb9df188527ca6f7fed1795031b0e3c654bf79b289bc9de90fb0964e4"
+      "address": "0x0B96Da38b797730f3b621091cAE479f980633Bc1",
+      "deployTx": "0xc169b55fbc4f4e64e5dd08727ff5333f1f852ca3ff26e01c2d9561e53213010f"
     },
     {
       "name": "SeniorVault",
+      "chain": "money",
       "role": "ERC-4626 senior tranche (KYC tier 1)",
-      "address": "0x60268000638206471b80666D7a524081261CD64E",
-      "deployTx": "0x7f8ac3d201251577f0bb5748ba6cfde20c9c1fc54f421782e2ded402430c56dc"
+      "address": "0x3857FDA2E61C77223131c3c2018514633868Ac16",
+      "deployTx": "0x380ae04a6b91594f61298e0deffa65cfca9cf969bd2274a1716ca37c52f4f87d"
     },
     {
       "name": "JuniorVault",
+      "chain": "money",
       "role": "ERC-4626 junior first-loss tranche (KYC tier 2)",
-      "address": "0xb39Ac887Ab93c6090D6C1b3e2Ddab62665055C12",
-      "deployTx": "0x3e32fea33354026aaa909132caaf85ee9a055ae9730b1174d9aa671e6fe7d9b3"
+      "address": "0x36e3fc3b0c82d9cE06778e2ADc5B0B88d3a7DE97",
+      "deployTx": "0x70ce2edcdd01905eeb9ad4506cfedd181bde7dc43483fc34c8e202239f24425d"
     },
     {
       "name": "LocalNotifier",
+      "chain": "money",
       "role": "Same-chain notifier from pool to LockRegistry (L1 fallback mode)",
-      "address": "0x539e240EC3a94eD18CFC0970346d520cD09e7E0B",
-      "deployTx": "0xb88161e5eda137cbfcabbe2e356d485b69b6580ec1452fddc361ec9ed567aacd"
+      "address": "0xf434a34b388838405a5cf83a7922246A69a86b65",
+      "deployTx": "0x7ebdfa64b8e5b8e49785810f2c1ae8f3402c7956f0e75b6c2b3b9827b3146dc1"
     }
   ],
   "wiring": [
     {
       "what": "LockRegistry.setLocalNotifier(LocalNotifier,true)",
-      "txHash": "0xe4fae04afdea0b53e5fb4aa96d62a0f3776f3a4ebc7fa67c0fd38aae268863be"
+      "chain": "device",
+      "txHash": "0xce4be3b037e7c80c3022da2025ede4edb5ea88c7bb06cd6ceede8d4c57269bf5"
     },
     {
       "what": "DeviceRegistry.grantRole(ENROLLER_ROLE, relayer)",
-      "txHash": "0x08fbb0be2cac70344ee61e105843a9ec12eac062b509a91c504bf5353d978891"
+      "chain": "device",
+      "txHash": "0x3f8c9f832f211ec36462e8c60ac969801b6ef135fe15bfb099c9020129709acf"
     }
   ],
   "demoDevice": {
@@ -85,43 +115,53 @@
   "demoTransactions": [
     {
       "what": "Junior (first-loss) tranche deposit, 200 USDC",
-      "txHash": "0x3c398eadc878159527ac3093d4e8db4eddd5e3498415ea59bb9b45f2711f9d00"
+      "chain": "money",
+      "txHash": "0x1ba7dcfaff50292c7c5585f7326bcaaa7aa97a664da4d6b3a1c62831a3f66b8b"
     },
     {
       "what": "Senior tranche deposit, 600 USDC",
-      "txHash": "0xd0ec5e51503327e6cf5aa266888b17fcf5dd4e0cb413159412b60f8994bb566f"
+      "chain": "money",
+      "txHash": "0x8000657b6bdce39c913bf4b4bda5ea6907db11b9dbe3bc4910cc8d80a5d8167a"
     },
     {
       "what": "Enroll device P-256 public key (software stand-in, no attestation)",
-      "txHash": "0xb707d8dffb0646e3526ff04cdc44cc7eb5dbee6daa5741f0130fe2770556e2dc"
+      "chain": "device",
+      "txHash": "0xe9685c9747e074010ea485df895c26ea6af6b96abc6afb63bcf09c9aeb7d3e98"
     },
     {
       "what": "Originate loan 1: 120 USDC phone paid straight to the distributor, DEMO lock profile",
-      "txHash": "0xb47ada024f579b1fe40051c044bad1c5da033fd7bbe122df223bdfb031cf12a3"
+      "chain": "money",
+      "txHash": "0xc9b298f60da939b7e5ab7b9d53e063d841cdbbf27ef1ebdbcdb0861b88814346"
     },
     {
       "what": "Device heartbeat verified onchain by the P-256 precompile",
-      "txHash": "0x0e54615343cae8de594dbaf5449f11b907c3e981930ae162e4195d53de0986b1"
+      "chain": "device",
+      "txHash": "0xe78a1925daacfd46fadbe1267a5b15881fb17564c78d2ce7ce8048320d5e881a"
     },
     {
       "what": "Borrower pays the amount due; lock level 3 -> 0 (Unlocked)",
-      "txHash": "0xafa2ec83d66d5d34198462777954c13724f0a5e3149f14d056c5a6e6f8b5d6ca"
+      "chain": "money",
+      "txHash": "0xec9f4806f99b57812be36acfeecf448500025d02a46c1a6f086bfd9efddd446d"
     },
     {
       "what": "Relayer enrolls a second device key through /api/relay/enroll",
-      "txHash": "0x6092341c0ebe0504141203cbf1c8cba24acdafd223ace7fd2c497048e0674bdc"
+      "chain": "device",
+      "txHash": "0x57ddf2b809f8e1ce405d5e4852d99778336817c1c2f15f436eaf874b455b6286"
     },
     {
       "what": "Originate loan 2 on the KE-PAYGO profile (daily instalments, partial lock after 3 days, full after 7)",
-      "txHash": "0xad430f7ff68fc196a678cbac7755f952d2866274d8556dc500f9a0f951f0016f"
+      "chain": "money",
+      "txHash": "0x56e340161ed1de54ed9c98f4524322c2773b53107ab475dda3fa24022630e257"
     },
     {
       "what": "Device-signed P-256 heartbeat relayed through /api/relay/heartbeat",
-      "txHash": "0xec2987397b9b93c73930c165a4dde9c7fe47fcfc87582d0a901d2db2b7b8c715"
+      "chain": "device",
+      "txHash": "0xaf7bdb2b47eb848a19cab079567dbccbab2f01e6a3c9d65ca1b2b687eb8f5421"
     },
     {
       "what": "Anyone re-sends loan 2's state to the device chain (resync, repairs a lost notification)",
-      "txHash": "0xab760742c86f8fbe193b9341b5fc2ec768d84cced8005bed71abc54b36101480"
+      "chain": "money",
+      "txHash": "0xfd273670b8ac483ab211cd37761d76f384fa766fddea8948527f3b7d0df5101e"
     }
   ]
 }

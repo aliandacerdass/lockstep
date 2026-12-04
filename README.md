@@ -53,16 +53,16 @@ All contracts are deployed after kickoff, verified on Routescan/Snowtrace, and l
 
 | Network | Contract / purpose | Address | Explorer link | Verified source |
 |---|---|---|---|---|
-| Avalanche Fuji | LockstepPool: loan book, NAV, loss waterfall, notifications | `0xeB30C9Cbf7d76388da5f58527ca18B965E0352a7` | https://testnet.snowtrace.io/address/0xeB30C9Cbf7d76388da5f58527ca18B965E0352a7 | Yes |
-| Avalanche Fuji | SeniorVault: ERC-4626 senior tranche (KYC tier 1) | `0x60268000638206471b80666D7a524081261CD64E` | https://testnet.snowtrace.io/address/0x60268000638206471b80666D7a524081261CD64E | Yes |
-| Avalanche Fuji | JuniorVault: ERC-4626 first-loss tranche (KYC tier 2) | `0xb39Ac887Ab93c6090D6C1b3e2Ddab62665055C12` | https://testnet.snowtrace.io/address/0xb39Ac887Ab93c6090D6C1b3e2Ddab62665055C12 | Yes |
-| Avalanche Fuji | LoanNFT: ERC-721 per loan, restricted transfers | `0x9c7838944135Cf7AafB675CA56b68Df4cf2E866E` | https://testnet.snowtrace.io/address/0x9c7838944135Cf7AafB675CA56b68Df4cf2E866E | Yes |
-| Avalanche Fuji | InvestorRegistry: KYC tiers and expiry | `0x478bf71f21144A770808C3af2015912e27Ac0FC5` | https://testnet.snowtrace.io/address/0x478bf71f21144A770808C3af2015912e27Ac0FC5 | Yes |
-| Avalanche Fuji | OriginatorRegistry: lenders, distributors, limits, price caps | `0xFF2470E38823234048CCC0C93984BD5e7DFA03B5` | https://testnet.snowtrace.io/address/0xFF2470E38823234048CCC0C93984BD5e7DFA03B5 | Yes |
-| Avalanche Fuji | LocalNotifier: pool → LockRegistry on the same chain (L1 fallback) | `0x539e240EC3a94eD18CFC0970346d520cD09e7E0B` | https://testnet.snowtrace.io/address/0x539e240EC3a94eD18CFC0970346d520cD09e7E0B | Yes |
-| Avalanche Fuji | DeviceRegistry: hardware P-256 keys, no double financing | `0xe20aBe447C02137725F66D1aDDe7f3C57636a507` | https://testnet.snowtrace.io/address/0xe20aBe447C02137725F66D1aDDe7f3C57636a507 | Yes |
-| Avalanche Fuji | HeartbeatHub: P-256-verified heartbeats and lock receipts | `0x7148D7a9116e1a7A177df20B47078dd872a42216` | https://testnet.snowtrace.io/address/0x7148D7a9116e1a7A177df20B47078dd872a42216 | Yes |
-| Avalanche Fuji | LockRegistry: lock levels, disputes, late unlocks, emergency unlock | `0xCC1F6eA1e183Bd91c7a5DE7006820f6075072F91` | https://testnet.snowtrace.io/address/0xCC1F6eA1e183Bd91c7a5DE7006820f6075072F91 | Yes |
+| Avalanche Fuji | LockstepPool: loan book, NAV, loss waterfall, notifications | `0xC7669CF274569D9986dF63cd33428C1d1c7fc70c` | https://testnet.snowtrace.io/address/0xC7669CF274569D9986dF63cd33428C1d1c7fc70c | Yes |
+| Avalanche Fuji | SeniorVault: ERC-4626 senior tranche (KYC tier 1) | `0x3857FDA2E61C77223131c3c2018514633868Ac16` | https://testnet.snowtrace.io/address/0x3857FDA2E61C77223131c3c2018514633868Ac16 | Yes |
+| Avalanche Fuji | JuniorVault: ERC-4626 first-loss tranche (KYC tier 2) | `0x36e3fc3b0c82d9cE06778e2ADc5B0B88d3a7DE97` | https://testnet.snowtrace.io/address/0x36e3fc3b0c82d9cE06778e2ADc5B0B88d3a7DE97 | Yes |
+| Avalanche Fuji | LoanNFT: ERC-721 per loan, restricted transfers | `0x0B96Da38b797730f3b621091cAE479f980633Bc1` | https://testnet.snowtrace.io/address/0x0B96Da38b797730f3b621091cAE479f980633Bc1 | Yes |
+| Avalanche Fuji | InvestorRegistry: KYC tiers and expiry | `0xF17Ee8E4BAB9d9c145f802C3554b06965A0f5860` | https://testnet.snowtrace.io/address/0xF17Ee8E4BAB9d9c145f802C3554b06965A0f5860 | Yes |
+| Avalanche Fuji | OriginatorRegistry: lenders, distributors, limits, price caps | `0x597a5020F28507eD2975b20Ce0402f576Cc7D94a` | https://testnet.snowtrace.io/address/0x597a5020F28507eD2975b20Ce0402f576Cc7D94a | Yes |
+| Avalanche Fuji | LocalNotifier: pool → LockRegistry on the same chain (L1 fallback) | `0xf434a34b388838405a5cf83a7922246A69a86b65` | https://testnet.snowtrace.io/address/0xf434a34b388838405a5cf83a7922246A69a86b65 | Yes |
+| Avalanche Fuji | DeviceRegistry: hardware P-256 keys, no double financing | `0xA74f0e2fb3f8B52f602D50CD2b1A9f6e0D1a116c` | https://testnet.snowtrace.io/address/0xA74f0e2fb3f8B52f602D50CD2b1A9f6e0D1a116c | Yes |
+| Avalanche Fuji | HeartbeatHub: P-256-verified heartbeats and lock receipts | `0x9762AebF5C91077530903c2D1F56E5F4F531d7Fc` | https://testnet.snowtrace.io/address/0x9762AebF5C91077530903c2D1F56E5F4F531d7Fc | Yes |
+| Avalanche Fuji | LockRegistry: lock levels, disputes, late unlocks, emergency unlock | `0xcb7239bfE3024168F4fD7364Fa144a8e810BdBD5` | https://testnet.snowtrace.io/address/0xcb7239bfE3024168F4fD7364Fa144a8e810BdBD5 | Yes |
 
 `LoanNFT` is created by the `LockstepPool` constructor, so its deploy transaction is the pool's deploy transaction.
 
@@ -72,18 +72,18 @@ The pool uses the organizers' Fuji test USDC `0x4B0a3494DfE605bEDD545c5c16e6282A
 
 | What happens | Network | Explorer link |
 |---|---|---|
-| Investor deposits 200 USDC into the junior (first-loss) tranche | Avalanche Fuji | https://testnet.snowtrace.io/tx/0x3c398eadc878159527ac3093d4e8db4eddd5e3498415ea59bb9b45f2711f9d00 |
-| Investor deposits 600 USDC into the senior tranche | Avalanche Fuji | https://testnet.snowtrace.io/tx/0xd0ec5e51503327e6cf5aa266888b17fcf5dd4e0cb413159412b60f8994bb566f |
-| Device P-256 public key is enrolled (software stand-in key, no attestation) | Avalanche Fuji | https://testnet.snowtrace.io/tx/0xb707d8dffb0646e3526ff04cdc44cc7eb5dbee6daa5741f0130fe2770556e2dc |
-| Loan 1 is originated: 120 USDC phone price paid straight to the distributor, DEMO lock profile | Avalanche Fuji | https://testnet.snowtrace.io/tx/0xb47ada024f579b1fe40051c044bad1c5da033fd7bbe122df223bdfb031cf12a3 |
-| Device heartbeat is verified onchain by the P-256 precompile | Avalanche Fuji | https://testnet.snowtrace.io/tx/0x0e54615343cae8de594dbaf5449f11b907c3e981930ae162e4195d53de0986b1 |
-| Borrower pays the amount due; lock level goes from 3 to 0 (`Unlocked`) | Avalanche Fuji | https://testnet.snowtrace.io/tx/0xafa2ec83d66d5d34198462777954c13724f0a5e3149f14d056c5a6e6f8b5d6ca |
-| Relayer enrolls a second device key through /api/relay/enroll | Avalanche Fuji | https://testnet.snowtrace.io/tx/0x6092341c0ebe0504141203cbf1c8cba24acdafd223ace7fd2c497048e0674bdc |
-| Originate loan 2 on the KE-PAYGO profile (daily instalments, partial lock after 3 days, full after 7) | Avalanche Fuji | https://testnet.snowtrace.io/tx/0xad430f7ff68fc196a678cbac7755f952d2866274d8556dc500f9a0f951f0016f |
-| Device-signed P-256 heartbeat relayed through /api/relay/heartbeat | Avalanche Fuji | https://testnet.snowtrace.io/tx/0xec2987397b9b93c73930c165a4dde9c7fe47fcfc87582d0a901d2db2b7b8c715 |
-| Anyone re-sends loan 2's state to the device chain (resync, repairs a lost notification) | Avalanche Fuji | https://testnet.snowtrace.io/tx/0xab760742c86f8fbe193b9341b5fc2ec768d84cced8005bed71abc54b36101480 |
+| Investor deposits 200 USDC into the junior (first-loss) tranche | Avalanche Fuji | https://testnet.snowtrace.io/tx/0x1ba7dcfaff50292c7c5585f7326bcaaa7aa97a664da4d6b3a1c62831a3f66b8b |
+| Investor deposits 600 USDC into the senior tranche | Avalanche Fuji | https://testnet.snowtrace.io/tx/0x8000657b6bdce39c913bf4b4bda5ea6907db11b9dbe3bc4910cc8d80a5d8167a |
+| Device P-256 public key is enrolled (software stand-in key, no attestation) | Avalanche Fuji | https://testnet.snowtrace.io/tx/0xe9685c9747e074010ea485df895c26ea6af6b96abc6afb63bcf09c9aeb7d3e98 |
+| Loan 1 is originated: 120 USDC phone price paid straight to the distributor, DEMO lock profile | Avalanche Fuji | https://testnet.snowtrace.io/tx/0xc9b298f60da939b7e5ab7b9d53e063d841cdbbf27ef1ebdbcdb0861b88814346 |
+| Device heartbeat is verified onchain by the P-256 precompile | Avalanche Fuji | https://testnet.snowtrace.io/tx/0xe78a1925daacfd46fadbe1267a5b15881fb17564c78d2ce7ce8048320d5e881a |
+| Borrower pays the amount due; lock level goes from 3 to 0 (`Unlocked`) | Avalanche Fuji | https://testnet.snowtrace.io/tx/0xec9f4806f99b57812be36acfeecf448500025d02a46c1a6f086bfd9efddd446d |
+| Relayer enrolls a second device key through /api/relay/enroll | Avalanche Fuji | https://testnet.snowtrace.io/tx/0x57ddf2b809f8e1ce405d5e4852d99778336817c1c2f15f436eaf874b455b6286 |
+| Originate loan 2 on the KE-PAYGO profile (daily instalments, partial lock after 3 days, full after 7) | Avalanche Fuji | https://testnet.snowtrace.io/tx/0x56e340161ed1de54ed9c98f4524322c2773b53107ab475dda3fa24022630e257 |
+| Device-signed P-256 heartbeat relayed through /api/relay/heartbeat | Avalanche Fuji | https://testnet.snowtrace.io/tx/0xaf7bdb2b47eb848a19cab079567dbccbab2f01e6a3c9d65ca1b2b687eb8f5421 |
+| Anyone re-sends loan 2's state to the device chain (resync, repairs a lost notification) | Avalanche Fuji | https://testnet.snowtrace.io/tx/0xfd273670b8ac483ab211cd37761d76f384fa766fddea8948527f3b7d0df5101e |
 
-Between the heartbeat and the repayment, `LockRegistry.lockLevel(1)` moved 0 → 1 → 2 → 3 as the DEMO profile's time steps passed (1 day = 30 seconds). The full run log comes from [`contracts/script/demo/e2e.sh`](contracts/script/demo/e2e.sh).
+Between the heartbeat and the repayment, `LockRegistry.lockLevel(1)` moved 0 → 1 → 2 → 3 as the DEMO profile's time steps passed (1 day = 30 seconds). The full run log comes from [`frontend/scripts/demo-flow.mjs`](frontend/scripts/demo-flow.mjs).
 
 ### 3.3 Own Avalanche L1
 
@@ -153,7 +153,7 @@ The rule we design to: our total fee must be smaller than the lender's funding s
 4. **Borrower:** enter loan `1` to see `paidUntil`, the live lock level and the phone simulator. If the loan is overdue, "Pay amount due" sends test USDC. This stands in for mobile money and is marked as a mock. The lock level drops to 0.
 5. **Invest:** "Get test USDC" claims from the hackathon faucet. Depositing needs a KYC tier; in the demo an admin sets tiers, which is mocked.
 
-To replay the full onchain flow from a terminal, see `contracts/script/demo/e2e.sh` (section 11).
+To replay the full onchain flow from a terminal, see `frontend/scripts/demo-flow.mjs` (section 11).
 
 ## 8. Architecture
 
@@ -226,9 +226,10 @@ flowchart LR
 | Impaired pool / tranche fairness | Yes | A tranche marked to zero takes no deposits (no free capture of a later recovery); a zero-amount redeem cannot change the senior claim; protocol fees are not paid while the senior tranche is impaired; a cured default is valued as performing again | `test_juniorDepositsCloseWhileJuniorValueIsZero`, `test_zeroRedeemCannotWipeSeniorClaim`, `test_RevertWhen_CollectFeesWhileSeniorImpaired` |
 | Lender exits its first loss | Yes | A lender with loans outstanding cannot transfer or redeem junior shares below the minimum first-loss share of pool value | `test_RevertWhen_LenderTransfersFirstLossAway`, `test_RevertWhen_LenderRedeemsBelowFirstLoss` |
 | Lost, late or out-of-order pool → device messages | Yes | Every message carries the loan's full snapshot and the newest sequence wins; anyone can call `resync(loanId)` to re-send the current state; a written-off loan stays repayable, so a lock can always be lifted by paying; a dispute freezes the lock for at least 24 hours | `test_resyncDeliversALostCloseNotification`, `test_newerPaymentMessageCarriesTheDispute`, `test_writtenOffLoanCanStillBePaidAndUnlocks` |
+| Clock on an idle L1 / wrong phone clock | Yes | The lock rule is a function of stored loan state and a supplied time (`lockLevelAt`, `deviceViewAt`). Phone and data room pass the money chain's latest block time, so an L1 that produces no blocks, or a phone with a wrong clock, cannot shift the lock | `test_lockLevelAtUsesTheSuppliedClock` |
 | Known limits (not fixed) | Yes | (1) The `LockRegistry` admin can re-point the notifier, so the admin (a multisig in production) is trusted not to forge loan state; the emergency role stays unlock-only. (2) In Teleporter mode origination is not atomic with the device bind: funds leave C-Chain before the device chain accepts the device (atomic in local mode). (3) Heartbeats are evidence for investors; they do not feed NAV or the lock, and on a chain that produces blocks only on demand several pre-signed heartbeats could share one anchor block. (4) The relayer is gated by a shared token, not per-device authentication. | n/a |
 
-**Static analysis:** Slither 0.11 on `src/` (excluding libraries, tests and scripts). The reentrancy-ordering finding in `LockRegistry` was fixed. The 5 remaining medium findings are strict-equality checks on loan state (for example `principal == 0` to close a loan), which are intended. Foundry: 108 tests pass, including fuzz and invariant tests.
+**Static analysis:** Slither 0.11 on `src/` (excluding libraries, tests and scripts). The reentrancy-ordering finding in `LockRegistry` was fixed. The 5 remaining medium findings are strict-equality checks on loan state (for example `principal == 0` to close a loan), which are intended. Foundry: 109 tests pass, including fuzz and invariant tests.
 
 ## 9. Tech stack
 
@@ -275,9 +276,9 @@ cd ../frontend && npm install && npm run dev
 | `LOCK_REGISTRY` | Only for `DeployMoney` | LockRegistry address the LocalNotifier targets |
 | `USDC` | No | Override the test USDC (default: organizers' Fuji USDC) |
 | `TELEPORTER`, `MONEY_CHAIN_BLOCKCHAIN_ID`, `LOCAL_NOTIFIER` | No | Device deploy options for the L1/ICM setup |
-| `DEMO_DEVICE_P256_KEY` | Only for `e2e.sh` | Software P-256 key standing in for the phone in the scripted demo |
+| `DEMO_DEVICE_P256_KEY` | Only for `demo-flow.mjs` | Software P-256 key standing in for the phone in the scripted demo |
 
-**Tests:** run `cd contracts && forge test`. 108 tests cover every fund-moving path and its failure path:
+**Tests:** run `cd contracts && forge test`. 109 tests cover every fund-moving path and its failure path:
 - deposits, withdrawals and subordination
 - originate, repay and waterfall, default, write-off and recovery
 - KYC transfer rules and the loan NFT
@@ -286,7 +287,7 @@ cd ../frontend && npm install && npm run dev
 - emergency unlock
 - invariants: senior plus junior equals pool value; the balance covers cash
 
-**Scripted end-to-end demo on Fuji:** `contracts/script/demo/e2e.sh` deposits, enrolls a device, originates a loan, sends a signed heartbeat, waits for the lock ladder and repays.
+**Scripted end-to-end demo:** `frontend/scripts/demo-flow.mjs` deposits, enrolls a device, originates a loan, sends a signed heartbeat, waits for the lock ladder, repays, then runs a second device through the relayer and records every transaction in `deployments/fuji.json`. It reads chains and addresses from the deployment record, so the same script runs with the device contracts on C-Chain or on the L1 (usage in the file header).
 
 ## 12. Project structure
 
@@ -297,8 +298,8 @@ cd ../frontend && npm install && npm run dev
 │   ├── src/device/       DeviceRegistry, HeartbeatHub, LockRegistry
 │   ├── src/libraries/    LockstepMessages (pool → device-chain wire format)
 │   ├── src/interfaces/   notifier, local receiver, Teleporter v1, pool view
-│   ├── test/             money/ and device/ test suites (108 tests)
-│   └── script/           deploy scripts, P-256 signer (p256/), demo e2e (demo/)
+│   ├── test/             money/ and device/ test suites (109 tests)
+│   └── script/           deploy scripts, reference P-256 signer (p256/)
 ├── frontend/             Next.js data room, demo console and relayer API
 ├── android/              Kotlin Device Owner app
 ├── deployments/fuji.json addresses, deploy and demo transactions
@@ -317,9 +318,9 @@ cd ../frontend && npm install && npm run dev
 | Lock ladder from immutable per-loan profiles, repay → unlock | ✅ Working | Live on Fuji (DEMO profile: 1 day = 30 s) |
 | Disputes, late-unlock record, unlock-only emergency role | ✅ Working | Tested; available on Fuji |
 | NAV, loss waterfall, default and recovery | ✅ Working | Tested; default needs 90+ real days, so it is not shown live |
-| Data room, demo console and relayer API | ✅ Working | Live at https://lockstep-omega.vercel.app/; the relayer (`/api/relay/enroll`, `/api/relay/heartbeat`) is tested on Fuji: a signed heartbeat was relayed (tx `0xec2987397b9b93c73930c165a4dde9c7fe47fcfc87582d0a901d2db2b7b8c715`); a tampered signature, a device without a loan, a missing relay token and a repeat within 10 s were rejected |
+| Data room, demo console and relayer API | ✅ Working | Live at https://lockstep-omega.vercel.app/; the relayer (`/api/relay/enroll`, `/api/relay/heartbeat`) is tested on Fuji: a signed heartbeat was relayed (tx `0xaf7bdb2b47eb848a19cab079567dbccbab2f01e6a3c9d65ca1b2b687eb8f5421`); a tampered signature, a device without a loan, a missing relay token and a repeat within 10 s were rejected |
 | Own L1 + Teleporter (ICM) path | 🟡 Partial | Contracts built and tested; L1 setup kit in `docs/l1/`; not live yet |
-| Android Device Owner app | 🟡 Partial | Built (`android/`, 22 unit tests, heartbeat bytes match the contract digest); kiosk and emergency-call behaviour still to be tested on the real phone |
+| Android Device Owner app | 🟡 Partial | Built (`android/`, 23 unit tests, heartbeat bytes match the contract digest); kiosk and emergency-call behaviour still to be tested on the real phone |
 | Phone relayer (`/api/relay/enroll`, `/api/relay/heartbeat`) | ✅ Working | Tested against Fuji: enrollment and a P-256 heartbeat relayed, bad signature rejected; needs a server deploy for the phone |
 | Mobile money → USDC | 🧪 Mocked | The borrower pays test USDC directly; production would use Kotani Pay or Fonbnk |
 | KYC provider | 🧪 Mocked | An admin sets investor tiers manually |
