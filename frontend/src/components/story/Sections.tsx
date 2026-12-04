@@ -48,9 +48,7 @@ export function Hero() {
 
         <div className="mt-12 grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_380px]">
           <div>
-            <p className="max-w-[40ch] text-[20px] leading-snug text-ink-2">
-              Phones sold on credit are locked when payments stop. LOCKSTEP puts that lock on Avalanche, where investors can verify it.
-            </p>
+            <TypeOn className="max-w-[40ch] text-[20px] leading-snug text-ink-2" text="Phones sold on credit are locked when payments stop. LOCKSTEP puts that lock on Avalanche, where investors can verify it." />
             <div className="mt-8 flex flex-wrap items-center gap-6">
               <Link href="/pool" className="inline-flex h-12 items-center rounded-full bg-brand px-6 text-[15px] font-semibold text-white shadow-[0_8px_30px_-8px_rgb(227_16_15/0.6)] transition-transform hover:-translate-y-0.5 active:translate-y-0">
                 Open the live pool
@@ -336,11 +334,7 @@ export function WhyAvalanche() {
       <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <div>
           <RiseHeading className="max-w-[16ch] font-serif text-[40px] leading-[1.02] text-ink sm:text-[56px] lg:text-[64px]" text="Money on C-Chain, phones on their own chain" />
-          <p className="mt-6 max-w-[54ch] text-[18px] leading-relaxed text-ink-2">
-            Investors, USDC and the loan book live on Avalanche C-Chain. A million phones checking in every day is a different load, so
-            the device contracts are built to run on a LOCKSTEP L1 with its own gas token, where only allowlisted relayers can send transactions.
-            Avalanche&apos;s interchain messaging (ICM) carries every payment from the pool to the device chain.
-          </p>
+          <TypeOn className="mt-6 max-w-[54ch] text-[18px] leading-relaxed text-ink-2" text="Investors, USDC and the loan book live on Avalanche C-Chain. A million phones checking in every day is a different load, so the device contracts are built to run on a LOCKSTEP L1 with its own gas token, where only allowlisted relayers can send transactions. Avalanche's interchain messaging (ICM) carries every payment from the pool to the device chain." />
           <ul className="mt-6 space-y-2 text-[15px] text-ink-2">
             <li><strong className="font-semibold text-ink">P-256 precompile</strong> checks the phone&apos;s hardware signature on chain.</li>
             <li><strong className="font-semibold text-ink">Teleporter (ICM)</strong> delivers payment, dispute and close messages.</li>
@@ -420,14 +414,8 @@ export function Business() {
       <div className="grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <div>
           <RiseHeading className="max-w-[16ch] font-serif text-[40px] leading-[1.02] text-ink sm:text-[56px] lg:text-[64px]" text="Who pays, and why it is worth it" />
-          <p className="mt-6 max-w-[54ch] text-[18px] leading-relaxed text-ink-2">
-            The lender pays, because collateral that can be checked lowers the price of its money. LOCKSTEP does not lend and does not take
-            credit risk: it is the funding and evidence rail under a licensed lender, who keeps at least 10% of the pool as first loss.
-          </p>
-          <p className="mt-4 max-w-[54ch] text-[18px] leading-relaxed text-ink-2">
-            The rule we price to: our total fee must stay below the lender&apos;s funding saving. In our design example, a 4.8-point saving on
-            a $6.6M senior pool, the fee is about 44% of that saving.
-          </p>
+          <TypeOn className="mt-6 max-w-[54ch] text-[18px] leading-relaxed text-ink-2" text="The lender pays, because collateral that can be checked lowers the price of its money. LOCKSTEP does not lend and does not take credit risk: it is the funding and evidence rail under a licensed lender, who keeps at least 10% of the pool as first loss." />
+          <TypeOn className="mt-4 max-w-[54ch] text-[18px] leading-relaxed text-ink-2" text="The rule we price to: our total fee must stay below the lender's funding saving. In our design example, a 4.8-point saving on a $6.6M senior pool, the fee is about 44% of that saving." />
         </div>
         <Reveal><dl className="grid gap-px self-start overflow-hidden rounded-2xl border border-line bg-line">
           {fees.map(([n, unit, body]) => (
