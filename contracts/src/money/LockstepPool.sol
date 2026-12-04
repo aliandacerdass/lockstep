@@ -436,6 +436,20 @@ contract LockstepPool is ILockstepPoolView, AccessControlDefaultAdminRules, Paus
         return _accruedInterest(l) - l.interestPaid + l.principal;
     }
 
+    /// @notice Amount the borrower must pay now to be current again (`paidUntil >= block.timestamp`).
+    ///         Zero when the loan is current or closed; never more than `payoffAmount`.
+    function amountDue(uint256 loanId) external view returns (uint256) {
+        Loan storage l = _loans[loanId];
+        if (l.status != Status.Active && l.status != Status.Defaulted) return 0;
+        if (block.timestamp <= l.paidUntil) return 0;
+        // paidUntil = start + period * (whole + 1) >= now  <=>  whole >= ceil((now - start) / period) - 1
+        uint256 needWhole = Math.min(Math.ceilDiv(block.timestamp - l.start, l.period) - 1, l.instalments);
+        uint256 target = needWhole * l.instalment;
+        uint256 due = target > l.paidTotal ? target - l.paidTotal : 0;
+        uint256 payoff = _accruedInterest(l) - l.interestPaid + l.principal;
+        return Math.min(due, payoff);
+    }
+
     /// @notice Senior claim including interest accrued since the last checkpoint.
     function seniorClaim() public view returns (uint256) {
         return _seniorClaim + _pendingInterest();
