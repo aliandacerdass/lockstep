@@ -127,7 +127,7 @@ function Borrower() {
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div className="max-w-2xl">
-          <h1 className="font-serif text-4xl text-ink">Borrower</h1>
+          <h1 className="font-serif text-4xl tracking-[-0.01em] text-ink sm:text-5xl">Borrower</h1>
           <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
             One loan as the borrower&apos;s phone sees it: the pool record on C-Chain and the lock level on the device chain, polled every
             2 seconds.

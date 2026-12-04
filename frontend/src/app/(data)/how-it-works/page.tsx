@@ -26,7 +26,7 @@ export default function HowItWorksPage() {
   return (
     <div className="space-y-14">
       <header className="max-w-2xl">
-        <h1 className="font-serif text-4xl text-ink">How it works</h1>
+        <h1 className="font-serif text-4xl tracking-[-0.01em] text-ink sm:text-5xl">How it works</h1>
         <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
           Pay-as-you-go phone lenders already use a remote lock as their collateral. Their investors cannot see whether the phones exist or
           whether the lock is enforced. LOCKSTEP puts that evidence on Avalanche: each phone signs a daily heartbeat with a key in its secure

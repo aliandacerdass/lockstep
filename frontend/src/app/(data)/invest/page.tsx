@@ -98,7 +98,7 @@ export default function InvestPage() {
   return (
     <div className="space-y-8">
       <header className="max-w-2xl">
-        <h1 className="font-serif text-4xl text-ink">Invest</h1>
+        <h1 className="font-serif text-4xl tracking-[-0.01em] text-ink sm:text-5xl">Invest</h1>
         <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
           Deposit test USDC into the senior or junior tranche of the live Fuji pool. Both tranches are ERC-4626 vaults; their value is
           read from the pool, and withdrawals are limited by pool cash and the 20% junior floor.

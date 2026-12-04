@@ -73,7 +73,7 @@ export default function DevicesPage() {
   return (
     <div className="space-y-8">
       <header className="max-w-2xl">
-        <h1 className="font-serif text-4xl text-ink">Devices</h1>
+        <h1 className="font-serif text-4xl tracking-[-0.01em] text-ink sm:text-5xl">Devices</h1>
         <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
           Every phone enrolled on the device chain with a hardware P-256 key, the loan it backs, and its signed heartbeats. A heartbeat
           carries a sequence number and a recent block hash, so it cannot be replayed or produced in advance.
