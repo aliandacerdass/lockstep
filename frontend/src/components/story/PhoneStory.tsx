@@ -105,8 +105,8 @@ export function PhoneStory() {
                     </span>
                   )}
                 </p>
-                <h2 className="mt-1 max-w-[18ch] font-serif text-[26px] leading-[1.1] text-white sm:mt-2 sm:text-[44px] sm:leading-[1.08]">{x.title}</h2>
-                <p className="mt-3 max-w-[52ch] text-[13.5px] leading-relaxed text-white/72 sm:mt-4 sm:text-[15px]">{x.body}</p>
+                <h2 className="mt-1 max-w-[18ch] font-serif text-[30px] leading-[1.02] text-white sm:mt-2 sm:text-[52px] sm:leading-[1]">{x.title}</h2>
+                <p className="mt-3 max-w-[52ch] text-[15px] leading-relaxed text-white/85 sm:mt-4 sm:text-[18px]">{x.body}</p>
               </div>
             ))}
           </div>

@@ -69,8 +69,8 @@ export function LadderPlayground() {
     <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-28">
       <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div>
-          <h2 className="max-w-[18ch] font-serif text-4xl leading-tight text-ink sm:text-5xl">Try the rules yourself</h2>
-          <p className="mt-5 max-w-[56ch] text-[16px] leading-relaxed text-ink-2">
+          <h2 className="max-w-[18ch] font-serif text-[40px] leading-[1.02] text-ink sm:text-[56px] lg:text-[64px]">Try the rules yourself</h2>
+          <p className="mt-5 max-w-[56ch] text-[18px] leading-relaxed text-ink-2">
             These are the lock profiles stored in LockRegistry on chain. A loan gets one at signing and keeps it for life. Drag the slider to
             see what the phone does as a payment gets later.
           </p>

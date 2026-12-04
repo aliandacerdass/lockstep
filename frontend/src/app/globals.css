@@ -10,8 +10,8 @@
   --color-surface: #151515;
   --color-sunken: #1d1d1d;
   --color-ink: #f4f4f2;
-  --color-ink-2: #c9c9c5;
-  --color-muted: #8e8e89;
+  --color-ink-2: #dcdcd8;
+  --color-muted: #a5a5a0;
   --color-line: #262626;
   --color-line-strong: #3b3b3b;
 
@@ -75,8 +75,8 @@
 
 /* Headings and big numbers: Schibsted Grotesk at heavy weight, tight tracking. */
 .font-serif {
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-weight: 900;
+  letter-spacing: -0.04em;
 }
 
 html {
@@ -88,6 +88,7 @@ html {
 
 body {
   font-family: var(--font-sans);
+  font-weight: 500;
   /* Tabular figures only where numbers line up (.tabular-nums); in this face tnum also widens punctuation. */
   min-height: 100dvh;
 }

@@ -13,6 +13,7 @@ import { useInView, useTicker } from "@/hooks/useMotion";
 import { LogoMark } from "@/components/Logo";
 import { Decode } from "@/components/Decode";
 import { Marquee } from "@/components/Marquee";
+import { Reveal, RiseHeading } from "@/components/Reveal";
 import { Spotlight } from "@/components/Spotlight";
 import { PulseField } from "@/components/PulseField";
 import { LiveFeed } from "./LiveFeed";
@@ -200,8 +201,8 @@ export function Problem() {
   const [ref, seen] = useInView<HTMLDivElement>();
   return (
     <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-32">
-      <h2 className="max-w-[22ch] font-serif text-4xl leading-tight text-ink sm:text-5xl">The collateral is real. The investor just cannot see it.</h2>
-      <p className="mt-6 max-w-[62ch] text-[17px] leading-relaxed text-ink-2">
+      <RiseHeading className="max-w-[22ch] font-serif text-[40px] leading-[1.02] text-ink sm:text-[56px] lg:text-[64px]" text="The collateral is real. The investor just cannot see it." />
+      <p className="mt-6 max-w-[62ch] text-[19px] leading-relaxed text-ink-2">
         Pay-as-you-go lenders lock a phone when a payment is missed. The people funding those loans only get a monthly spreadsheet, so
         the money is expensive, often 18% or more with currency hedging. Onchain credit pools moved the loan onto a blockchain, but not
         the collateral.
@@ -264,7 +265,7 @@ function Compare({ title, tag, tagTone, body, seen, kind }: { title: string; tag
           </>
         )}
       </svg>
-      <p className="mt-4 text-[16px] leading-relaxed text-ink-2">{body}</p>
+      <p className="mt-4 text-[18px] leading-relaxed text-ink-2">{body}</p>
     </div>
   );
 }
@@ -290,15 +291,15 @@ export function Rules() {
   return (
     <section id="rules" className="scroll-mt-20 border-y border-line bg-surface">
       <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-28">
-        <h2 className="max-w-[20ch] font-serif text-4xl leading-tight text-ink sm:text-5xl">Rules the lender cannot break, because they are code</h2>
-        <p className="mt-5 max-w-[60ch] text-[16px] leading-relaxed text-ink-2">
+        <RiseHeading className="max-w-[20ch] font-serif text-[40px] leading-[1.02] text-ink sm:text-[56px] lg:text-[64px]" text="Rules the lender cannot break, because they are code" />
+        <p className="mt-5 max-w-[60ch] text-[18px] leading-relaxed text-ink-2">
           These are checked by the contracts and the phone app, not promised in a policy. They are modelled on the RBI digital lending rules and
           GOGLA&apos;s consumer protection code.
         </p>
-        <div className="mt-12 grid gap-10 md:grid-cols-2">
+        <Reveal><div className="mt-12 grid gap-10 md:grid-cols-2">
           <RuleList title="The system never" items={NEVER} tone="never" />
           <RuleList title="The borrower always keeps" items={ALWAYS} tone="always" />
-        </div>
+        </div></Reveal>
       </div>
     </section>
   );
@@ -308,7 +309,7 @@ function RuleList({ title, items, tone }: { title: string; items: string[]; tone
   const [ref, seen] = useInView<HTMLUListElement>();
   return (
     <div>
-      <h3 className="text-lg font-semibold text-ink">{title}</h3>
+      <h3 className="text-xl font-extrabold tracking-[-0.02em] text-ink">{title}</h3>
       <ul ref={ref} className="mt-4 divide-y divide-line border-y border-line">
         {items.map((t, i) => (
           <li key={t} className="flex items-start gap-3 py-3.5">
@@ -325,7 +326,7 @@ function RuleList({ title, items, tone }: { title: string; items: string[]; tone
                 )}
               </svg>
             </span>
-            <span className="text-[15.5px] leading-snug text-ink">{t}</span>
+            <span className="text-[17px] font-semibold leading-snug text-ink">{t}</span>
           </li>
         ))}
       </ul>
@@ -341,8 +342,8 @@ export function WhyAvalanche() {
     <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-32">
       <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <div>
-          <h2 className="max-w-[16ch] font-serif text-4xl leading-tight text-ink sm:text-5xl">Money on C-Chain, phones on their own chain</h2>
-          <p className="mt-6 max-w-[54ch] text-[16px] leading-relaxed text-ink-2">
+          <RiseHeading className="max-w-[16ch] font-serif text-[40px] leading-[1.02] text-ink sm:text-[56px] lg:text-[64px]" text="Money on C-Chain, phones on their own chain" />
+          <p className="mt-6 max-w-[54ch] text-[18px] leading-relaxed text-ink-2">
             Investors, USDC and the loan book live on Avalanche C-Chain. A million phones checking in every day is a different load, so
             the device contracts are built to run on a LOCKSTEP L1 with its own gas token, where only allowlisted relayers can send transactions.
             Avalanche&apos;s interchain messaging (ICM) carries every payment from the pool to the device chain.
@@ -425,17 +426,17 @@ export function Business() {
     <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-28">
       <div className="grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <div>
-          <h2 className="max-w-[16ch] font-serif text-4xl leading-tight text-ink sm:text-5xl">Who pays, and why it is worth it</h2>
-          <p className="mt-6 max-w-[54ch] text-[16px] leading-relaxed text-ink-2">
+          <RiseHeading className="max-w-[16ch] font-serif text-[40px] leading-[1.02] text-ink sm:text-[56px] lg:text-[64px]" text="Who pays, and why it is worth it" />
+          <p className="mt-6 max-w-[54ch] text-[18px] leading-relaxed text-ink-2">
             The lender pays, because collateral that can be checked lowers the price of its money. LOCKSTEP does not lend and does not take
             credit risk: it is the funding and evidence rail under a licensed lender, who keeps at least 10% of the pool as first loss.
           </p>
-          <p className="mt-4 max-w-[54ch] text-[16px] leading-relaxed text-ink-2">
+          <p className="mt-4 max-w-[54ch] text-[18px] leading-relaxed text-ink-2">
             The rule we price to: our total fee must stay below the lender&apos;s funding saving. In our design example, a 4.8-point saving on
             a $6.6M senior pool, the fee is about 44% of that saving.
           </p>
         </div>
-        <dl className="grid gap-px self-start overflow-hidden rounded-2xl border border-line bg-line">
+        <Reveal><dl className="grid gap-px self-start overflow-hidden rounded-2xl border border-line bg-line">
           {fees.map(([n, unit, body]) => (
             <div key={unit} className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-baseline gap-4 bg-surface px-6 py-5">
               <dt className="font-serif text-4xl text-ink">{n}</dt>
@@ -445,7 +446,7 @@ export function Business() {
               </dd>
             </div>
           ))}
-        </dl>
+        </dl></Reveal>
       </div>
     </section>
   );
@@ -463,16 +464,16 @@ export function Proof() {
   return (
     <section className="border-t border-line bg-sunken/60">
       <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
-        <h2 className="max-w-[22ch] font-serif text-4xl leading-tight text-ink sm:text-5xl">Running on Fuji, not in a slide</h2>
-        <dl className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <RiseHeading className="max-w-[22ch] font-serif text-[40px] leading-[1.02] text-ink sm:text-[56px] lg:text-[64px]" text="Running on Fuji, not in a slide" />
+        <Reveal><dl className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {tests.map(([n, t]) => (
             <div key={t} className="border-t-2 border-ink pt-4">
-              <dt className="font-serif text-5xl text-ink">{n}</dt>
+              <dt className="font-serif text-6xl text-ink"><CountUp value={n} /></dt>
               <dd className="mt-2 text-[15px] leading-snug text-ink-2">{t}</dd>
             </div>
           ))}
-        </dl>
-        <div className="mt-14 overflow-hidden rounded-2xl border border-line bg-surface">
+        </dl></Reveal>
+        <Reveal><div className="mt-14 overflow-hidden rounded-2xl border border-line bg-surface">
           <ul className="divide-y divide-line">
             {demoTransactions.map((t) => (
               <li key={t.txHash}>
@@ -488,13 +489,29 @@ export function Proof() {
               </li>
             ))}
           </ul>
-        </div>
+        </div></Reveal>
         <p className="mt-4 text-sm text-muted">
           Declared stand-ins: mobile money (test USDC instead), KYC (set by an admin), the demo&apos;s time scale (one day is 30 seconds),
           device resale value, and in the recorded run a software key in place of the phone&apos;s chip.
         </p>
       </div>
     </section>
+  );
+}
+
+/** Counts a stat up from zero the first time it scrolls into view; keeps any prefix like "~" and suffix like "k". */
+function CountUp({ value }: { value: string }) {
+  const m = value.match(/^(\D*)(\d+)(.*)$/);
+  const [ref, seen] = useInView<HTMLSpanElement>();
+  const target = m ? Number(m[2]) : 0;
+  const shown = useTicker(seen ? target : 0, 1200) ?? 0;
+  if (!m) return <span>{value}</span>;
+  return (
+    <span ref={ref}>
+      {m[1]}
+      {Math.round(shown)}
+      {m[3]}
+    </span>
   );
 }
 
@@ -529,8 +546,8 @@ export function Closing() {
   ];
   return (
     <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-28">
-      <h2 className="font-serif text-4xl text-ink sm:text-5xl">Try it in two minutes</h2>
-      <ol className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-3">
+      <RiseHeading className="font-serif text-4xl text-ink sm:text-5xl" text="Try it in two minutes" />
+      <Reveal><ol className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-3">
         {steps.map(([href, title, body], i) => (
           <li key={href} className="bg-surface">
             <Spotlight className="h-full">
@@ -542,12 +559,12 @@ export function Closing() {
                   <path d="M3 8h9m-4-4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>
-              <span className="mt-2 text-[15px] leading-relaxed text-ink-2">{body}</span>
+              <span className="mt-2 text-[16.5px] leading-relaxed text-ink-2">{body}</span>
             </Link>
             </Spotlight>
           </li>
         ))}
-      </ol>
+      </ol></Reveal>
       <p className="mt-6 text-sm text-muted">
         Also see <Link href="/invest" className="underline underline-offset-2 hover:text-ink">Invest</Link> for the two tranches,{" "}
         <Link href="/devices" className="underline underline-offset-2 hover:text-ink">Devices</Link> for every phone&apos;s heartbeats, and{" "}
