@@ -222,7 +222,7 @@ const ALWAYS = [
 
 export function Rules() {
   return (
-    <section className="border-y border-line bg-surface">
+    <section id="rules" className="scroll-mt-20 border-y border-line bg-surface">
       <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-28">
         <h2 className="max-w-[20ch] font-serif text-4xl leading-tight text-ink sm:text-5xl">Rules the lender cannot break, because they are code</h2>
         <p className="mt-5 max-w-[60ch] text-[16px] leading-relaxed text-ink-2">

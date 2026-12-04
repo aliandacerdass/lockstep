@@ -68,7 +68,10 @@ export function PhoneStory() {
   const tx = txFor(s.tx);
 
   return (
-    <section ref={ref} aria-label="How one loan works" className="story-night relative h-[520vh]">
+    <section ref={ref} id="story" aria-label="How one loan works" className="story-night relative h-[520vh]">
+      <a href="#rules" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-20 focus:z-30 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:text-ink">
+        Skip the walkthrough
+      </a>
       <div className="sticky top-0 flex h-dvh items-start overflow-hidden pt-32 md:pt-24 lg:items-center lg:pt-16">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_300px_220px]">
           {/* Text: one step at a time */}
