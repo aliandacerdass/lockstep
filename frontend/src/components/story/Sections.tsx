@@ -134,7 +134,7 @@ export function Problem() {
             Onchain credit pools moved the loan onto a blockchain, but not the collateral. LOCKSTEP moves the collateral.
           </p>
         </div>
-        <ol className="space-y-px overflow-hidden rounded-2xl border border-line bg-line">
+        <ol className="divide-y divide-line self-start overflow-hidden rounded-2xl border border-line bg-surface">
           {[
             ["Today", "A lender reports its book once a month. Investors take it on trust.", "text-muted"],
             ["With LOCKSTEP", "Each financed phone proves it is alive every day, with a signature its own chip makes.", "text-ink"],
@@ -252,47 +252,45 @@ export function WhyAvalanche() {
   );
 }
 
-/** C-Chain ⇄ ICM ⇄ device L1 ⇄ phone, with a message travelling the path. */
+/** C-Chain → ICM → device L1 → phone, with a message travelling the path. */
 function ChainDiagram({ play }: { play: boolean }) {
-  const path = "M150 110 C 250 110, 270 250, 370 250";
-  const path2 = "M490 250 C 540 250, 560 110, 600 110";
+  const icm = "M232 150 C 270 150, 290 150, 318 150";
+  const read = "M548 150 C 570 150, 584 150, 604 150";
+  const node = (x: number, title: string, lines: string[], accent: string) => (
+    <g>
+      <rect x={x} y="60" width="230" height="180" rx="20" fill="var(--color-surface)" stroke="var(--color-line-strong)" />
+      <rect x={x} y="60" width="230" height="8" rx="4" fill={accent} />
+      <text x={x + 22} y="102" fontSize="17" fontWeight="600" fill="var(--color-ink)">{title}</text>
+      {lines.map((l, i) => (
+        <text key={l} x={x + 22} y={132 + i * 24} fontSize="14" fill="var(--color-ink-2)">{l}</text>
+      ))}
+    </g>
+  );
   return (
-    <svg viewBox="0 0 680 340" className="w-full" role="img" aria-label="Diagram: the pool on C-Chain sends a message over ICM to the device L1, which the phone reads">
-      <defs>
-        <linearGradient id="lane" x1="0" x2="1">
-          <stop offset="0" stopColor="var(--color-senior)" />
-          <stop offset="1" stopColor="var(--color-accent)" />
-        </linearGradient>
-      </defs>
+    <svg viewBox="0 0 700 300" className="w-full" role="img" aria-label="Diagram: the pool on C-Chain sends each payment over ICM to the device L1, and the phone reads its lock level there">
       <g fontFamily="var(--font-sans)">
-        <rect x="20" y="50" width="200" height="120" rx="18" fill="var(--color-surface)" stroke="var(--color-line-strong)" />
-        <text x="40" y="84" fontSize="15" fontWeight="600" fill="var(--color-ink)">Avalanche C-Chain</text>
-        <text x="40" y="108" fontSize="12.5" fill="var(--color-muted)">LockstepPool · USDC</text>
-        <text x="40" y="128" fontSize="12.5" fill="var(--color-muted)">Senior and junior vaults</text>
-        <text x="40" y="148" fontSize="12.5" fill="var(--color-muted)">Borrower pays here</text>
+        {node(2, "C-Chain", ["LockstepPool, USDC", "Senior + junior vaults", "Borrower pays here"], "var(--color-senior)")}
+        {node(318, "Device L1", ["LockRegistry", "HeartbeatHub, P-256", "Gas token STEP"], "var(--color-accent)")}
 
-        <rect x="300" y="190" width="200" height="120" rx="18" fill="var(--color-surface)" stroke="var(--color-line-strong)" />
-        <text x="320" y="224" fontSize="15" fontWeight="600" fill="var(--color-ink)">LOCKSTEP device L1</text>
-        <text x="320" y="248" fontSize="12.5" fill="var(--color-muted)">LockRegistry · HeartbeatHub</text>
-        <text x="320" y="268" fontSize="12.5" fill="var(--color-muted)">Gas token STEP</text>
-        <text x="320" y="288" fontSize="12.5" fill="var(--color-muted)">P-256 at 0x0100</text>
+        <rect x="610" y="78" width="84" height="150" rx="16" fill="var(--color-ink)" />
+        <rect x="619" y="92" width="66" height="112" rx="9" fill="var(--color-accent)" />
+        <rect x="638" y="84" width="28" height="4" rx="2" fill="#2b3a35" />
+        <text x="652" y="262" fontSize="14" textAnchor="middle" fill="var(--color-ink-2)">Phone</text>
 
-        <rect x="600" y="62" width="60" height="100" rx="12" fill="var(--color-ink)" />
-        <rect x="607" y="72" width="46" height="74" rx="6" fill="var(--color-accent)" opacity="0.9" />
-        <text x="630" y="190" fontSize="12.5" textAnchor="middle" fill="var(--color-muted)">Phone</text>
-
-        <path d={path} fill="none" stroke="url(#lane)" strokeWidth="2.5" strokeDasharray="6 7" />
-        <path d={path2} fill="none" stroke="var(--color-accent)" strokeWidth="2.5" strokeDasharray="6 7" />
-        <text x="232" y="196" fontSize="12" fill="var(--color-ink-2)">ICM message</text>
-        <text x="520" y="190" fontSize="12" fill="var(--color-ink-2)">reads level</text>
+        <path d={icm} fill="none" stroke="var(--color-senior)" strokeWidth="2.5" strokeDasharray="5 6" />
+        <path d={read} fill="none" stroke="var(--color-accent)" strokeWidth="2.5" strokeDasharray="5 6" />
+        <text x="275" y="40" fontSize="13" textAnchor="middle" fill="var(--color-muted)">ICM</text>
+        <path d="M275 46v90" stroke="var(--color-line-strong)" strokeDasharray="2 4" />
+        <text x="578" y="40" fontSize="13" textAnchor="middle" fill="var(--color-muted)">reads level</text>
+        <path d="M578 46v90" stroke="var(--color-line-strong)" strokeDasharray="2 4" />
 
         {play && (
           <>
             <circle r="7" fill="var(--color-senior)">
-              <animateMotion dur="3.2s" repeatCount="indefinite" path={path} />
+              <animateMotion dur="2.4s" repeatCount="indefinite" path={icm} />
             </circle>
             <circle r="6" fill="var(--color-accent)">
-              <animateMotion dur="3.2s" begin="1.6s" repeatCount="indefinite" path={path2} />
+              <animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" path={read} />
             </circle>
           </>
         )}
