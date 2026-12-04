@@ -58,7 +58,7 @@ export function ConnectButton() {
         disabled={!injectedConnector || connect.isPending}
         onClick={() => injectedConnector && connect.mutate({ connector: injectedConnector, chainId: moneyChain.id })}
         title={hasProvider ? undefined : "Needs a browser wallet such as MetaMask or Core"}
-        className="inline-flex h-9 items-center rounded-full bg-ink px-3.5 text-sm font-semibold text-white transition-[background-color,transform] hover:bg-ink-2 active:scale-[0.98] disabled:opacity-50"
+        className="inline-flex h-9 items-center rounded-full bg-ink px-3.5 text-sm font-semibold text-paper transition-[background-color,transform] hover:bg-ink-2 active:scale-[0.98] disabled:opacity-50"
       >
         {connect.isPending ? "Connecting…" : "Connect wallet"}
       </button>
@@ -82,7 +82,7 @@ export function NetworkBanner() {
           type="button"
           onClick={() => switchChain.mutate({ chainId: moneyChain.id })}
           disabled={switchChain.isPending}
-          className="h-8 rounded-md bg-ink px-3 text-sm font-semibold text-white hover:bg-ink-2 disabled:opacity-50"
+          className="h-8 rounded-md bg-ink px-3 text-sm font-semibold text-paper hover:bg-ink-2 disabled:opacity-50"
         >
           {switchChain.isPending ? "Switching…" : "Switch to Fuji"}
         </button>
@@ -110,7 +110,7 @@ export function RequireWallet({ children, action }: { children: React.ReactNode;
         <button
           type="button"
           onClick={() => switchChain.mutate({ chainId: moneyChain.id })}
-          className="h-9 rounded-md bg-ink px-3 text-sm font-semibold text-white hover:bg-ink-2"
+          className="h-9 rounded-md bg-ink px-3 text-sm font-semibold text-paper hover:bg-ink-2"
         >
           Switch to Fuji
         </button>

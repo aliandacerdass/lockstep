@@ -334,7 +334,7 @@ function LoanView({ data }: { data: Found }) {
             type="button"
             onClick={() => setPreview(null)}
             aria-pressed={preview === null}
-            className={`rounded px-2 py-1 ${preview === null ? "bg-ink text-white" : "border border-line text-muted hover:text-ink"}`}
+            className={`rounded px-2 py-1 ${preview === null ? "bg-ink text-paper" : "border border-line text-muted hover:text-ink"}`}
           >
             Live
           </button>
@@ -344,7 +344,7 @@ function LoanView({ data }: { data: Found }) {
               type="button"
               onClick={() => setPreview(l)}
               aria-pressed={preview === l}
-              className={`min-w-7 rounded px-2 py-1 ${preview === l ? "bg-ink text-white" : "border border-line text-muted hover:text-ink"}`}
+              className={`min-w-7 rounded px-2 py-1 ${preview === l ? "bg-ink text-paper" : "border border-line text-muted hover:text-ink"}`}
             >
               <span className="sr-only">Preview level </span>
               {l}

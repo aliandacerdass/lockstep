@@ -41,7 +41,7 @@ export function PhoneSimulator({ level, now, amountDue, nextStepIn, onPay, payDi
   const date = d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 
   return (
-    <div className="mx-auto w-[272px] select-none">
+    <div className="theme-light mx-auto w-[272px] select-none">
       <div className="rounded-[38px] border border-[#2a3531] bg-[#1b2422] p-2.5 shadow-[0_1px_0_#46524d_inset,0_18px_40px_-18px_rgba(19,32,28,.45)]">
         <div className="relative h-[520px] overflow-hidden rounded-[30px] bg-[#e9eeec]">
           {/* status bar */}
@@ -102,7 +102,7 @@ export function PhoneSimulator({ level, now, amountDue, nextStepIn, onPay, payDi
                   type="button"
                   onClick={onPay}
                   disabled={payDisabled}
-                  className="mt-5 h-11 w-full rounded-xl bg-ink text-sm font-semibold text-white disabled:cursor-not-allowed"
+                  className="mt-5 h-11 w-full rounded-xl bg-ink text-sm font-semibold text-paper disabled:cursor-not-allowed"
                 >
                   Pay now
                 </button>
@@ -142,7 +142,7 @@ function Banner({ tone, title, children }: { tone: "notice" | "partial"; title: 
 
 function Kiosk({ due, onPay, payDisabled, onEmergency }: { due: string; onPay?: () => void; payDisabled?: boolean; onEmergency: () => void }) {
   return (
-    <div className="kiosk-in absolute inset-0 flex flex-col bg-ink px-5 pt-14 text-white">
+    <div className="kiosk-in absolute inset-0 flex flex-col bg-ink px-5 pt-14 text-paper">
       <svg viewBox="0 0 24 24" className="mx-auto size-9 text-white/90" aria-hidden>
         <rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
         <path d="M8 10.5V8a4 4 0 018 0v2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />

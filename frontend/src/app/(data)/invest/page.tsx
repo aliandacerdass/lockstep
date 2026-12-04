@@ -286,7 +286,7 @@ function TranchePanel({ tranche, data, trancheValue }: { tranche: Tranche; data?
               setInput("");
               tx.reset();
             }}
-            className={`rounded px-3 py-1 capitalize transition-colors ${mode === m ? "bg-ink text-white" : "text-muted hover:text-ink"}`}
+            className={`rounded px-3 py-1 capitalize transition-colors ${mode === m ? "bg-ink text-paper" : "text-muted hover:text-ink"}`}
           >
             {m}
           </button>

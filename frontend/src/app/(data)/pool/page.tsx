@@ -240,7 +240,7 @@ function RepaymentPanel({ snapshot: s, repayment: r, eventsLoading }: { snapshot
         <EmptyState title="No loans originated yet.">Repayment rates need at least one loan with an instalment due.</EmptyState>
       ) : (
         <>
-          <p className="mb-5 flex flex-wrap items-center gap-2 rounded-lg bg-[#ecebe4] px-3 py-2 text-sm text-ink-2">
+          <p className="mb-5 flex flex-wrap items-center gap-2 rounded-lg bg-sunken px-3 py-2 text-sm text-ink-2">
             <MockBadge title="Demo time scale: 1 day = 30 s, a contract parameter of the DEMO lock profile." />
             Demo loans run on a 30-second instalment clock, so an unpaid demo loan is late within minutes. These rates describe the demo
             book, not a forecast.

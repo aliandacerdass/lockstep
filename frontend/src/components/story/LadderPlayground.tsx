@@ -84,7 +84,7 @@ export function LadderPlayground() {
                 aria-checked={x.id === p?.id}
                 onClick={() => setPid(x.id)}
                 className={`rounded-full border px-4 py-2 text-sm transition-colors ${
-                  x.id === p?.id ? "border-ink bg-ink text-white" : "border-line-strong bg-surface text-ink hover:border-ink"
+                  x.id === p?.id ? "border-ink bg-ink text-paper" : "border-line-strong bg-surface text-ink hover:border-ink"
                 }`}
               >
                 {x.name}

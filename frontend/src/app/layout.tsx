@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Newsreader, Public_Sans } from "next/font/google";
+import { Archivo, JetBrains_Mono, Schibsted_Grotesk } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Providers } from "./providers";
 import "./globals.css";
 
-const sans = Public_Sans({ subsets: ["latin"], variable: "--font-public-sans", display: "swap" });
-const serif = Newsreader({ subsets: ["latin"], variable: "--font-newsreader", display: "swap", weight: ["400", "500"] });
-const mono = IBM_Plex_Mono({ subsets: ["latin"], variable: "--font-plex-mono", display: "swap", weight: ["400", "500"] });
+const sans = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-schibsted", display: "swap" });
+const display = Archivo({ subsets: ["latin"], variable: "--font-archivo", display: "swap", axes: ["wdth"] });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "LOCKSTEP: verifiable collateral for phone loans", template: "%s | LOCKSTEP" },
@@ -15,11 +15,11 @@ export const metadata: Metadata = {
     "Hardware-signed phone heartbeats on Avalanche turn pay-as-you-go phone loans into collateral investors can verify. Live data room on Fuji.",
 };
 
-export const viewport: Viewport = { themeColor: "#f1f3f2" };
+export const viewport: Viewport = { themeColor: "#0c0c0c" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${display.variable} ${mono.variable}`}>
       <body>
         <Providers>
           <Header />

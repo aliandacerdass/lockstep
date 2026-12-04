@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "./Logo";
 import { chains } from "@/config/chain";
 import { contracts } from "@/config/contracts";
 
@@ -21,7 +22,7 @@ export function Footer() {
     <footer className="border-t border-line bg-surface">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-[minmax(0,1.4fr)_1fr_1fr] sm:px-6">
         <div>
-          <p className="text-[15px] font-bold tracking-[0.08em] text-ink">LOCKSTEP</p>
+          <Logo />
           <p className="mt-3 max-w-[40ch] text-sm leading-relaxed text-muted">
             Verifiable collateral for pay-as-you-go phone loans, on Avalanche. Built at the DeFi Hackathon by 4Vision × Team1 Türkiye.
           </p>

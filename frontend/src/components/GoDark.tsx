@@ -50,7 +50,7 @@ export function GoDark({ snapshot, beats }: { snapshot: PoolSnapshot; beats: Map
                   aria-label={off ? `Bring loan ${l.id}'s phone back online` : `Make loan ${l.id}'s phone go dark`}
                   onClick={() => toggle(id)}
                   className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-colors ${
-                    off ? "border-line-strong bg-sunken text-muted" : "border-ink text-ink hover:bg-ink hover:text-white"
+                    off ? "border-line-strong bg-sunken text-muted" : "border-ink text-ink hover:bg-ink hover:text-paper"
                   }`}
                 >
                   <span className={`size-2 rounded-full ${off ? "bg-line-strong" : "live-dot bg-accent"}`} aria-hidden />

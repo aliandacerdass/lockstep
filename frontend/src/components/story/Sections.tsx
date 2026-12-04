@@ -10,6 +10,7 @@ import { formatInt } from "@/lib/format";
 import { collateralMetrics, lastHeartbeats } from "@/lib/metrics";
 import { formatUtc } from "@/lib/format";
 import { useInView, useTicker } from "@/hooks/useMotion";
+import { PulseField } from "@/components/PulseField";
 import { Stamp } from "@/components/Stamp";
 
 const usdc = (v: bigint) => Number(v) / 1e6;
@@ -25,15 +26,18 @@ export function Hero() {
 
   return (
     <section className="relative overflow-hidden">
-      <HeartbeatBackdrop />
-      <div className="relative mx-auto grid max-w-6xl gap-14 px-4 pb-20 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_380px] lg:pb-28">
+      <div className="absolute inset-0 [mask-image:radial-gradient(90%_75%_at_60%_45%,black,transparent)]">
+        <PulseField />
+      </div>
+      <div className="relative mx-auto grid max-w-6xl gap-14 px-4 pb-20 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_360px] lg:pb-28">
         <div>
         <p className="flex items-center gap-2 text-sm text-ink-2">
           <span className="live-dot size-2 rounded-full bg-accent" aria-hidden />
           Live on Avalanche Fuji{s ? `, block ${formatInt(s.blockNumber)}` : ""}
         </p>
-        <h1 className="mt-6 max-w-[17ch] font-serif text-[42px] leading-[1.03] tracking-[-0.01em] text-ink sm:text-[56px] lg:text-[62px]">
-          <RiseWords text="The phone is the collateral. Now investors can check it." />
+        <h1 className="mt-6 font-serif text-[44px] leading-[0.98] tracking-[-0.045em] text-ink sm:text-[60px] lg:text-[70px]">
+          <span className="block"><RiseWords text="The phone is the collateral." /></span>
+          <span className="block text-ink-2"><RiseWords text="Now investors can check it." offset={5} /></span>
         </h1>
         <p className="mt-7 max-w-[56ch] text-[17px] leading-relaxed text-ink-2">
           Millions of phones in Kenya and across Africa are sold on credit, and a remote lock is the only security behind each loan. LOCKSTEP puts that
@@ -41,7 +45,7 @@ export function Hero() {
           the lender cannot bend, and a senior/junior USDC pool funds the loans.
         </p>
         <div className="mt-9 flex flex-wrap gap-3">
-          <Link href="/pool" className="inline-flex h-12 items-center rounded-full bg-ink px-6 text-[15px] font-semibold text-white transition-transform hover:-translate-y-0.5 active:translate-y-0">
+          <Link href="/pool" className="inline-flex h-12 items-center rounded-full bg-brand px-6 text-[15px] font-semibold text-white shadow-[0_8px_30px_-8px_rgb(227_16_15/0.6)] transition-transform hover:-translate-y-0.5 active:translate-y-0">
             Open the live pool
           </Link>
           <Link href="/borrower" className="inline-flex h-12 items-center rounded-full border border-line-strong bg-surface px-6 text-[15px] font-semibold text-ink transition-colors hover:border-ink">
@@ -63,12 +67,12 @@ export function Hero() {
 }
 
 /** The hero headline rises in word by word, once, on load (the page's one orchestrated moment). */
-function RiseWords({ text }: { text: string }) {
+function RiseWords({ text, offset = 0 }: { text: string; offset?: number }) {
   return (
     <>
       {text.split(" ").map((w, i) => (
         <span key={`${w}-${i}`} className="inline-block overflow-hidden pb-[0.08em] align-top">
-          <span className="word-rise inline-block" style={{ animationDelay: `${120 + i * 55}ms` }}>
+          <span className="word-rise inline-block" style={{ animationDelay: `${120 + (i + offset) * 60}ms` }}>
             {w}
           </span>
           {"\u00a0"}
@@ -126,7 +130,7 @@ function VerifyButton({ deviceId }: { deviceId?: string }) {
         type="button"
         onClick={run}
         disabled={!beat || state.status === "busy"}
-        className="inline-flex h-10 w-full items-center justify-center rounded-full border border-ink text-sm font-semibold text-ink transition-colors hover:bg-ink hover:text-white disabled:border-line-strong disabled:text-muted disabled:hover:bg-transparent"
+        className="inline-flex h-10 w-full items-center justify-center rounded-full border border-ink text-sm font-semibold text-ink transition-colors hover:bg-ink hover:text-paper disabled:border-line-strong disabled:text-muted disabled:hover:bg-transparent"
       >
         {state.status === "busy" ? "Asking the precompile…" : beat ? "Check the signature yourself" : "Loading the heartbeat…"}
       </button>
@@ -171,16 +175,6 @@ function Stat({ label, value, unit, hint }: { label: string; value: string | nul
       </dd>
       {hint && <p className="mt-1 text-xs leading-snug text-muted">{hint}</p>}
     </div>
-  );
-}
-
-/** A faint heartbeat trace running across the hero: the product's signal, drawn once on load. */
-function HeartbeatBackdrop() {
-  const beat = "h120l14-34 18 68 14-34h60";
-  return (
-    <svg aria-hidden viewBox="0 0 1440 240" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 top-[58%] h-56 w-full text-accent/15">
-      <path d={`M0 120${beat}${beat}${beat}${beat}${beat}h240`} fill="none" stroke="currentColor" strokeWidth="2" className="hero-trace" />
-    </svg>
   );
 }
 

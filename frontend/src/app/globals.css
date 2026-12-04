@@ -1,10 +1,60 @@
 @import "tailwindcss";
 
 /*
-  LOCKSTEP tokens. Cool mineral paper, deep ink, one accent (pine: live, fresh, primary action).
-  Lock levels use a separate escalating scale; tranches use slate (senior) and ochre (junior, first loss).
+  LOCKSTEP tokens (dark). Near-black ground from the logo, white type, one brand red (the lock, the
+  logo, primary actions). Green only means "paid / live / verified". Lock levels escalate
+  green → olive → orange → red; tranches use slate (senior) and ochre (junior, first loss).
 */
 @theme {
+  --color-paper: #0c0c0c;
+  --color-surface: #151515;
+  --color-sunken: #1d1d1d;
+  --color-ink: #f4f4f2;
+  --color-ink-2: #c9c9c5;
+  --color-muted: #8e8e89;
+  --color-line: #262626;
+  --color-line-strong: #3b3b3b;
+
+  --color-brand: #e3100f;
+  --color-brand-ink: #ff4a47;
+  --color-brand-soft: rgb(227 16 15 / 0.14);
+
+  --color-accent: #2fc275;
+  --color-accent-ink: #5be39a;
+  --color-accent-soft: rgb(47 194 117 / 0.14);
+
+  --color-senior: #6d8fc4;
+  --color-junior: #d39a3a;
+  --color-junior-soft: rgb(211 154 58 / 0.16);
+  --color-junior-ink: #e8b55e;
+
+  --color-lv0: #2fc275;
+  --color-lv1: #c3bf47;
+  --color-lv2: #f0883c;
+  --color-lv3: #ff4747;
+  --color-danger: #ff5a57;
+  --color-danger-soft: rgb(255 90 87 / 0.14);
+  --color-warn-soft: rgb(195 191 71 / 0.14);
+
+  /* Story band and its heartbeat trace. */
+  --color-night: #080808;
+  --color-pulse: #ff4a47;
+
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), var(--font-schibsted), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+/*
+  Light scope: the phone screens are real phone screens (light UI), so they redefine the tokens.
+  Tailwind utilities read the variables, so everything inside follows.
+*/
+.theme-light {
   --color-paper: #f1f3f2;
   --color-surface: #ffffff;
   --color-sunken: #e8ecea;
@@ -13,35 +63,20 @@
   --color-muted: #5d6a65;
   --color-line: #d6ddd9;
   --color-line-strong: #b9c3be;
-
   --color-accent: #0d6b4f;
   --color-accent-ink: #084c38;
   --color-accent-soft: #dcefe7;
-
-  --color-senior: #2f4b6e;
-  --color-junior: #b07a1c;
-  --color-junior-soft: #f4e7cd;
-  --color-junior-ink: #8a5d10; /* junior colour for text: 5.3:1 on white */
-
-  --color-lv0: #0d6b4f;
   --color-lv1: #7f8a2e;
   --color-lv2: #c2510c;
   --color-lv3: #b42318;
-  --color-danger: #b42318;
-  --color-danger-soft: #fbe7e4;
   --color-warn-soft: #eff1dc;
-
-  /* Story band: deep pine night and the heartbeat trace. */
-  --color-night: #0f1d19;
-  --color-pulse: #4fd1a1;
-
-  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  color: var(--color-ink);
 }
 
-:root {
-  color-scheme: light;
+/* Headings and big numbers: Schibsted Grotesk at heavy weight, tight tracking. */
+.font-serif {
+  font-weight: 800;
+  letter-spacing: -0.035em;
 }
 
 html {
@@ -53,16 +88,17 @@ html {
 
 body {
   font-family: var(--font-sans);
-  font-feature-settings: "tnum" 1, "lnum" 1;
+  /* Tabular figures only where numbers line up (.tabular-nums); in this face tnum also widens punctuation. */
   min-height: 100dvh;
 }
 
 ::selection {
-  background: var(--color-accent-soft);
+  background: var(--color-brand);
+  color: white;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-brand-ink);
   outline-offset: 2px;
   border-radius: 3px;
 }
@@ -98,20 +134,10 @@ input[type="range"] {
 }
 .nav-fade::-webkit-scrollbar { display: none; }
 
-/* Header over the dark story band: invert text and pills. */
-.night-header { color: white; }
-.night-header .text-ink { color: white; }
-.night-header .text-muted { color: rgb(255 255 255 / 0.65); }
-.night-header .bg-ink { background-color: white; color: var(--color-night); }
-.night-header .bg-ink.text-white { color: var(--color-night); }
-.night-header .border-line-strong { border-color: rgb(255 255 255 / 0.25); }
-.night-header a:hover { background-color: rgb(255 255 255 / 0.08); }
-
 /* Story page */
 .story-night {
   background:
-    radial-gradient(60rem 30rem at 85% 20%, rgb(79 209 161 / 0.08), transparent 60%),
-    radial-gradient(50rem 30rem at 10% 90%, rgb(47 75 110 / 0.25), transparent 60%),
+    radial-gradient(55rem 32rem at 80% 25%, rgb(227 16 15 / 0.10), transparent 60%),
     var(--color-night);
   color: white;
 }
