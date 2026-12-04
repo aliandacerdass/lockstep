@@ -363,6 +363,44 @@ function ChainDiagram({ play }: { play: boolean }) {
   );
 }
 
+// ---------------------------------------------------------------- business
+
+export function Business() {
+  const fees: [string, string, string][] = [
+    ["10%", "of senior interest", "Taken only from interest actually paid to senior investors, and not while the senior tranche is impaired."],
+    ["≤ 0.5%", "origination fee", "Fixed in the pool contract and financed into the loan, so it is disclosed before signing."],
+    ["$1–2", "per device per year", "Verification service for phones financed outside the pool (planned)."],
+  ];
+  return (
+    <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-28">
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+        <div>
+          <h2 className="max-w-[16ch] font-serif text-4xl leading-tight text-ink sm:text-5xl">Who pays, and why it is worth it</h2>
+          <p className="mt-6 max-w-[54ch] text-[16px] leading-relaxed text-ink-2">
+            The lender pays, because collateral that can be checked lowers the price of its money. LOCKSTEP does not lend and does not take
+            credit risk: it is the funding and evidence rail under a licensed lender, who keeps at least 10% of the pool as first loss.
+          </p>
+          <p className="mt-4 max-w-[54ch] text-[16px] leading-relaxed text-ink-2">
+            The rule we price to: our total fee must stay below the lender&apos;s funding saving. In our design example, a 4.8-point saving on
+            a $6.6M senior pool, the fee is about 44% of that saving.
+          </p>
+        </div>
+        <dl className="grid gap-px self-start overflow-hidden rounded-2xl border border-line bg-line">
+          {fees.map(([n, unit, body]) => (
+            <div key={unit} className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-baseline gap-4 bg-surface px-6 py-5">
+              <dt className="font-serif text-4xl text-ink">{n}</dt>
+              <dd>
+                <p className="text-[15px] font-semibold text-ink">{unit}</p>
+                <p className="mt-1 text-sm leading-relaxed text-ink-2">{body}</p>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
 // ---------------------------------------------------------------- proof
 
 export function Proof() {
