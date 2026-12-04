@@ -211,7 +211,7 @@ function KeyBirth({ show, local }: { show: boolean; local: number }) {
 /** Step 2: signed pulses leave the phone towards the chain lane. */
 function Pulse({ show }: { show: boolean }) {
   return (
-    <div aria-hidden className="pointer-events-none absolute -right-28 top-1/2 hidden h-6 w-32 transition-opacity duration-500 lg:block" style={{ opacity: show ? 1 : 0 }}>
+    <div aria-hidden className="pointer-events-none absolute -right-28 top-[57%] hidden h-6 w-32 transition-opacity duration-500 lg:block" style={{ opacity: show ? 1 : 0 }}>
       <svg viewBox="0 0 128 24" className="h-full w-full overflow-visible">
         <path d="M0 12h30l6-9 8 18 6-9h78" fill="none" stroke="var(--color-pulse)" strokeWidth="2" strokeLinejoin="round" className="heartbeat-trace" />
       </svg>
