@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { erc20Abi, hexToString, isHex, type Hex } from "viem";
+import { erc20Abi, hexToString, isHex, type Hash, type Hex } from "viem";
 import { useWriteContract } from "wagmi";
 import { lockRegistryAbi } from "@/abi/LockRegistry";
 import { lockstepPoolAbi } from "@/abi/LockstepPool";
@@ -28,7 +28,7 @@ import {
   TxStatus,
   useLevelNames,
 } from "@/components/ui";
-import { moneyChain } from "@/config/chain";
+import { moneyChain, SINGLE_CHAIN } from "@/config/chain";
 import { contracts, explorerFor } from "@/config/contracts";
 import deployment from "@/config/fuji.json";
 import { useTx } from "@/hooks/useTx";
@@ -84,8 +84,7 @@ const COPY: Copy<{
   approveLabel: string;
   payLabel: string;
   unlockLevel: (from: number) => string;
-  unlockedNow: string;
-  unlockedAfter: (s: number) => string;
+  unlockTimed: (confirm: string, unlock: string) => string;
   unlockRule: string;
   stamp: string;
   recorded: string;
@@ -162,8 +161,7 @@ const COPY: Copy<{
     approveLabel: "Approve USDC",
     payLabel: "Pay amount due",
     unlockLevel: (from) => `Level ${from} → 0.`,
-    unlockedNow: "The device chain showed the unlock as soon as the payment confirmed.",
-    unlockedAfter: (s) => `The device chain showed the unlock ${s} seconds after the payment confirmed.`,
+    unlockTimed: (confirm, unlock) => `Timed from sending the payment: confirmed on C-Chain in ${confirm} s, unlock visible on the device chain in ${unlock} s.`,
     unlockRule: "The rule allows at most one hour before a LateUnlock is recorded.",
     stamp: "UNLOCKED · ON CHAIN · ",
     recorded: "What the chains recorded",
@@ -242,8 +240,7 @@ const COPY: Copy<{
     approveLabel: "USDC onayı",
     payLabel: "Ödenecek tutarı öde",
     unlockLevel: (from) => `Seviye ${from} → 0.`,
-    unlockedNow: "Cihaz zinciri, ödeme onaylanır onaylanmaz kilidin açıldığını gösterdi.",
-    unlockedAfter: (s) => `Cihaz zinciri, ödeme onaylandıktan ${s} saniye sonra kilidin açıldığını gösterdi.`,
+    unlockTimed: (confirm, unlock) => `Ödeme gönderildiği andan itibaren: C-Chain'de ${confirm} sn'de onaylandı, kilidin açılması cihaz zincirinde ${unlock} sn'de göründü.`,
     unlockRule: "Kural, bir LateUnlock kaydedilmeden önce en fazla bir saate izin verir.",
     stamp: "KİLİT AÇILDI · ZİNCİRDE · ",
     recorded: "Zincirlerin kaydettikleri",
@@ -407,6 +404,10 @@ function Borrower() {
 }
 
 type Found = Extract<Awaited<ReturnType<typeof readBorrower>>, { found: true }>;
+type UnlockTiming = { from: number; confirmMs: number; unlockMs: number };
+
+/** Milliseconds as seconds with one decimal ("2.4"). */
+const seconds = (ms: number) => (ms / 1000).toFixed(1);
 
 function LoanView({ data }: { data: Found }) {
   const { loan, device, profile, now } = data;
@@ -415,8 +416,8 @@ function LoanView({ data }: { data: Found }) {
   const levelNames = useLevelNames();
   const [preview, setPreview] = useState<number | null>(null);
   const [paying, setPaying] = useState(false);
-  /** Seconds from payment confirmation until the device chain showed level 0 (null: not measured yet). */
-  const [unlock, setUnlock] = useState<{ seconds: number; from: number } | null>(null);
+  /** Milliseconds from sending the payment until its receipt and until the device chain showed level 0 (null: not measured yet). */
+  const [unlock, setUnlock] = useState<UnlockTiming | null>(null);
   const tx = useTx();
   const write = useWriteContract();
   const { address, wrongNetwork } = useWallet();
@@ -452,25 +453,51 @@ function LoanView({ data }: { data: Found }) {
       const amount = await publicClient.readContract({ ...pool, functionName: "amountDue", args: [data.loanId] });
       if (amount === 0n) return;
       const fromLevel = device.level;
-      const ok = await tx.run(t.payLabel, () =>
-        write.mutateAsync({ ...pool, functionName: "repay", args: [data.loanId, amount], chainId: moneyChain.id }),
-      );
-      if (ok && fromLevel > 0) setUnlock(await measureUnlock(data.loanId, fromLevel));
+      await tx.run(t.payLabel, async () => {
+        const hash = await write.mutateAsync({ ...pool, functionName: "repay", args: [data.loanId, amount], chainId: moneyChain.id });
+        setUnlock(null);
+        // The clock starts when the wallet hands back the hash, i.e. once the payment has been sent.
+        // The stamp shows as soon as the unlock is seen, not after tx.run's slower receipt poll.
+        if (fromLevel > 0) {
+          void timeUnlock(hash, data.loanId, fromLevel, performance.now()).then((r) => {
+            if (r) setUnlock(r);
+          });
+        }
+        return hash;
+      });
     } finally {
       setPaying(false);
     }
   }
 
-  async function measureUnlock(loanId: bigint, from: number) {
-    // The payment is confirmed; now watch the device chain (on an L1 the message arrives over ICM).
-    const t0 = Date.now();
-    for (let i = 0; i < 60; i++) {
-      const at = (await publicClient.getBlock()).timestamp;
-      const lv = await deviceClient.readContract({ ...locks, functionName: "lockLevelAt", args: [loanId, at] });
-      if (lv === 0) return { seconds: Math.round((Date.now() - t0) / 1000), from };
-      await new Promise((r) => setTimeout(r, 1000));
+  /**
+   * Times one payment from the moment it was sent: when its receipt arrives, then when the device
+   * chain shows level 0 (on an L1 the message arrives over ICM). Never throws; null = not measured.
+   */
+  async function timeUnlock(hash: Hash, loanId: bigint, from: number, sentAt: number): Promise<UnlockTiming | null> {
+    try {
+      const receipt = await publicClient.waitForTransactionReceipt({ hash, pollingInterval: 250, timeout: 90_000 });
+      if (receipt.status !== "success") return null;
+      const confirmMs = performance.now() - sentAt;
+      // One chain: the notifier updates LockRegistry inside the payment, so the unlock is visible at confirmation.
+      if (SINGLE_CHAIN) {
+        const level = await deviceClient.readContract({ ...locks, functionName: "lockLevel", args: [loanId], blockNumber: receipt.blockNumber }).catch(() => null);
+        if (level === 0) return { from, confirmMs, unlockMs: confirmMs };
+      }
+      // Device L1: wait up to a minute for the ICM message. The lock rule depends only on stored state
+      // and a time, so it is evaluated at the payment's block time.
+      let at: bigint | undefined;
+      const deadline = performance.now() + 60_000;
+      while (performance.now() < deadline) {
+        at ??= await publicClient.getBlock({ blockNumber: receipt.blockNumber }).then((b) => b.timestamp, () => undefined);
+        const level = at === undefined ? null : await deviceClient.readContract({ ...locks, functionName: "lockLevelAt", args: [loanId, at] }).catch(() => null);
+        if (level === 0) return { from, confirmMs, unlockMs: performance.now() - sentAt };
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      return null;
+    } catch {
+      return null;
     }
-    return null;
   }
 
   const canPay = !!address && !wrongNetwork && data.amountDue > 0n && !tx.busy && !paying;
@@ -534,12 +561,10 @@ function LoanView({ data }: { data: Found }) {
               <TxStatus state={tx.state} />
               {unlock && (
                 <div className="mt-4 flex items-center gap-4 rounded-xl border border-accent/30 bg-accent-soft px-4 py-3" role="status">
-                  <Stamp text={t.stamp} center={unlock.seconds <= 1 ? "✓" : `${unlock.seconds}s`} className="stamp-slam size-16 shrink-0" />
+                  <Stamp text={t.stamp} center={`${seconds(unlock.unlockMs)}s`} className="stamp-slam size-16 shrink-0" />
                   <p className="text-sm text-ink">
                     {t.unlockLevel(unlock.from)}{" "}
-                    {unlock.seconds <= 1
-                      ? t.unlockedNow
-                      : t.unlockedAfter(unlock.seconds)}{" "}
+                    {t.unlockTimed(seconds(unlock.confirmMs), seconds(unlock.unlockMs))}{" "}
                     {t.unlockRule}
                   </p>
                 </div>
