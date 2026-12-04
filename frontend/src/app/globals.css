@@ -191,6 +191,10 @@ input[type="range"] {
 }
 @keyframes beam { to { --beam-angle: 360deg; } }
 
+/* Intro: outlines draw themselves. */
+@keyframes intro-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.intro-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: intro-draw 0.9s cubic-bezier(.65,0,.35,1) forwards; }
+
 /* Stamps land with a short overshoot ("pop"). */
 @keyframes stamp-slam {
   0% { opacity: 0; transform: scale(1.8) rotate(-24deg); }
