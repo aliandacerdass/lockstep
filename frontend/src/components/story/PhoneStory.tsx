@@ -60,11 +60,11 @@ export function PhoneStory() {
 
   return (
     <section ref={ref} aria-label="How one loan works" className="story-night relative h-[520vh]">
-      <div className="sticky top-0 flex h-dvh items-center overflow-hidden">
+      <div className="sticky top-0 flex h-dvh items-start overflow-hidden pt-[7.5rem] lg:items-center lg:pt-16">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_300px_220px]">
           {/* Text: one step at a time */}
-          <div className="relative min-h-[15rem] lg:min-h-[22rem]">
-            <ol className="mb-6 flex gap-1.5" aria-label="Steps">
+          <div className="relative min-h-[13.5rem] sm:min-h-[15rem] lg:min-h-[22rem]">
+            <ol className="mb-4 flex gap-1.5 sm:mb-6" aria-label="Steps">
               {STEPS.map((x, i) => (
                 <li key={x.title} className="h-1 flex-1 overflow-hidden rounded-full bg-white/12">
                   <span
@@ -78,18 +78,18 @@ export function PhoneStory() {
               <div
                 key={x.title}
                 aria-hidden={i !== step}
-                className="absolute inset-x-0 top-6 transition-[opacity,transform] duration-500 ease-out"
+                className="absolute inset-x-0 top-4 transition-[opacity,transform] duration-500 ease-out"
                 style={{ opacity: i === step ? 1 : 0, transform: `translateY(${i === step ? 0 : i < step ? -16 : 16}px)` }}
               >
                 <p className="text-sm text-white/55">Step {i + 1} of {STEPS.length}</p>
-                <h2 className="mt-2 max-w-[18ch] font-serif text-[34px] leading-[1.08] text-white sm:text-[44px]">{x.title}</h2>
-                <p className="mt-4 max-w-[52ch] text-[15px] leading-relaxed text-white/72">{x.body}</p>
+                <h2 className="mt-1 max-w-[18ch] font-serif text-[26px] leading-[1.1] text-white sm:mt-2 sm:text-[44px] sm:leading-[1.08]">{x.title}</h2>
+                <p className="mt-3 max-w-[52ch] text-[13.5px] leading-relaxed text-white/72 sm:mt-4 sm:text-[15px]">{x.body}</p>
               </div>
             ))}
           </div>
 
           {/* Phone, driven by the scroll */}
-          <div className="relative mx-auto origin-top scale-[0.78] sm:scale-90 lg:scale-100">
+          <div className="relative mx-auto -mb-48 origin-top scale-[0.6] sm:mb-0 sm:scale-90 lg:scale-100">
             <PhoneSimulator level={level} now={1796380800 + Math.round(progress * 86400)} amountDue={30_150105n} nextStepIn={null} />
             <KeyBirth show={step === 0} local={local} />
             <Pulse show={step === 1} />
