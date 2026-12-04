@@ -61,7 +61,7 @@ export function ConnectButton() {
       >
         {connect.isPending ? "Connecting…" : "Connect wallet"}
       </button>
-      {!hasProvider && <span className="mt-1 text-[11px] text-muted">Needs MetaMask or Core</span>}
+      {!hasProvider && <span className="mt-1 hidden text-[11px] text-muted sm:block">Needs MetaMask or Core</span>}
       {connect.error && <span className="mt-1 max-w-56 text-right text-[11px] text-danger">{errorText(connect.error)}</span>}
     </div>
   );
