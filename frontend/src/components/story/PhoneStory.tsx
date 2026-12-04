@@ -195,7 +195,7 @@ function KeyBirth({ show, local }: { show: boolean; local: number }) {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-x-6 top-[150px] rounded-2xl bg-[#0f1d19]/92 px-4 py-5 text-center text-white backdrop-blur transition-opacity duration-500"
+      className="pointer-events-none absolute inset-x-6 top-[150px] rounded-2xl bg-[#141414]/95 px-4 py-5 text-center text-white backdrop-blur transition-opacity duration-500"
       style={{ opacity: show ? 1 : 0 }}
     >
       <svg viewBox="0 0 48 48" className="mx-auto size-14">

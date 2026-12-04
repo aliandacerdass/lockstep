@@ -483,7 +483,7 @@ export function Proof() {
                   className="group flex items-center justify-between gap-6 px-5 py-3.5 transition-colors hover:bg-paper"
                 >
                   <span className="text-[15px] text-ink">{t.what}</span>
-                  <span className="shrink-0 font-mono text-xs text-muted group-hover:text-accent-ink">{t.txHash.slice(0, 10)}…</span>
+                  <span className="shrink-0 font-mono text-xs text-muted group-hover:text-ink"><Decode text={`${t.txHash.slice(0, 10)}…`} ms={900} /></span>
                 </a>
               </li>
             ))}
