@@ -9,7 +9,7 @@ import { investorRegistryAbi } from "@/abi/InvestorRegistry";
 import { trancheVaultAbi } from "@/abi/TrancheVault";
 import { RequireWallet, useWallet } from "@/components/Wallet";
 import { AddressLink, Button, CopyButton, ErrorState, ExtLink, MockBadge, Panel, Row, Skeleton, TxStatus } from "@/components/ui";
-import { explorer, fuji } from "@/config/chain";
+import { explorer, moneyChain } from "@/config/chain";
 import { USDC_FAUCET, contracts } from "@/config/contracts";
 import { usePoolSnapshot } from "@/hooks/useChainData";
 import { useTx } from "@/hooks/useTx";
@@ -182,7 +182,7 @@ function UsdcPanel({ address, data }: { address?: Address; data?: InvestorData }
               disabled={!canClaim || tx.busy || !address}
               onClick={() =>
                 tx.run("Get test USDC", () =>
-                  write.mutateAsync({ address: USDC_FAUCET, abi: faucetAbi, functionName: "claim", chainId: fuji.id }),
+                  write.mutateAsync({ address: USDC_FAUCET, abi: faucetAbi, functionName: "claim", chainId: moneyChain.id }),
                 )
               }
             >
@@ -238,13 +238,13 @@ function TranchePanel({ tranche, data, trancheValue }: { tranche: Tranche; data?
             abi: erc20Abi,
             functionName: "approve",
             args: [tranche.vault, amount],
-            chainId: fuji.id,
+            chainId: moneyChain.id,
           }),
         );
         if (!ok) return;
       }
       const ok = await tx.run(`Deposit into ${tranche.key}`, () =>
-        write.mutateAsync({ address: tranche.vault, abi: trancheVaultAbi, functionName: "deposit", args: [amount, address], chainId: fuji.id }),
+        write.mutateAsync({ address: tranche.vault, abi: trancheVaultAbi, functionName: "deposit", args: [amount, address], chainId: moneyChain.id }),
       );
       if (ok) setInput("");
     } else {
@@ -254,7 +254,7 @@ function TranchePanel({ tranche, data, trancheValue }: { tranche: Tranche; data?
           abi: trancheVaultAbi,
           functionName: "withdraw",
           args: [amount, address, address],
-          chainId: fuji.id,
+          chainId: moneyChain.id,
         }),
       );
       if (ok) setInput("");

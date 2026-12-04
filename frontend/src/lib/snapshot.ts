@@ -3,7 +3,7 @@ import { heartbeatHubAbi } from "@/abi/HeartbeatHub";
 import { lockRegistryAbi } from "@/abi/LockRegistry";
 import { lockstepPoolAbi } from "@/abi/LockstepPool";
 import { contracts } from "@/config/contracts";
-import { publicClient } from "./client";
+import { deviceClient, publicClient, readPoint } from "./client";
 
 export const LOAN_STATUS = ["None", "Active", "Defaulted", "Closed", "Written off"] as const;
 export const STATUS_ACTIVE = 1;
@@ -32,8 +32,11 @@ export interface PoolLoan {
 }
 
 export interface PoolSnapshot {
+  /** Money-chain block every pool number is read at. */
   blockNumber: bigint;
-  /** Block timestamp of the snapshot block: every time-based metric uses this, not the browser clock. */
+  /** Device-chain block the lock levels and heartbeats are read at (the same block on one chain). */
+  deviceBlock: bigint;
+  /** Money-chain block time: every time-based metric and the lock rule use this, not the browser clock. */
   timestamp: number;
   cash: bigint;
   nav: bigint;
@@ -58,9 +61,7 @@ const pool = { address: contracts.pool, abi: lockstepPoolAbi } as const;
  */
 export async function fetchPoolSnapshot(): Promise<PoolSnapshot> {
   // Two blocks behind head: load-balanced public RPC nodes may not all have the newest block yet.
-  const head = await publicClient.getBlockNumber();
-  const blockNumber = head - 2n;
-  const block = await publicClient.getBlock({ blockNumber });
+  const { blockNumber, timestamp, deviceBlock } = await readPoint();
 
   const [cash, nav, poolValue, seniorValue, juniorValue, seniorClaim, feesOwed, maxSeniorDeposit, seniorAprBps, lgdBps, activeLoanIds, nextLoanId] =
     await publicClient.multicall({
@@ -90,19 +91,20 @@ export async function fetchPoolSnapshot(): Promise<PoolSnapshot> {
     blockNumber,
     contracts: ids.map((id) => ({ ...pool, functionName: "getLoan" as const, args: [id] as const })),
   });
-  const levels = await publicClient.multicall({
+  // The lock rule is evaluated at the money-chain block time: an idle L1 has no fresh block time.
+  const levels = await deviceClient.multicall({
     allowFailure: false,
-    blockNumber,
+    blockNumber: deviceBlock,
     contracts: ids.map((id) => ({
       address: contracts.lockRegistry,
       abi: lockRegistryAbi,
-      functionName: "lockLevel" as const,
-      args: [id] as const,
+      functionName: "lockLevelAt" as const,
+      args: [id, timestamp] as const,
     })),
   });
-  const statuses = await publicClient.multicall({
+  const statuses = await deviceClient.multicall({
     allowFailure: false,
-    blockNumber,
+    blockNumber: deviceBlock,
     contracts: loanRecords.map((l) => ({
       address: contracts.heartbeatHub,
       abi: heartbeatHubAbi,
@@ -135,7 +137,8 @@ export async function fetchPoolSnapshot(): Promise<PoolSnapshot> {
 
   return {
     blockNumber,
-    timestamp: Number(block.timestamp),
+    deviceBlock,
+    timestamp: Number(timestamp),
     cash,
     nav,
     poolValue,

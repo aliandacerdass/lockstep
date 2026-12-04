@@ -25,11 +25,11 @@ import {
   Skeleton,
   TxStatus,
 } from "@/components/ui";
-import { explorer, fuji } from "@/config/chain";
-import { contracts } from "@/config/contracts";
+import { moneyChain } from "@/config/chain";
+import { contracts, explorerFor } from "@/config/contracts";
 import deployment from "@/config/fuji.json";
 import { useTx } from "@/hooks/useTx";
-import { publicClient } from "@/lib/client";
+import { deviceClient, publicClient } from "@/lib/client";
 import { formatDuration, formatInt, formatUsdc, formatUtc } from "@/lib/format";
 import { LOAN_STATUS, STATUS_CLOSED } from "@/lib/snapshot";
 
@@ -49,7 +49,7 @@ function parseQuery(raw: string): Query | null {
 
 async function readBorrower(q: Query) {
   const blockNumber = (await publicClient.getBlockNumber()) - 1n;
-  const loanId = q.kind === "loan" ? q.loanId : await publicClient.readContract({ ...locks, functionName: "loanOfDevice", args: [q.deviceId], blockNumber });
+  const loanId = q.kind === "loan" ? q.loanId : await deviceClient.readContract({ ...locks, functionName: "loanOfDevice", args: [q.deviceId] });
   if (loanId === 0n) return { blockNumber, found: false as const };
 
   const [block, loan, amountDue, payoff] = await Promise.all([
@@ -62,13 +62,13 @@ async function readBorrower(q: Query) {
 
   // The lock is read by loan id: `deviceView` follows the device's latest loan, which is a
   // different loan once the same phone has been financed again.
-  const [level, lockLoan, view, profile] = await Promise.all([
-    publicClient.readContract({ ...locks, functionName: "lockLevel", args: [loanId], blockNumber }),
-    publicClient.readContract({ ...locks, functionName: "loan", args: [loanId], blockNumber }),
-    publicClient.readContract({ ...locks, functionName: "deviceView", args: [loan.deviceId], blockNumber }),
-    publicClient.readContract({ ...locks, functionName: "profile", args: [loan.profile], blockNumber }).catch(() => null),
+  // The level is evaluated at the money-chain block time (an idle L1 has no fresh block time).
+  const [level, lockLoan, leaseSeconds, profile] = await Promise.all([
+    deviceClient.readContract({ ...locks, functionName: "lockLevelAt", args: [loanId, block.timestamp] }),
+    deviceClient.readContract({ ...locks, functionName: "loan", args: [loanId] }),
+    deviceClient.readContract({ ...locks, functionName: "LEASE_SECONDS" }),
+    deviceClient.readContract({ ...locks, functionName: "profile", args: [loan.profile] }).catch(() => null),
   ]);
-  const leaseSeconds = view[5];
   return {
     found: true as const,
     blockNumber,
@@ -194,7 +194,7 @@ function LoanView({ data }: { data: Found }) {
       const allowance = await publicClient.readContract({ address: contracts.usdc, abi: erc20Abi, functionName: "allowance", args: [address, contracts.pool] });
       if (allowance < data.payoff) {
         const ok = await tx.run("Approve USDC", () =>
-          write.mutateAsync({ address: contracts.usdc, abi: erc20Abi, functionName: "approve", args: [contracts.pool, data.payoff], chainId: fuji.id }),
+          write.mutateAsync({ address: contracts.usdc, abi: erc20Abi, functionName: "approve", args: [contracts.pool, data.payoff], chainId: moneyChain.id }),
         );
         if (!ok) return;
       }
@@ -202,7 +202,7 @@ function LoanView({ data }: { data: Found }) {
       const amount = await publicClient.readContract({ ...pool, functionName: "amountDue", args: [data.loanId] });
       if (amount === 0n) return;
       await tx.run("Pay amount due", () =>
-        write.mutateAsync({ ...pool, functionName: "repay", args: [data.loanId, amount], chainId: fuji.id }),
+        write.mutateAsync({ ...pool, functionName: "repay", args: [data.loanId, amount], chainId: moneyChain.id }),
       );
     } finally {
       setPaying(false);
@@ -318,7 +318,7 @@ function LoanView({ data }: { data: Found }) {
           {preview === null ? "Live: shows the level the phone would apply now." : `Preview of level ${preview}; the live level is ${effectiveLevel}.`} This is a
           simulator of the LOCKSTEP Android app, not the phone. The real app is a Device Owner kiosk; in production the lock is applied by
           Google Device Lock Controller or Samsung Knox Guard. See{" "}
-          <ExtLink href={explorer.address(contracts.lockRegistry)}>LockRegistry</ExtLink> for the rule.
+          <ExtLink href={explorerFor(contracts.lockRegistry).address(contracts.lockRegistry)}>LockRegistry</ExtLink> for the rule.
         </p>
         <p className="text-xs text-muted">Chain time {formatUtc(now)}, block {formatInt(data.blockNumber)}.</p>
       </aside>
@@ -339,7 +339,7 @@ function Signal({ ok, label, detail, source }: { ok: boolean; label: string; det
       <span>
         <span className="text-ink">{label}</span>
         <span className="block text-xs text-muted">
-          {detail}, read from <ExtLink href={explorer.address(source)}>{source.slice(0, 8)}…</ExtLink>
+          {detail}, read from <ExtLink href={explorerFor(source).address(source)}>{source.slice(0, 8)}…</ExtLink>
         </span>
       </span>
     </li>

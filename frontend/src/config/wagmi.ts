@@ -1,11 +1,11 @@
 import { createConfig, http } from "wagmi";
 import { injected } from "wagmi/connectors";
-import { fuji, RPC_URL } from "./chain";
+import { chains, moneyChain } from "./chain";
 
 export const wagmiConfig = createConfig({
-  chains: [fuji],
+  chains: [moneyChain],
   connectors: [injected()],
-  transports: { [fuji.id]: http(RPC_URL) },
+  transports: { [moneyChain.id]: http(chains.money.rpcUrl) },
   ssr: true,
 });
 

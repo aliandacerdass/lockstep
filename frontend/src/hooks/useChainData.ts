@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { publicClient } from "@/lib/client";
+import { deviceClient, publicClient } from "@/lib/client";
 import { fetchEventIndex } from "@/lib/events";
 import { fetchPoolSnapshot } from "@/lib/snapshot";
 
@@ -18,7 +18,10 @@ export function usePoolSnapshot() {
 export function useEventIndex() {
   return useQuery({
     queryKey: ["event-index"],
-    queryFn: async () => fetchEventIndex((await publicClient.getBlockNumber()) - 2n),
+    queryFn: async () => {
+      const [money, device] = await Promise.all([publicClient.getBlockNumber(), deviceClient.getBlockNumber()]);
+      return fetchEventIndex({ money: money - 2n, device: device > 2n ? device - 2n : device });
+    },
     refetchInterval: 30_000,
     retry: 1,
   });

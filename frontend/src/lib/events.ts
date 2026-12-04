@@ -3,7 +3,8 @@ import { deviceRegistryAbi } from "@/abi/DeviceRegistry";
 import { heartbeatHubAbi } from "@/abi/HeartbeatHub";
 import { lockRegistryAbi } from "@/abi/LockRegistry";
 import { lockstepPoolAbi } from "@/abi/LockstepPool";
-import { contracts } from "@/config/contracts";
+import type { ChainKey } from "@/config/chain";
+import { chainOf, contracts } from "@/config/contracts";
 import { decodeLogs, getContractLogs, type DecodedEvent, type LogSource } from "./logs";
 
 interface EventMeta {
@@ -50,7 +51,8 @@ export interface LateUnlockEvent extends EventMeta {
 }
 
 export interface EventIndex {
-  toBlock: bigint;
+  /** Last indexed block per chain. */
+  toBlock: Record<ChainKey, bigint>;
   source: LogSource;
   payments: PaymentEvent[];
   originations: OriginationEvent[];
@@ -67,13 +69,14 @@ const meta = (e: DecodedEvent): EventMeta => ({
   timestamp: e.timestamp,
 });
 
-async function decoded(address: Address, abi: Abi, toBlock: bigint) {
-  const { logs, source } = await getContractLogs(address, toBlock);
+async function decoded(address: Address, abi: Abi, toBlock: Record<ChainKey, bigint>) {
+  const chain = chainOf(address);
+  const { logs, source } = await getContractLogs(chain, address, toBlock[chain]);
   return { events: decodeLogs(abi, logs), source };
 }
 
-/** Index every LOCKSTEP event the UI uses, from the deploy block to `toBlock`. */
-export async function fetchEventIndex(toBlock: bigint): Promise<EventIndex> {
+/** Index every LOCKSTEP event the UI uses, from each chain's deploy block to `toBlock`. */
+export async function fetchEventIndex(toBlock: Record<ChainKey, bigint>): Promise<EventIndex> {
   const [pool, hub, locks, devices] = await Promise.all([
     decoded(contracts.pool, lockstepPoolAbi as Abi, toBlock),
     decoded(contracts.heartbeatHub, heartbeatHubAbi as Abi, toBlock),

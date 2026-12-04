@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { BlockStamp, EmptyState, ExtLink, ErrorState, LEVEL_NAMES, MockBadge, Panel, Row, Skeleton } from "@/components/ui";
 import { StressTest } from "@/components/StressTest";
-import { explorer } from "@/config/chain";
-import { contracts } from "@/config/contracts";
+import { contracts, explorerFor } from "@/config/contracts";
 import { useEventIndex, usePoolSnapshot } from "@/hooks/useChainData";
 import { formatInt, formatPct, formatUsdc } from "@/lib/format";
 import {
@@ -202,7 +201,7 @@ function CollateralPanel({
       <p className="mt-5 border-t border-line pt-3 text-xs leading-relaxed text-muted">
         Heartbeats are P-256 signatures from the phone&apos;s secure hardware, verified on chain by the Avalanche precompile at 0x0100.
         Lock levels come from{" "}
-        <ExtLink href={explorer.address(contracts.lockRegistry)}>LockRegistry.lockLevel</ExtLink>.{" "}
+        <ExtLink href={explorerFor(contracts.lockRegistry).address(contracts.lockRegistry)}>LockRegistry.lockLevel</ExtLink>.{" "}
         {eventsReady
           ? "Last heartbeat per device joined from Heartbeat events."
           : eventsFailed

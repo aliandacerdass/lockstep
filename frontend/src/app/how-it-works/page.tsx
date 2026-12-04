@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { AddressLink, ExtLink, MockBadge, TxLink } from "@/components/ui";
-import { explorer } from "@/config/chain";
-import { demoTransactions, deployedContracts } from "@/config/contracts";
+import { demoTransactions, deployedContracts, explorerFor } from "@/config/contracts";
 
 export const metadata: Metadata = { title: "How it works · LOCKSTEP" };
 
@@ -111,11 +110,11 @@ export default function HowItWorksPage() {
               {deployedContracts.map((c) => (
                 <tr key={c.name} className="border-b border-line/70 align-top last:border-b-0">
                   <td className="px-4 py-3 font-medium text-ink">
-                    <ExtLink href={`${explorer.address(c.address)}#code`}>{c.name}</ExtLink>
+                    <ExtLink href={`${explorerFor(c.address).address(c.address)}#code`}>{c.name}</ExtLink>
                   </td>
                   <td className="px-4 py-3 text-ink-2">{c.role}</td>
                   <td className="px-4 py-3"><AddressLink address={c.address} /></td>
-                  <td className="px-4 py-3"><TxLink hash={c.deployTx} /></td>
+                  <td className="px-4 py-3"><TxLink hash={c.deployTx} chain={c.chain} /></td>
                 </tr>
               ))}
             </tbody>
@@ -130,7 +129,7 @@ export default function HowItWorksPage() {
             <li key={t.txHash} className="grid grid-cols-[1.5rem_1fr] gap-x-2 text-sm sm:grid-cols-[1.5rem_1fr_auto]">
               <span className="text-muted">{i + 1}.</span>
               <span className="text-ink-2">{t.what}</span>
-              <span className="col-start-2 sm:col-start-3"><TxLink hash={t.txHash} /></span>
+              <span className="col-start-2 sm:col-start-3"><TxLink hash={t.txHash} chain={t.chain} /></span>
             </li>
           ))}
         </ol>

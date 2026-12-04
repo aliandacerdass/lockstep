@@ -1,12 +1,13 @@
 import { decodeEventLog, type Abi, type Address, type Hash, type Hex } from "viem";
-import { LOGS_API } from "@/config/chain";
-import { DEPLOY_BLOCK, LOG_CHUNK } from "@/config/contracts";
-import { logsClient } from "./client";
+import { chains, type ChainKey } from "@/config/chain";
+import { LOG_CHUNK } from "@/config/contracts";
+import { logClients } from "./client";
 
 /**
  * Event indexing without a backend.
  *
- * 1. Primary: an Etherscan-compatible log API (Routescan, CORS-enabled), one paged request per contract.
+ * 1. Primary: the chain's Etherscan-compatible log API if it has one (Routescan on Fuji, CORS-enabled),
+ *    one paged request per contract.
  * 2. Fallback: eth_getLogs on the RPC in LOG_CHUNK-sized ranges (the public Fuji RPC allows 100 blocks).
  *
  * Results are cached per contract in memory and localStorage and extended incrementally, so a reload
@@ -36,13 +37,15 @@ interface CacheEntry {
 const CACHE_VERSION = "v2";
 const RESCAN_BLOCKS = 128n;
 const memory = new Map<string, CacheEntry>();
-const cacheKey = (address: Address) => `lockstep:logs:${CACHE_VERSION}:${DEPLOY_BLOCK}:${address.toLowerCase()}`;
+const cacheKey = (chain: ChainKey, address: Address) =>
+  `lockstep:logs:${CACHE_VERSION}:${chains[chain].chain.id}:${chains[chain].deployBlock}:${address.toLowerCase()}`;
 
-function loadCache(address: Address): CacheEntry | undefined {
-  const hit = memory.get(address);
+function loadCache(chain: ChainKey, address: Address): CacheEntry | undefined {
+  const key = cacheKey(chain, address);
+  const hit = memory.get(key);
   if (hit) return hit;
   try {
-    const raw = window.localStorage.getItem(cacheKey(address));
+    const raw = window.localStorage.getItem(key);
     if (!raw) return undefined;
     const parsed = JSON.parse(raw) as { toBlock: string; source: LogSource; logs: (Omit<RawLog, "blockNumber"> & { blockNumber: string })[] };
     const entry: CacheEntry = {
@@ -50,18 +53,19 @@ function loadCache(address: Address): CacheEntry | undefined {
       source: parsed.source,
       logs: parsed.logs.map((l) => ({ ...l, blockNumber: BigInt(l.blockNumber) })),
     };
-    memory.set(address, entry);
+    memory.set(key, entry);
     return entry;
   } catch {
     return undefined;
   }
 }
 
-function saveCache(address: Address, entry: CacheEntry) {
-  memory.set(address, entry);
+function saveCache(chain: ChainKey, address: Address, entry: CacheEntry) {
+  const key = cacheKey(chain, address);
+  memory.set(key, entry);
   try {
     window.localStorage.setItem(
-      cacheKey(address),
+      key,
       JSON.stringify({
         toBlock: entry.toBlock.toString(),
         source: entry.source,
@@ -85,8 +89,9 @@ interface ApiLog {
   transactionHash: string;
 }
 
-async function fromLogApi(address: Address, fromBlock: bigint, toBlock: bigint): Promise<RawLog[]> {
-  if (!LOGS_API) throw new Error("log API disabled");
+async function fromLogApi(chain: ChainKey, address: Address, fromBlock: bigint, toBlock: bigint): Promise<RawLog[]> {
+  const LOGS_API = chains[chain].logsApi;
+  if (!LOGS_API) throw new Error("no log API for this chain");
   const out: RawLog[] = [];
   const pageSize = 1000;
   for (let page = 1; page <= 50; page++) {
@@ -117,7 +122,8 @@ async function fromLogApi(address: Address, fromBlock: bigint, toBlock: bigint):
   return out;
 }
 
-async function fromRpc(address: Address, fromBlock: bigint, toBlock: bigint): Promise<RawLog[]> {
+async function fromRpc(chain: ChainKey, address: Address, fromBlock: bigint, toBlock: bigint): Promise<RawLog[]> {
+  const client = logClients[chain];
   const ranges: [bigint, bigint][] = [];
   for (let start = fromBlock; start <= toBlock; start += LOG_CHUNK) {
     const end = start + LOG_CHUNK - 1n < toBlock ? start + LOG_CHUNK - 1n : toBlock;
@@ -130,7 +136,7 @@ async function fromRpc(address: Address, fromBlock: bigint, toBlock: bigint): Pr
     while (next < ranges.length) {
       const range = ranges[next++];
       if (!range) return;
-      const logs = await logsClient.getLogs({ address, fromBlock: range[0], toBlock: range[1] });
+      const logs = await client.getLogs({ address, fromBlock: range[0], toBlock: range[1] });
       for (const l of logs) {
         out.push({
           address: l.address,
@@ -151,7 +157,7 @@ async function fromRpc(address: Address, fromBlock: bigint, toBlock: bigint): Pr
   const times = new Map<bigint, number>();
   await Promise.all(
     blocks.map(async (n) => {
-      const b = await logsClient.getBlock({ blockNumber: n });
+      const b = await client.getBlock({ blockNumber: n });
       times.set(n, Number(b.timestamp));
     }),
   );
@@ -162,9 +168,10 @@ async function fromRpc(address: Address, fromBlock: bigint, toBlock: bigint): Pr
 const byPosition = (a: RawLog, b: RawLog) =>
   a.blockNumber === b.blockNumber ? a.logIndex - b.logIndex : a.blockNumber < b.blockNumber ? -1 : 1;
 
-/** All logs of `address` from DEPLOY_BLOCK to `toBlock`, sorted by position, using the cache. */
-export async function getContractLogs(address: Address, toBlock: bigint): Promise<{ logs: RawLog[]; source: LogSource }> {
-  const cached = loadCache(address);
+/** All logs of `address` on `chain` from the chain's deploy block to `toBlock`, sorted by position, using the cache. */
+export async function getContractLogs(chain: ChainKey, address: Address, toBlock: bigint): Promise<{ logs: RawLog[]; source: LogSource }> {
+  const DEPLOY_BLOCK = chains[chain].deployBlock;
+  const cached = loadCache(chain, address);
   if (cached && cached.toBlock >= toBlock) return { logs: cached.logs, source: cached.source };
   const rescanFrom = cached ? cached.toBlock + 1n - RESCAN_BLOCKS : DEPLOY_BLOCK;
   const fromBlock = rescanFrom > DEPLOY_BLOCK ? rescanFrom : DEPLOY_BLOCK;
@@ -172,10 +179,10 @@ export async function getContractLogs(address: Address, toBlock: bigint): Promis
   let fresh: RawLog[];
   let source: LogSource;
   try {
-    fresh = await fromLogApi(address, fromBlock, toBlock);
+    fresh = await fromLogApi(chain, address, fromBlock, toBlock);
     source = "log-api";
   } catch {
-    fresh = await fromRpc(address, fromBlock, toBlock);
+    fresh = await fromRpc(chain, address, fromBlock, toBlock);
     source = "rpc";
   }
 
@@ -183,7 +190,7 @@ export async function getContractLogs(address: Address, toBlock: bigint): Promis
   const merged = [...(cached?.logs ?? []), ...fresh.filter((l) => !seen.has(`${l.transactionHash}:${l.logIndex}`))];
   merged.sort(byPosition);
   const entry: CacheEntry = { toBlock, logs: merged, source };
-  saveCache(address, entry);
+  saveCache(chain, address, entry);
   return { logs: merged, source };
 }
 

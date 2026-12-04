@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { explorer } from "@/config/chain";
+import { chains, type ChainKey } from "@/config/chain";
+import { explorerFor } from "@/config/contracts";
 import type { TxState } from "@/hooks/useTx";
 import { formatInt, shortHex } from "@/lib/format";
 
@@ -79,11 +80,14 @@ export function Hex({ value, href, head = 6, tail = 4 }: { value: string; href?:
   );
 }
 
-export const AddressLink = ({ address }: { address: string }) => <Hex value={address} href={explorer.address(address)} />;
-export const TxLink = ({ hash }: { hash: string }) => <Hex value={hash} href={explorer.tx(hash)} />;
+/** Links to the explorer of the chain the address lives on (device contracts may be on the L1). */
+export const AddressLink = ({ address }: { address: string }) => <Hex value={address} href={explorerFor(address).address(address)} />;
+export const TxLink = ({ hash, chain = "money" }: { hash: string; chain?: ChainKey }) => <Hex value={hash} href={chains[chain].explorer.tx(hash)} />;
 
 /** Provenance line: which block a number was computed at, and which contract it came from. */
+/** `block` is a block of the chain `contract` lives on. */
 export function BlockStamp({ block, contract, contractLabel }: { block?: bigint; contract?: string; contractLabel?: string }) {
+  const explorer = contract ? explorerFor(contract) : chains.money.explorer;
   return (
     <p className="text-xs text-muted">
       {block === undefined ? (

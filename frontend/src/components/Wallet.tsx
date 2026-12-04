@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { useConnect, useConnection, useConnectors, useDisconnect, useSwitchChain } from "wagmi";
-import { fuji } from "@/config/chain";
+import { moneyChain } from "@/config/chain";
 import { errorText } from "@/hooks/useTx";
 import { shortHex } from "@/lib/format";
 
@@ -23,7 +23,7 @@ export function useWallet() {
     mounted,
     address: isConnected ? conn.address : undefined,
     isConnected,
-    wrongNetwork: isConnected && conn.chainId !== fuji.id,
+    wrongNetwork: isConnected && conn.chainId !== moneyChain.id,
   };
 }
 
@@ -56,7 +56,7 @@ export function ConnectButton() {
       <button
         type="button"
         disabled={!injectedConnector || connect.isPending}
-        onClick={() => injectedConnector && connect.mutate({ connector: injectedConnector, chainId: fuji.id })}
+        onClick={() => injectedConnector && connect.mutate({ connector: injectedConnector, chainId: moneyChain.id })}
         className="inline-flex h-9 items-center rounded-md bg-ink px-3.5 text-sm font-semibold text-white transition-[background-color,transform] hover:bg-ink-2 active:scale-[0.98] disabled:opacity-50"
       >
         {connect.isPending ? "Connecting…" : "Connect wallet"}
@@ -80,7 +80,7 @@ export function NetworkBanner() {
         </p>
         <button
           type="button"
-          onClick={() => switchChain.mutate({ chainId: fuji.id })}
+          onClick={() => switchChain.mutate({ chainId: moneyChain.id })}
           disabled={switchChain.isPending}
           className="h-8 rounded-md bg-ink px-3 text-sm font-semibold text-white hover:bg-ink-2 disabled:opacity-50"
         >
@@ -109,7 +109,7 @@ export function RequireWallet({ children, action }: { children: React.ReactNode;
         <span>Switch your wallet to Fuji to {action}.</span>
         <button
           type="button"
-          onClick={() => switchChain.mutate({ chainId: fuji.id })}
+          onClick={() => switchChain.mutate({ chainId: moneyChain.id })}
           className="h-9 rounded-md bg-ink px-3 text-sm font-semibold text-white hover:bg-ink-2"
         >
           Switch to Fuji

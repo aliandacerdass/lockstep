@@ -1,4 +1,5 @@
 import { getAddress, type Address, type Hash } from "viem";
+import { chains, type ChainKey } from "./chain";
 import deployment from "./fuji.json";
 
 /**
@@ -19,6 +20,8 @@ type ContractName =
 
 export interface DeployedContract {
   name: ContractName;
+  /** Which chain the contract lives on. */
+  chain: ChainKey;
   role: string;
   address: Address;
   deployTx: Hash;
@@ -27,7 +30,7 @@ export interface DeployedContract {
 const byName = new Map<string, DeployedContract>(
   deployment.contracts.map((c) => [
     c.name,
-    { name: c.name as ContractName, role: c.role, address: getAddress(c.address), deployTx: c.deployTx as Hash },
+    { name: c.name as ContractName, chain: c.chain as ChainKey, role: c.role, address: getAddress(c.address), deployTx: c.deployTx as Hash },
   ]),
 );
 
@@ -36,8 +39,6 @@ function addressOf(name: ContractName): Address {
   if (!c) throw new Error(`fuji.json is missing ${name}`);
   return c.address;
 }
-
-export const CHAIN_ID = deployment.chainId;
 
 export const contracts = {
   usdc: getAddress(deployment.usdc),
@@ -57,20 +58,17 @@ export const contracts = {
 export const USDC_FAUCET: Address = getAddress(deployment.usdcFaucet);
 
 export const deployedContracts: DeployedContract[] = [...byName.values()];
-export const wiring = deployment.wiring as { what: string; txHash: Hash }[];
-export const demoTransactions = deployment.demoTransactions as { what: string; txHash: Hash }[];
+export const wiring = deployment.wiring as { what: string; chain: ChainKey; txHash: Hash }[];
+export const demoTransactions = deployment.demoTransactions as { what: string; chain: ChainKey; txHash: Hash }[];
 
-/** Block of the first LOCKSTEP deploy tx (`deploymentBlock` in fuji.json). Event indexing starts here. */
-const DEFAULT_DEPLOY_BLOCK = BigInt(deployment.deploymentBlock);
+const chainByAddress = new Map<string, ChainKey>(deployedContracts.map((c) => [c.address.toLowerCase(), c.chain]));
 
-function envBigInt(value: string | undefined, fallback: bigint): bigint {
-  if (!value) return fallback;
-  try {
-    return BigInt(value);
-  } catch {
-    return fallback;
-  }
-}
+/** Chain of a LOCKSTEP contract address; anything else (wallets, USDC, the faucet) is on the money chain. */
+export const chainOf = (address: string): ChainKey => chainByAddress.get(address.toLowerCase()) ?? "money";
 
-export const DEPLOY_BLOCK = envBigInt(process.env.NEXT_PUBLIC_DEPLOY_BLOCK, DEFAULT_DEPLOY_BLOCK);
-export const LOG_CHUNK = envBigInt(process.env.NEXT_PUBLIC_LOG_CHUNK, 100n);
+/** Explorer link builders for the chain a LOCKSTEP address lives on. */
+export const explorerFor = (address: string) => chains[chainOf(address)].explorer;
+
+/** Max block span per eth_getLogs call on the RPC fallback (the public Fuji RPC allows 100). */
+const logChunk = Number(process.env.NEXT_PUBLIC_LOG_CHUNK);
+export const LOG_CHUNK = BigInt(Number.isInteger(logChunk) && logChunk > 0 ? logChunk : 100);

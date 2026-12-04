@@ -6,24 +6,25 @@ import type { Hex } from "viem";
 import { heartbeatHubAbi } from "@/abi/HeartbeatHub";
 import { lockRegistryAbi } from "@/abi/LockRegistry";
 import { BlockStamp, EmptyState, ErrorState, Hex as HexText, LevelPill, Panel, Skeleton, TxLink } from "@/components/ui";
-import { DEPLOY_BLOCK, contracts } from "@/config/contracts";
+import { chains } from "@/config/chain";
+import { contracts } from "@/config/contracts";
 import { useEventIndex, usePoolSnapshot } from "@/hooks/useChainData";
-import { publicClient } from "@/lib/client";
+import { deviceClient, readPoint } from "@/lib/client";
 import type { EventIndex } from "@/lib/events";
 import { formatInt, formatUtc, timeAgo } from "@/lib/format";
 import { FRESH_WINDOW } from "@/lib/metrics";
 
-/** Live device-chain view for every known device id, pinned to one block. */
+/** Live device-chain view for every known device id, pinned to one block; lock levels at money-chain time. */
 async function readDevices(ids: Hex[]) {
-  const blockNumber = (await publicClient.getBlockNumber()) - 2n;
-  const [block, views, statuses] = await Promise.all([
-    publicClient.getBlock({ blockNumber }),
-    publicClient.multicall({
+  const { timestamp, deviceBlock: blockNumber } = await readPoint();
+  const block = { timestamp };
+  const [views, statuses] = await Promise.all([
+    deviceClient.multicall({
       allowFailure: false,
       blockNumber,
-      contracts: ids.map((id) => ({ address: contracts.lockRegistry, abi: lockRegistryAbi, functionName: "deviceView" as const, args: [id] as const })),
+      contracts: ids.map((id) => ({ address: contracts.lockRegistry, abi: lockRegistryAbi, functionName: "deviceViewAt" as const, args: [id, timestamp] as const })),
     }),
-    publicClient.multicall({
+    deviceClient.multicall({
       allowFailure: false,
       blockNumber,
       contracts: ids.map((id) => ({ address: contracts.heartbeatHub, abi: heartbeatHubAbi, functionName: "status" as const, args: [id] as const })),
@@ -141,8 +142,8 @@ export default function DevicesPage() {
                       <td className="px-3 py-3">
                         <LevelPill level={d.level} />
                       </td>
-                      <td className="px-3 py-3">{enrol ? <TxLink hash={enrol.transactionHash} /> : <span className="text-muted">–</span>}</td>
-                      <td className="px-5 py-3">{last ? <TxLink hash={last.transactionHash} /> : <span className="text-muted">–</span>}</td>
+                      <td className="px-3 py-3">{enrol ? <TxLink hash={enrol.transactionHash} chain="device" /> : <span className="text-muted">–</span>}</td>
+                      <td className="px-5 py-3">{last ? <TxLink hash={last.transactionHash} chain="device" /> : <span className="text-muted">–</span>}</td>
                     </tr>
                   );
                 })}
@@ -152,7 +153,7 @@ export default function DevicesPage() {
         )}
       </Panel>
 
-      <Panel title="Heartbeat log" aside={<BlockStamp block={ev?.toBlock} contract={contracts.heartbeatHub} contractLabel="HeartbeatHub" />}>
+      <Panel title="Heartbeat log" aside={<BlockStamp block={ev?.toBlock.device} contract={contracts.heartbeatHub} contractLabel="HeartbeatHub" />}>
         {events.isError ? (
           <ErrorState title="Heartbeat events could not be indexed." detail="The log API and the RPC fallback both failed. Device state above is still live." onRetry={() => events.refetch()} />
         ) : !ev ? (
@@ -178,7 +179,7 @@ export default function DevicesPage() {
                   </span>
                   <span className="flex items-center gap-3 text-muted">
                     <span title={formatUtc(h.timestamp)}>{formatUtc(h.timestamp)}</span>
-                    <TxLink hash={h.transactionHash} />
+                    <TxLink hash={h.transactionHash} chain="device" />
                   </span>
                 </li>
               ))}
@@ -186,7 +187,7 @@ export default function DevicesPage() {
         )}
         {ev && (
           <p className="mt-4 text-xs text-muted">
-            Indexed from deploy block {formatInt(DEPLOY_BLOCK)} to block {formatInt(ev.toBlock)} via{" "}
+            Indexed from deploy block {formatInt(chains.device.deployBlock)} to block {formatInt(ev.toBlock.device)} via{" "}
             {ev.source === "rpc" ? "the Fuji RPC in 100-block chunks" : "the Routescan log API"}, and cached in your browser.
           </p>
         )}
