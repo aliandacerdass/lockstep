@@ -7,7 +7,7 @@ import { usePoolSnapshot } from "@/hooks/useChainData";
 import { formatInt } from "@/lib/format";
 import { collateralMetrics, lastHeartbeats } from "@/lib/metrics";
 import { formatUtc } from "@/lib/format";
-import { useInView, useTicker } from "./motion";
+import { useInView, useTicker } from "@/hooks/useMotion";
 import { Stamp } from "./Stamp";
 
 const usdc = (v: bigint) => Number(v) / 1e6;

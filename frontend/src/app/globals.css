@@ -127,6 +127,14 @@ input[type="range"] {
   animation: stamp-slam 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.9s both;
 }
 
+/* Bars grow from their anchored edge on first paint. */
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.bar-grow { transform-origin: left; animation: bar-grow 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.bar-grow-right { transform-origin: right; animation: bar-grow 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
+
 /* Phone simulator: a lock comes down like a shutter; other screens settle in. */
 @keyframes kiosk-in {
   from { transform: translateY(-100%); }
@@ -144,6 +152,6 @@ input[type="range"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live-dot, .skeleton, .hero-trace, .heartbeat-trace, .stamp-slam, .kiosk-in, .screen-in { animation: none; }
+  .live-dot, .skeleton, .hero-trace, .heartbeat-trace, .stamp-slam, .kiosk-in, .screen-in, .bar-grow, .bar-grow-right { animation: none; }
   * { transition-duration: 0ms !important; }
 }

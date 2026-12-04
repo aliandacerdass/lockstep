@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { BlockStamp, EmptyState, ExtLink, ErrorState, LEVEL_NAMES, MockBadge, Panel, Row, Skeleton } from "@/components/ui";
 import { StressTest } from "@/components/StressTest";
+import { useTicker } from "@/hooks/useMotion";
 import { contracts, explorerFor } from "@/config/contracts";
 import { useEventIndex, usePoolSnapshot } from "@/hooks/useChainData";
 import { formatInt, formatPct, formatUsdc } from "@/lib/format";
@@ -17,6 +18,12 @@ import {
 import type { PoolSnapshot } from "@/lib/snapshot";
 
 const toNum = (v: bigint) => Number(v) / 1e6;
+
+/** Counts to a new value when the pool changes (2 decimals, like USDC amounts elsewhere). */
+function Ticker({ value }: { value: number }) {
+  const shown = useTicker(value) ?? value;
+  return <>{shown.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</>;
+}
 const LEVEL_COLORS = ["var(--color-lv0)", "var(--color-lv1)", "var(--color-lv2)", "var(--color-lv3)"];
 
 export default function OverviewPage() {
@@ -100,15 +107,15 @@ function CapitalPanel({ snapshot: s, collateral: c }: { snapshot?: PoolSnapshot;
     <Panel title="Capital structure" aside={<BlockStamp block={s?.blockNumber} contract={contracts.pool} contractLabel="LockstepPool" />}>
       <div className="flex items-baseline justify-between">
         <span className="text-sm text-muted">Pool value</span>
-        <span className="font-serif text-3xl text-ink">{s ? `${formatUsdc(s.poolValue)}` : <Skeleton className="w-32" />}<span className="ml-1.5 font-sans text-sm text-muted">USDC</span></span>
+        <span className="font-serif text-3xl text-ink">{s ? <Ticker value={toNum(s.poolValue)} /> : <Skeleton className="w-32" />}<span className="ml-1.5 font-sans text-sm text-muted">USDC</span></span>
       </div>
 
       <div className="mt-4">
         <div className="relative h-9 overflow-hidden rounded bg-sunken" role="img" aria-label={`Junior ${formatPct(buffer)} of pool, floor 20%`}>
           {s && (
             <>
-              <div className="absolute inset-y-0 left-0 bg-junior" style={{ width: `${buffer * 100}%` }} />
-              <div className="absolute inset-y-0 right-0 bg-senior" style={{ width: `${(1 - buffer) * 100}%` }} />
+              <div className="bar-grow absolute inset-y-0 left-0 bg-junior transition-[width] duration-700" style={{ width: `${buffer * 100}%` }} />
+              <div className="bar-grow-right absolute inset-y-0 right-0 bg-senior transition-[width] duration-700" style={{ width: `${(1 - buffer) * 100}%` }} />
             </>
           )}
           <div className="absolute inset-y-0 border-l-2 border-dashed border-white" style={{ left: `${SUBORDINATION_FLOOR * 100}%` }} />
@@ -178,6 +185,7 @@ function CollateralPanel({
                 l.principal > 0n ? (
                   <div
                     key={l.level}
+                    className="bar-grow transition-[width] duration-700"
                     style={{ width: `${(toNum(l.principal) / toNum(c.outstanding)) * 100}%`, background: LEVEL_COLORS[l.level] }}
                     title={`${LEVEL_NAMES[l.level]}: ${formatUsdc(l.principal)} USDC`}
                   />
