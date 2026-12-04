@@ -13,6 +13,7 @@ import { deviceClient, readPoint } from "@/lib/client";
 import type { EventIndex } from "@/lib/events";
 import { formatInt, formatUtc, timeAgo } from "@/lib/format";
 import { FRESH_WINDOW } from "@/lib/metrics";
+import { HeartbeatStrip } from "@/components/HeartbeatStrip";
 
 /** Live device-chain view for every known device id, pinned to one block; lock levels at money-chain time. */
 async function readDevices(ids: Hex[]) {
@@ -95,12 +96,13 @@ export default function DevicesPage() {
           </EmptyState>
         ) : (
           <div className="-mx-5 overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-sm">
+            <table className="w-full min-w-[920px] text-left text-sm">
               <thead className="text-xs text-muted">
                 <tr className="border-b border-line">
                   <th className="px-5 py-2 font-medium">Device id</th>
                   <th className="px-3 py-2 font-medium">Loan</th>
                   <th className="px-3 py-2 font-medium">Last heartbeat</th>
+                  <th className="px-3 py-2 font-medium">Last 24 hours</th>
                   <th className="px-3 py-2 font-medium">Seq</th>
                   <th className="px-3 py-2 font-medium">Lock level</th>
                   <th className="px-3 py-2 font-medium">Enrolment tx</th>
@@ -137,6 +139,9 @@ export default function DevicesPage() {
                         ) : (
                           <span className="text-muted">never</span>
                         )}
+                      </td>
+                      <td className="px-3 py-3">
+                        <HeartbeatStrip times={beats.map((h) => h.timestamp).concat(d.lastSeen ? [d.lastSeen] : [])} now={devices.data.timestamp} fresh={fresh} />
                       </td>
                       <td className="px-3 py-3">{formatInt(d.lastSeq)}</td>
                       <td className="px-3 py-3">

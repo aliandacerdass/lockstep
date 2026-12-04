@@ -52,7 +52,7 @@ export function PhoneSimulator({ level, now, amountDue, nextStepIn, onPay, payDi
           {level === 3 ? (
             <Kiosk due={due} onPay={onPay} payDisabled={payDisabled} onEmergency={() => setDialer(true)} />
           ) : (
-            <div className="px-4">
+            <div key={level} className="screen-in px-4">
               {level === 1 && (
                 <Banner tone="notice" title="Payment due">
                   Pay {due} to keep full access.{nextStepIn !== null && <> Apps are restricted in {formatDuration(nextStepIn)}.</>}
@@ -140,7 +140,7 @@ function Banner({ tone, title, children }: { tone: "notice" | "partial"; title: 
 
 function Kiosk({ due, onPay, payDisabled, onEmergency }: { due: string; onPay?: () => void; payDisabled?: boolean; onEmergency: () => void }) {
   return (
-    <div className="absolute inset-0 flex flex-col bg-ink px-5 pt-14 text-white">
+    <div className="kiosk-in absolute inset-0 flex flex-col bg-ink px-5 pt-14 text-white">
       <svg viewBox="0 0 24 24" className="mx-auto size-9 text-white/90" aria-hidden>
         <rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
         <path d="M8 10.5V8a4 4 0 018 0v2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
