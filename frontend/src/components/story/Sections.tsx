@@ -11,6 +11,7 @@ import { collateralMetrics, lastHeartbeats } from "@/lib/metrics";
 import { formatUtc } from "@/lib/format";
 import { useInView, useTicker } from "@/hooks/useMotion";
 import { LogoMark } from "@/components/Logo";
+import { Cycler } from "@/components/Cycler";
 import { Decode } from "@/components/Decode";
 import { Marquee } from "@/components/Marquee";
 import { Reveal, RiseHeading } from "@/components/Reveal";
@@ -41,7 +42,10 @@ export function Hero() {
         </p>
         <h1 className="mt-6 font-serif text-[46px] leading-[0.95] tracking-[-0.05em] text-ink sm:text-[60px] lg:text-[70px] xl:text-[78px]">
           <span className="block"><RiseWords text="The phone is the collateral." /></span>
-          <span className="block text-ink-2"><RiseWords text="Now investors can check it." offset={5} /></span>
+          <span className="block text-ink-2 lg:whitespace-nowrap">
+            <RiseWords text="Now" offset={5} />
+            <Cycler phrases={["investors can check it.", "lenders can't lock early.", "paying unlocks it."]} className="text-brand-ink" />
+          </span>
         </h1>
 
         <div className="mt-12 grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_380px]">

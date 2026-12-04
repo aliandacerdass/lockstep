@@ -34,12 +34,14 @@ export function KineticBand({ words, reverse = false }: { words: string[]; rever
     <div aria-hidden className="overflow-hidden border-y border-line py-6 sm:py-8">
       <div ref={track} className="flex w-max gap-10 whitespace-nowrap will-change-transform" style={{ transform: "translate3d(-25%,0,0)" }}>
         {line.map((w, i) => (
+          <span key={`${w}-${i}`} className="flex items-center gap-10">
           <span
-            key={`${w}-${i}`}
             className="text-[64px] font-black uppercase leading-none tracking-[-0.04em] sm:text-[120px]"
             style={i % 2 ? { color: "transparent", WebkitTextStroke: "2px var(--color-line-strong)" } : { color: i % 3 === 0 ? "var(--color-brand)" : "var(--color-ink)" }}
           >
             {w}
+          </span>
+          <span className="size-4 rounded-full bg-brand sm:size-6" />
           </span>
         ))}
       </div>
