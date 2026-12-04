@@ -10,7 +10,7 @@ const serif = Newsreader({ subsets: ["latin"], variable: "--font-newsreader", di
 const mono = IBM_Plex_Mono({ subsets: ["latin"], variable: "--font-plex-mono", display: "swap", weight: ["400", "500"] });
 
 export const metadata: Metadata = {
-  title: "LOCKSTEP · data room",
+  title: { default: "LOCKSTEP: verifiable collateral for phone loans", template: "%s | LOCKSTEP" },
   description:
     "Hardware-signed phone heartbeats on Avalanche turn pay-as-you-go phone loans into collateral investors can verify. Live data room on Fuji.",
 };
