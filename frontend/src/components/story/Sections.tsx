@@ -18,7 +18,6 @@ import { Terminal, type TermLine } from "@/components/Terminal";
 import { TypeOn } from "@/components/TypeOn";
 import { Reveal, RiseHeading } from "@/components/Reveal";
 import { Spotlight } from "@/components/Spotlight";
-import { PulseField } from "@/components/PulseField";
 import { LiveFeed } from "./LiveFeed";
 
 const usdc = (v: bigint) => Number(v) / 1e6;
@@ -33,10 +32,7 @@ export function Hero() {
   const fresh = useTicker(collateral?.freshRatio != null ? collateral.freshRatio * 100 : null);
 
   return (
-    <section className="relative overflow-hidden">
-      <div className="absolute inset-0 [mask-image:radial-gradient(90%_75%_at_55%_40%,black,transparent)]">
-        <PulseField />
-      </div>
+    <section data-pose="idle" className="relative overflow-hidden">
       <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-14 sm:px-6 sm:pt-20 lg:pb-24">
         <h1 className="font-serif text-[46px] leading-[0.95] tracking-[-0.05em] text-ink sm:text-[60px] lg:text-[70px] xl:text-[78px]">
           <span className="block"><RiseWords text="The phone is the collateral." /></span>
@@ -219,8 +215,7 @@ export function Problem() {
     { text: "✗ cannot verify a single phone", tone: "bad" },
   ];
   return (
-    <section className="relative overflow-hidden py-24 lg:py-32">
-      <div aria-hidden className="pointer-events-none absolute -right-40 top-10 size-[36rem] rounded-full bg-brand/10 blur-[120px]" />
+    <section data-pose="wave" className="relative overflow-hidden py-24 lg:py-32">
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
         <RiseHeading className="max-w-[18ch] font-serif text-[40px] leading-[1.02] text-ink sm:text-[56px] lg:text-[64px]" text="The collateral is real. The investor just cannot see it." />
         <TypeOn
@@ -266,8 +261,7 @@ const ALWAYS: [string, string][] = [
 
 export function Rules() {
   return (
-    <section id="rules" className="relative scroll-mt-20 overflow-hidden border-y border-line bg-[#0e0e0e] py-24 lg:py-32">
-      <div aria-hidden className="pointer-events-none absolute -left-40 bottom-0 size-[34rem] rounded-full bg-accent/10 blur-[130px]" />
+    <section id="rules" data-pose="flip" className="relative scroll-mt-20 overflow-hidden border-y border-line py-24 lg:py-32">
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
         <RiseHeading className="max-w-[16ch] font-serif text-[40px] leading-[1.02] text-ink sm:text-[56px] lg:text-[64px]" text="Rules the lender cannot break." />
         <TypeOn
@@ -330,7 +324,7 @@ function RulePanel({ title, items, tone }: { title: string; items: [string, stri
 export function WhyAvalanche() {
   const [ref, seen] = useInView<HTMLDivElement>();
   return (
-    <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-32">
+    <section data-pose="mountain" className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-32">
       <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <div>
           <RiseHeading className="max-w-[16ch] font-serif text-[40px] leading-[1.02] text-ink sm:text-[56px] lg:text-[64px]" text="Money on C-Chain, phones on their own chain" />
@@ -410,7 +404,7 @@ export function Business() {
     ["$1–2", "per device per year", "Verification service for phones financed outside the pool (planned)."],
   ];
   return (
-    <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-28">
+    <section data-pose="walk" className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-28">
       <div className="grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <div>
           <RiseHeading className="max-w-[16ch] font-serif text-[40px] leading-[1.02] text-ink sm:text-[56px] lg:text-[64px]" text="Who pays, and why it is worth it" />
@@ -443,7 +437,7 @@ export function Proof() {
     ["23", "Android unit tests: the phone signs the exact bytes the contract hashes"],
   ];
   return (
-    <section className="border-t border-line bg-sunken/60">
+    <section data-pose="bounce" className="border-t border-line bg-sunken/30">
       <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
         <RiseHeading className="max-w-[22ch] font-serif text-[40px] leading-[1.02] text-ink sm:text-[56px] lg:text-[64px]" text="Running on Fuji, not in a slide" />
         <Reveal><dl className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -501,7 +495,7 @@ function CountUp({ value }: { value: string }) {
 /** The closing statement: one brand-red block with the mark, as loud as the page gets. */
 export function Manifesto() {
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
+    <section data-pose="hide" className="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
       <div className="relative overflow-hidden rounded-[28px] bg-brand px-8 py-14 text-white sm:px-14 sm:py-20">
         <LogoMark className="absolute -right-10 -top-6 h-[130%] w-auto opacity-[0.16]" color="#000" />
         <p className="relative text-[44px] font-extrabold leading-[0.98] tracking-[-0.045em] sm:text-[72px]">
@@ -526,7 +520,7 @@ export function Closing() {
     ["/borrower", "Pay a late loan", "With a Fuji wallet, pay loan 1's amount due and watch the lock level fall to zero, with the unlock time stamped."],
   ];
   return (
-    <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-28">
+    <section data-pose="wave" className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-28">
       <RiseHeading className="font-serif text-4xl text-ink sm:text-5xl" text="Try it in two minutes" />
       <Reveal><ol className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-3">
         {steps.map(([href, title, body], i) => (

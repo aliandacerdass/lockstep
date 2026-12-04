@@ -1,5 +1,6 @@
 import { Intro } from "@/components/Intro";
 import { KineticBand } from "@/components/KineticBand";
+import { LogoStage } from "@/components/LogoStage";
 import { LadderPlayground } from "@/components/story/LadderPlayground";
 import { PhoneStory } from "@/components/story/PhoneStory";
 import { Business, Closing, Hero, Manifesto, Problem, Proof, Rules, StackStrip, WhyAvalanche } from "@/components/story/Sections";
@@ -9,6 +10,7 @@ export default function StoryPage() {
   return (
     <main id="top">
       <Intro />
+      <LogoStage />
       <Hero />
       <StackStrip />
       <Problem />

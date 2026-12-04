@@ -70,13 +70,11 @@ export function LadderPlayground() {
   const late = Math.round(frac * max);
   const level = p ? levelFor(p, late, disputed) : 0;
 
-  const glow = ["47 194 117", "195 191 71", "240 136 60", "227 16 15"][level];
   const color = LEVEL_COLORS[level];
   const pct = (n: number) => `${Math.min(100, (n / max) * 100)}%`;
 
   return (
-    <section className="relative overflow-hidden py-24 lg:py-32">
-      <div aria-hidden className="absolute inset-0 transition-[background] duration-700" style={{ background: `radial-gradient(40rem 32rem at 78% 50%, rgb(${glow} / 0.16), transparent 70%)` }} />
+    <section data-pose="stretch" className="relative overflow-hidden py-24 lg:py-32">
       <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_330px]">
         <div>
           <RiseHeading className="max-w-[18ch] font-serif text-[40px] leading-[1.02] text-ink sm:text-[56px] lg:text-[64px]" text="Try the rules yourself" />

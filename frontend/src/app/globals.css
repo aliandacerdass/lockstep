@@ -1,44 +1,45 @@
 @import "tailwindcss";
 
 /*
-  LOCKSTEP tokens (dark). Near-black ground from the logo, white type, one brand red (the lock, the
-  logo, primary actions). Green only means "paid / live / verified". Lock levels escalate
-  green → olive → orange → red; tranches use slate (senior) and ochre (junior, first loss).
+  LOCKSTEP tokens (dark). Only the logo's colours: black ground, white type, the brand red (the lock,
+  the logo, primary actions) and one green that means "paid / live / verified". Surfaces are a
+  green-tinted black. Lock levels escalate green → white → pale red → red; senior is white, junior
+  (first loss) is red.
 */
 @theme {
-  --color-paper: #0c0c0c;
-  --color-surface: #151515;
-  --color-sunken: #1d1d1d;
+  --color-paper: #030303;
+  --color-surface: #0f1714;
+  --color-sunken: #131d19;
   --color-ink: #f4f4f2;
   --color-ink-2: #dcdcd8;
   --color-muted: #a5a5a0;
-  --color-line: #262626;
-  --color-line-strong: #3b3b3b;
+  --color-line: #1d2723;
+  --color-line-strong: #2e3b36;
 
   --color-brand: #e3100f;
   --color-brand-ink: #ff4a47;
   --color-brand-soft: rgb(227 16 15 / 0.14);
 
-  --color-accent: #2fc275;
-  --color-accent-ink: #5be39a;
-  --color-accent-soft: rgb(47 194 117 / 0.14);
+  --color-accent: #2fa866;
+  --color-accent-ink: #63d394;
+  --color-accent-soft: rgb(47 168 102 / 0.16);
 
-  --color-senior: #6d8fc4;
-  --color-junior: #d39a3a;
-  --color-junior-soft: rgb(211 154 58 / 0.16);
-  --color-junior-ink: #e8b55e;
+  --color-senior: #dfe5e2;
+  --color-junior: #e3100f;
+  --color-junior-soft: rgb(227 16 15 / 0.16);
+  --color-junior-ink: #ff4a47;
 
-  --color-lv0: #2fc275;
-  --color-lv1: #c3bf47;
-  --color-lv2: #f0883c;
-  --color-lv3: #ff4747;
+  --color-lv0: #2fa866;
+  --color-lv1: #e9ece9;
+  --color-lv2: #ff8a7a;
+  --color-lv3: #ff3b38;
   --color-danger: #ff5a57;
   --color-danger-soft: rgb(255 90 87 / 0.14);
-  --color-warn-soft: rgb(195 191 71 / 0.14);
+  --color-warn-soft: rgb(233 236 233 / 0.10);
 
   /* Story band and its heartbeat trace. */
-  --color-night: #080808;
-  --color-pulse: #2fc275;
+  --color-night: #030303;
+  --color-pulse: #2fa866;
 
   --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
@@ -137,9 +138,7 @@ input[type="range"] {
 
 /* Story page */
 .story-night {
-  background:
-    radial-gradient(55rem 32rem at 80% 25%, rgb(227 16 15 / 0.10), transparent 60%),
-    var(--color-night);
+  background: var(--color-night);
   color: white;
 }
 
@@ -252,4 +251,32 @@ input[type="range"] {
 @media (prefers-reduced-motion: reduce) {
   .live-dot, .skeleton, .hero-trace, .heartbeat-trace, .stamp-slam, .kiosk-in, .screen-in, .bar-grow, .bar-grow-right, .word-rise, .caret, .marquee-track, .beam::before, .ecg-scroll { animation: none; }
   * { transition-duration: 0ms !important; }
+}
+
+/* Story background: grid with red runners, and the mark's running edge line. */
+.stage-grid {
+  background-image: linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  background-size: 120px 120px;
+  mask-image: radial-gradient(80% 70% at 60% 45%, black, transparent);
+}
+.grid-run { position: absolute; display: block; }
+.grid-run-h { left: 0; height: 1px; width: 22vw; background: linear-gradient(90deg, transparent, var(--color-brand)); animation: run-h 9s linear infinite; }
+.grid-run-v { top: 0; width: 1px; height: 24vh; background: linear-gradient(180deg, transparent, var(--color-brand)); animation: run-v 10s linear infinite; }
+@keyframes run-h { from { transform: translateX(-25vw); } to { transform: translateX(125vw); } }
+@keyframes run-v { from { transform: translateY(-25vh); } to { transform: translateY(125vh); } }
+
+.logo-body path { fill: rgb(227 16 15 / var(--fa, 0.13)); stroke: rgb(227 16 15 / 0.32); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.comet-trail path, .comet-mid path, .comet-head path {
+  fill: none; stroke: var(--color-brand); vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round;
+  animation: comet 4.5s linear infinite;
+}
+.comet-trail path { stroke-dasharray: 0.3 0.7; --s: 0; stroke-opacity: 0.28; stroke-width: 2; }
+.comet-mid path { stroke-dasharray: 0.14 0.86; --s: -0.16; stroke-opacity: 0.6; stroke-width: 2.5; }
+.comet-head path { stroke-dasharray: 0.035 0.965; --s: -0.265; stroke-width: 3; stroke: #ff2a26; }
+.comet-head { filter: drop-shadow(0 0 4px rgb(227 16 15)) drop-shadow(0 0 12px rgb(227 16 15 / 0.7)); }
+@keyframes comet { from { stroke-dashoffset: var(--s); } to { stroke-dashoffset: calc(var(--s) - 1); } }
+.ridge-draw { stroke-dasharray: 1; stroke-dashoffset: var(--draw, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .comet-trail path, .comet-mid path, .comet-head path, .grid-run { animation: none; }
 }

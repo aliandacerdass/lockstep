@@ -16,7 +16,6 @@ const STEPS = [
     body: "At sale, the phone creates a P-256 key in its secure chip. The private key never leaves the chip; its public half is registered on chain, and one phone can back only one loan.",
     tx: "Enroll device",
     lane: "DeviceRegistry.enroll",
-    glow: "47 194 117",
   },
   {
     kicker: "Heartbeat",
@@ -24,7 +23,6 @@ const STEPS = [
     body: "It signs a sequence number and a recent block hash, so a heartbeat can't be replayed or made in advance. Avalanche's P-256 precompile checks it on chain.",
     tx: "Device heartbeat verified",
     lane: "HeartbeatHub.heartbeat",
-    glow: "47 194 117",
   },
   {
     kicker: "Late",
@@ -32,7 +30,6 @@ const STEPS = [
     body: "Notice, then apps restricted, then the phone restricted, on a timetable fixed when the loan was signed. The lender can't skip a step. The emergency call never goes away.",
     tx: "Originate loan 1",
     lane: "LockRegistry.lockLevel",
-    glow: "227 16 15",
   },
   {
     kicker: "Pay",
@@ -40,7 +37,6 @@ const STEPS = [
     body: "The borrower pays in USDC (mobile money in production). The pool tells the device chain, the level drops to 0 and the phone unlocks. A late unlock is recorded on chain.",
     tx: "Borrower pays the amount due",
     lane: "LockstepPool.repay",
-    glow: "47 194 117",
   },
   {
     kicker: "Invest",
@@ -48,7 +44,6 @@ const STEPS = [
     body: "Fresh collateral, lock levels, repayment and the junior buffer, straight from the contracts at one block. No lender report in between.",
     tx: "Senior tranche deposit",
     lane: "Senior / Junior vaults",
-    glow: "109 143 196",
   },
 ] as const;
 
@@ -67,20 +62,19 @@ function storyState(p: number) {
 export function PhoneStory() {
   const [ref, progress] = useScrollProgress<HTMLElement>();
   const { step, local, level } = storyState(progress);
-  const s = STEPS[step] ?? STEPS[0];
-  const glow = step === 2 ? ["195 191 71", "195 191 71", "240 136 60", "227 16 15"][level] : s.glow;
+  // Only a missed payment gets light: a red that deepens as the lock escalates.
+  const glow = step === 2 ? [0, 0.06, 0.12, 0.2][level] : 0;
 
   return (
-    <section ref={ref} id="story" aria-label="How one loan works" className="relative h-[560vh] bg-[#070707]">
+    <section ref={ref} id="story" aria-label="How one loan works" data-pose="hide" className="relative h-[560vh] bg-[#030303]">
       <a href="#rules" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-20 focus:z-30 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:text-black">
         Skip the walkthrough
       </a>
       <div className="sticky top-0 h-dvh overflow-hidden">
-        {/* Light that changes with the story: green while alive, amber → red as the lock escalates. */}
         <div
           aria-hidden
           className="absolute inset-0 transition-[background] duration-700"
-          style={{ background: `radial-gradient(48rem 36rem at 58% 52%, rgb(${glow} / 0.18), transparent 65%)` }}
+          style={{ background: `radial-gradient(48rem 36rem at 58% 52%, rgb(227 16 15 / ${glow}), transparent 65%)` }}
         />
         <div aria-hidden className="story-grid absolute inset-0 opacity-60" />
 

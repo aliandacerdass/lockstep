@@ -11,7 +11,7 @@ export function MockBadge({ title }: { title?: string }) {
   return (
     <span
       title={title ?? "Mocked in the demo. See How it works → Mocks."}
-      className="inline-flex items-center rounded-sm border border-[#5a4a20] bg-[#2a2414] px-1.5 py-px align-middle text-[11px] font-semibold tracking-wide text-[#e8b64a]"
+      className="inline-flex items-center rounded-sm border border-white/25 bg-white/[0.06] px-1.5 py-px align-middle text-[11px] font-semibold tracking-wide text-white/80"
     >
       MOCK
     </span>
@@ -162,8 +162,8 @@ export function Row({ label, children, hint }: { label: ReactNode; children: Rea
 export const LEVEL_NAMES = ["Open", "Notice", "Partial restriction", "Full restriction"] as const;
 const LEVEL_STYLE = [
   "bg-accent-soft text-accent-ink",
-  "bg-warn-soft text-[#56601c]",
-  "bg-[#fde9da] text-[#9a3f08]",
+  "bg-warn-soft text-lv1",
+  "bg-[rgb(255_138_122/0.14)] text-lv2",
   "bg-danger-soft text-danger",
 ] as const;
 
