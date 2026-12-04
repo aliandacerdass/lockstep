@@ -167,6 +167,12 @@ input[type="range"] {
 }
 .word-rise { animation: word-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
+/* Typing caret and marquee. */
+@keyframes caret { 50% { opacity: 0; } }
+.caret { animation: caret 1s steps(1) infinite; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee-track { animation: marquee 38s linear infinite; }
+
 /* Stamps land with a short overshoot ("pop"). */
 @keyframes stamp-slam {
   0% { opacity: 0; transform: scale(1.8) rotate(-24deg); }
@@ -202,6 +208,6 @@ input[type="range"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live-dot, .skeleton, .hero-trace, .heartbeat-trace, .stamp-slam, .kiosk-in, .screen-in, .bar-grow, .bar-grow-right, .word-rise { animation: none; }
+  .live-dot, .skeleton, .hero-trace, .heartbeat-trace, .stamp-slam, .kiosk-in, .screen-in, .bar-grow, .bar-grow-right, .word-rise, .caret, .marquee-track { animation: none; }
   * { transition-duration: 0ms !important; }
 }

@@ -10,7 +10,9 @@ import { formatInt } from "@/lib/format";
 import { collateralMetrics, lastHeartbeats } from "@/lib/metrics";
 import { formatUtc } from "@/lib/format";
 import { useInView, useTicker } from "@/hooks/useMotion";
+import { Marquee } from "@/components/Marquee";
 import { PulseField } from "@/components/PulseField";
+import { LiveFeed } from "./LiveFeed";
 import { Stamp } from "@/components/Stamp";
 
 const usdc = (v: bigint) => Number(v) / 1e6;
@@ -53,7 +55,8 @@ export function Hero() {
           </Link>
         </div>
 
-        <dl className="mt-12 grid max-w-3xl grid-cols-2 gap-x-8 gap-y-6 border-t border-line pt-6 sm:grid-cols-4">
+        <div className="mt-8"><LiveFeed /></div>
+        <dl className="mt-10 grid max-w-3xl grid-cols-2 gap-x-8 gap-y-6 border-t border-line pt-6 sm:grid-cols-4">
           <Stat label="Pool value" value={pool === null ? null : `${pool.toFixed(2)}`} unit="USDC" />
           <Stat label="Active loans" value={s ? String(s.activeLoanIds.length) : null} />
           <Stat label="Fresh collateral" value={fresh === null ? null : `${fresh.toFixed(0)}%`} hint="principal on phones that signed in the last 24 h" />
@@ -174,6 +177,19 @@ function Stat({ label, value, unit, hint }: { label: string; value: string | nul
         {unit && value !== null && <span className="ml-1 font-sans text-sm text-muted">{unit}</span>}
       </dd>
       {hint && <p className="mt-1 text-xs leading-snug text-muted">{hint}</p>}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- stack strip
+
+export function StackStrip() {
+  return (
+    <div className="border-y border-line bg-surface/60 py-6">
+      <Marquee
+        className="text-2xl font-extrabold tracking-[-0.03em] text-ink-2 sm:text-3xl"
+        items={["Avalanche C-Chain", "P-256 precompile 0x0100", "Teleporter ICM", "Subnet-EVM", "ERC-4626 tranches", "Android Keystore", "OpenZeppelin", "USDC"]}
+      />
     </div>
   );
 }
@@ -334,8 +350,8 @@ function ChainDiagram({ play }: { play: boolean }) {
         {node(2, "C-Chain", ["LockstepPool, USDC", "Senior + junior vaults", "Borrower pays here"], "var(--color-senior)")}
         {node(318, "Device L1", ["LockRegistry", "HeartbeatHub, P-256", "Gas token STEP"], "var(--color-accent)")}
 
-        <rect x="610" y="78" width="84" height="150" rx="16" fill="var(--color-ink)" />
-        <rect x="619" y="92" width="66" height="112" rx="9" fill="var(--color-accent)" />
+        <rect x="610" y="78" width="84" height="150" rx="16" fill="#2a2a2a" stroke="var(--color-line-strong)" />
+        <rect x="619" y="92" width="66" height="112" rx="9" fill="var(--color-brand)" />
         <rect x="638" y="84" width="28" height="4" rx="2" fill="#2b3a35" />
         <text x="652" y="262" fontSize="14" textAnchor="middle" fill="var(--color-ink-2)">Phone</text>
 
