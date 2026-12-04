@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { BlockStamp, EmptyState, ExtLink, ErrorState, LEVEL_NAMES, MockBadge, Panel, Row, Skeleton } from "@/components/ui";
+import { GoDark } from "@/components/GoDark";
 import { StressTest } from "@/components/StressTest";
 import { useTicker } from "@/hooks/useMotion";
 import { contracts, explorerFor } from "@/config/contracts";
@@ -10,6 +11,7 @@ import { formatInt, formatPct, formatUsdc } from "@/lib/format";
 import {
   SUBORDINATION_FLOOR,
   collateralMetrics,
+  isInNav,
   lastHeartbeats,
   repaymentMetrics,
   type CollateralMetrics,
@@ -53,6 +55,8 @@ export default function OverviewPage() {
         <CapitalPanel snapshot={s} collateral={collateral} />
         <CollateralPanel snapshot={s} collateral={collateral} eventsReady={!!events.data} eventsFailed={events.isError} />
       </div>
+
+      {s && beats && s.loans.some(isInNav) && <GoDark snapshot={s} beats={beats} />}
 
       <RepaymentPanel snapshot={s} repayment={repayment} eventsLoading={events.isLoading} />
 
@@ -156,7 +160,7 @@ function CollateralPanel({
   eventsFailed: boolean;
 }) {
   return (
-    <Panel title="Collateral integrity" aside={<BlockStamp block={s?.blockNumber} contract={contracts.heartbeatHub} contractLabel="HeartbeatHub" />}>
+    <Panel title="Collateral integrity" aside={<BlockStamp block={s?.deviceBlock} contract={contracts.heartbeatHub} contractLabel="HeartbeatHub" />}>
       {!c ? (
         <Skeleton className="h-48 w-full" />
       ) : c.activeCount === 0 ? (
