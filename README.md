@@ -139,6 +139,12 @@ The rule we design to: our total fee must be smaller than the lender's funding s
 
 ## 7. Demo
 
+| Overview (data room) | Borrower + phone simulator |
+|---|---|
+| ![Overview](docs/assets/overview.png) | ![Borrower](docs/assets/borrower.png) |
+| **Devices** | **How it works** |
+| ![Devices](docs/assets/devices.png) | ![How it works](docs/assets/how-it-works.png) |
+
 **How to try it (under 2 minutes):**
 1. Open the live demo and connect MetaMask or Core on Avalanche Fuji. Get test AVAX from https://build.avax.network/console/primary-network/faucet if needed.
 2. **Overview:** see live pool value, senior and junior values, NAV, the junior buffer, "fresh collateral" (devices with a heartbeat in the last 24h) and the stress-test slider. At a 40% default rate the junior tranche absorbs the loss and the senior tranche stays whole.
