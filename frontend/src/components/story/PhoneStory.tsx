@@ -6,6 +6,7 @@ import { demoTransactions } from "@/config/contracts";
 import { usePoolSnapshot } from "@/hooks/useChainData";
 import { collateralMetrics, lastHeartbeats } from "@/lib/metrics";
 import { useScrollProgress } from "@/hooks/useMotion";
+import { LogoMark } from "@/components/Logo";
 import { Stamp } from "@/components/Stamp";
 
 /** The five steps of one loan, each tied to the real Fuji transaction that performed it. */
@@ -75,7 +76,8 @@ export function PhoneStory() {
         Skip the walkthrough
       </a>
       <div className="sticky top-0 flex h-dvh items-start overflow-hidden pt-32 md:pt-24 lg:items-center lg:pt-16">
-        <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_300px_220px]">
+        <LogoMark className="pointer-events-none absolute -bottom-24 -left-24 h-[115%] w-auto opacity-[0.025]" color="#ffffff" />
+        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_300px_220px]">
           {/* Text: one step at a time */}
           <div className="relative min-h-[13.5rem] sm:min-h-[15rem] lg:min-h-[22rem]">
             <ol className="mb-4 flex gap-1.5 sm:mb-6" aria-label="Steps">
