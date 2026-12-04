@@ -8,6 +8,7 @@ import { publicClient } from "./client";
 export const LOAN_STATUS = ["None", "Active", "Defaulted", "Closed", "Written off"] as const;
 export const STATUS_ACTIVE = 1;
 export const STATUS_DEFAULTED = 2;
+export const STATUS_CLOSED = 3;
 
 export interface PoolLoan {
   id: bigint;

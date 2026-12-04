@@ -40,10 +40,17 @@ async function readDevices(ids: Hex[]) {
   };
 }
 
+/** Devices that back a loan first, then the most recent enrolments without a loan (capped). */
+const MAX_UNBOUND_DEVICES = 20;
+
 function knownDeviceIds(events?: EventIndex, loanDevices: Hex[] = []): Hex[] {
   const set = new Map<string, Hex>();
-  for (const e of events?.enrollments ?? []) set.set(e.deviceId.toLowerCase(), e.deviceId);
   for (const d of loanDevices) set.set(d.toLowerCase(), d);
+  const bound = set.size;
+  for (const e of [...(events?.enrollments ?? [])].reverse()) {
+    if (set.size - bound >= MAX_UNBOUND_DEVICES) break;
+    if (!set.has(e.deviceId.toLowerCase())) set.set(e.deviceId.toLowerCase(), e.deviceId);
+  }
   return [...set.values()];
 }
 
@@ -75,7 +82,7 @@ export default function DevicesPage() {
         title="Enrolled devices"
         aside={<BlockStamp block={devices.data?.blockNumber} contract={contracts.lockRegistry} contractLabel="LockRegistry" />}
       >
-        {devices.isError ? (
+        {devices.isError && !devices.data ? (
           <ErrorState title="Could not read devices from Fuji." detail={devices.error.message} onRetry={() => devices.refetch()} />
         ) : loading ? (
           <Skeleton className="h-24 w-full" />

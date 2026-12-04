@@ -70,8 +70,14 @@ export function StressTest({ poolValue, juniorValue }: { poolValue: number; juni
         </div>
         <p className="text-sm leading-relaxed text-ink-2">
           Loss = pool value × default rate × {OUTSTANDING_AT_DEFAULT * 100}% principal outstanding at default × (1 − recovery).
-          With today&apos;s pool the senior tranche is untouched until defaults reach{" "}
-          <strong className="text-ink">{formatPct(r.seniorBreakeven)}</strong>.
+          {r.seniorBreakeven !== null && r.seniorBreakeven > 1 ? (
+            <>With today&apos;s pool the senior tranche is untouched <strong className="text-ink">at any default rate</strong>.</>
+          ) : (
+            <>
+              With today&apos;s pool the senior tranche is untouched until defaults reach{" "}
+              <strong className="text-ink">{formatPct(r.seniorBreakeven)}</strong>.
+            </>
+          )}
         </p>
       </div>
 

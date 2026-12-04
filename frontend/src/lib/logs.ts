@@ -1,7 +1,7 @@
 import { decodeEventLog, type Abi, type Address, type Hash, type Hex } from "viem";
 import { LOGS_API } from "@/config/chain";
 import { DEPLOY_BLOCK, LOG_CHUNK } from "@/config/contracts";
-import { publicClient } from "./client";
+import { logsClient } from "./client";
 
 /**
  * Event indexing without a backend.
@@ -10,7 +10,8 @@ import { publicClient } from "./client";
  * 2. Fallback: eth_getLogs on the RPC in LOG_CHUNK-sized ranges (the public Fuji RPC allows 100 blocks).
  *
  * Results are cached per contract in memory and localStorage and extended incrementally, so a reload
- * only fetches blocks after the last indexed one.
+ * only fetches the newest blocks. Each fetch rescans the last RESCAN_BLOCKS blocks: the log API's
+ * index lags the chain, so a block queried too early would otherwise never be queried again.
  */
 
 export interface RawLog {
@@ -32,7 +33,8 @@ interface CacheEntry {
   source: LogSource;
 }
 
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
+const RESCAN_BLOCKS = 128n;
 const memory = new Map<string, CacheEntry>();
 const cacheKey = (address: Address) => `lockstep:logs:${CACHE_VERSION}:${DEPLOY_BLOCK}:${address.toLowerCase()}`;
 
@@ -122,13 +124,13 @@ async function fromRpc(address: Address, fromBlock: bigint, toBlock: bigint): Pr
     ranges.push([start, end]);
   }
   const out: RawLog[] = [];
-  const concurrency = 6;
+  const concurrency = 3;
   let next = 0;
   async function worker() {
     while (next < ranges.length) {
       const range = ranges[next++];
       if (!range) return;
-      const logs = await publicClient.getLogs({ address, fromBlock: range[0], toBlock: range[1] });
+      const logs = await logsClient.getLogs({ address, fromBlock: range[0], toBlock: range[1] });
       for (const l of logs) {
         out.push({
           address: l.address,
@@ -149,7 +151,7 @@ async function fromRpc(address: Address, fromBlock: bigint, toBlock: bigint): Pr
   const times = new Map<bigint, number>();
   await Promise.all(
     blocks.map(async (n) => {
-      const b = await publicClient.getBlock({ blockNumber: n });
+      const b = await logsClient.getBlock({ blockNumber: n });
       times.set(n, Number(b.timestamp));
     }),
   );
@@ -164,7 +166,8 @@ const byPosition = (a: RawLog, b: RawLog) =>
 export async function getContractLogs(address: Address, toBlock: bigint): Promise<{ logs: RawLog[]; source: LogSource }> {
   const cached = loadCache(address);
   if (cached && cached.toBlock >= toBlock) return { logs: cached.logs, source: cached.source };
-  const fromBlock = cached ? cached.toBlock + 1n : DEPLOY_BLOCK;
+  const rescanFrom = cached ? cached.toBlock + 1n - RESCAN_BLOCKS : DEPLOY_BLOCK;
+  const fromBlock = rescanFrom > DEPLOY_BLOCK ? rescanFrom : DEPLOY_BLOCK;
 
   let fresh: RawLog[];
   let source: LogSource;

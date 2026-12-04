@@ -31,7 +31,7 @@ import deployment from "@/config/fuji.json";
 import { useTx } from "@/hooks/useTx";
 import { publicClient } from "@/lib/client";
 import { formatDuration, formatInt, formatUsdc, formatUtc } from "@/lib/format";
-import { LOAN_STATUS } from "@/lib/snapshot";
+import { LOAN_STATUS, STATUS_CLOSED } from "@/lib/snapshot";
 
 const POLL_MS = 2_000;
 const DEFAULT_LOAN = String(deployment.demoDevice?.loanId ?? 1);
@@ -60,11 +60,15 @@ async function readBorrower(q: Query) {
   ]);
   if (loan.status === 0) return { blockNumber, found: false as const };
 
-  const [view, profile] = await Promise.all([
+  // The lock is read by loan id: `deviceView` follows the device's latest loan, which is a
+  // different loan once the same phone has been financed again.
+  const [level, lockLoan, view, profile] = await Promise.all([
+    publicClient.readContract({ ...locks, functionName: "lockLevel", args: [loanId], blockNumber }),
+    publicClient.readContract({ ...locks, functionName: "loan", args: [loanId], blockNumber }),
     publicClient.readContract({ ...locks, functionName: "deviceView", args: [loan.deviceId], blockNumber }),
     publicClient.readContract({ ...locks, functionName: "profile", args: [loan.profile], blockNumber }).catch(() => null),
   ]);
-  const [viewLoanId, level, devicePaidUntil, closed, disputed, leaseSeconds] = view;
+  const leaseSeconds = view[5];
   return {
     found: true as const,
     blockNumber,
@@ -73,7 +77,7 @@ async function readBorrower(q: Query) {
     loan,
     amountDue,
     payoff,
-    device: { loanId: viewLoanId, level, paidUntil: Number(devicePaidUntil), closed, disputed, leaseSeconds: Number(leaseSeconds) },
+    device: { level, paidUntil: Number(lockLoan.paidUntil), closed: lockLoan.closed, disputed: lockLoan.disputed, leaseSeconds: Number(leaseSeconds) },
     profile: profile
       ? {
           name: hexToString(profile.name, { size: 32 }).replace(/\0+$/, ""),
@@ -144,7 +148,7 @@ function Borrower() {
 
       {!query ? (
         <ErrorState title="Enter a loan id (a whole number) or a 32-byte device id starting with 0x." />
-      ) : q.isError ? (
+      ) : q.isError && !q.data ? (
         <ErrorState title="Could not read this loan from Fuji." detail={q.error.message} onRetry={() => q.refetch()} />
       ) : !q.data ? (
         <Skeleton className="h-96 w-full" />
@@ -162,39 +166,50 @@ type Found = Extract<Awaited<ReturnType<typeof readBorrower>>, { found: true }>;
 function LoanView({ data }: { data: Found }) {
   const { loan, device, profile, now } = data;
   const [preview, setPreview] = useState<number | null>(null);
+  const [paying, setPaying] = useState(false);
   const tx = useTx();
   const write = useWriteContract();
   const { address, wrongNetwork } = useWallet();
 
-  const poolPaid = now <= Number(loan.paidUntil);
+  // A closed loan is paid for good, whatever its last paidUntil was.
+  const closed = loan.status === STATUS_CLOSED;
+  const poolPaid = closed || now <= Number(loan.paidUntil);
   const deviceSaysOpen = device.level === 0;
   const effectiveLevel = poolPaid ? 0 : device.level;
   const shownLevel = preview ?? effectiveLevel;
   const late = now - Number(loan.paidUntil);
 
   let nextStepIn: number | null = null;
-  if (profile && late > 0 && effectiveLevel < 3) {
+  if (profile && !closed && late > 0 && effectiveLevel < 3) {
     const next = effectiveLevel === 0 ? profile.noticeAfter : effectiveLevel === 1 ? profile.partialAfter : profile.fullAfter;
     nextStepIn = Math.max(0, next - late);
   }
 
   async function pay() {
-    if (!address) return;
-    const amount = data.amountDue;
-    if (amount === 0n) return;
-    const allowance = await publicClient.readContract({ address: contracts.usdc, abi: erc20Abi, functionName: "allowance", args: [address, contracts.pool] });
-    if (allowance < amount) {
-      const ok = await tx.run("Approve USDC", () =>
-        write.mutateAsync({ address: contracts.usdc, abi: erc20Abi, functionName: "approve", args: [contracts.pool, amount], chainId: fuji.id }),
+    if (!address || paying || data.amountDue === 0n) return;
+    setPaying(true);
+    try {
+      // Approve the payoff amount: an upper bound (repay pulls at most what is owed), so the
+      // approval still covers the amount due if another instalment falls due before the payment.
+      const allowance = await publicClient.readContract({ address: contracts.usdc, abi: erc20Abi, functionName: "allowance", args: [address, contracts.pool] });
+      if (allowance < data.payoff) {
+        const ok = await tx.run("Approve USDC", () =>
+          write.mutateAsync({ address: contracts.usdc, abi: erc20Abi, functionName: "approve", args: [contracts.pool, data.payoff], chainId: fuji.id }),
+        );
+        if (!ok) return;
+      }
+      // Re-read the amount due right before paying: it may have grown since the button was drawn.
+      const amount = await publicClient.readContract({ ...pool, functionName: "amountDue", args: [data.loanId] });
+      if (amount === 0n) return;
+      await tx.run("Pay amount due", () =>
+        write.mutateAsync({ ...pool, functionName: "repay", args: [data.loanId, amount], chainId: fuji.id }),
       );
-      if (!ok) return;
+    } finally {
+      setPaying(false);
     }
-    await tx.run("Pay amount due", () =>
-      write.mutateAsync({ ...pool, functionName: "repay", args: [data.loanId, amount], chainId: fuji.id }),
-    );
   }
 
-  const canPay = !!address && !wrongNetwork && data.amountDue > 0n && !tx.busy;
+  const canPay = !!address && !wrongNetwork && data.amountDue > 0n && !tx.busy && !paying;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -209,9 +224,9 @@ function LoanView({ data }: { data: Found }) {
             <div>
               <p className="text-sm text-muted">Paid until</p>
               <p className={`mt-1 font-serif text-2xl ${poolPaid ? "text-accent-ink" : "text-danger"}`}>
-                {poolPaid ? `${formatDuration(-late)} ahead` : `${formatDuration(late)} late`}
+                {closed ? "Closed" : poolPaid ? `${formatDuration(-late)} ahead` : `${formatDuration(late)} late`}
               </p>
-              <p className="text-xs text-muted">{formatUtc(Number(loan.paidUntil))}</p>
+              <p className="text-xs text-muted">{closed ? "Paid in full; the lock is removed permanently" : formatUtc(Number(loan.paidUntil))}</p>
             </div>
           </div>
           <dl className="mt-5">
@@ -256,7 +271,7 @@ function LoanView({ data }: { data: Found }) {
 
         <Panel title="Fail-open check" aside={<span className="text-xs text-muted">what the phone evaluates</span>}>
           <ul className="space-y-3 text-sm">
-            <Signal ok={poolPaid} label="C-Chain pool: paidUntil is in the future" source={contracts.pool} detail={poolPaid ? "says paid" : `late by ${formatDuration(late)}`} />
+            <Signal ok={poolPaid} label={closed ? "C-Chain pool: the loan is closed" : "C-Chain pool: paidUntil is in the future"} source={contracts.pool} detail={closed ? "paid in full" : poolPaid ? "says paid" : `late by ${formatDuration(late)}`} />
             <Signal ok={deviceSaysOpen} label="Device chain: LockRegistry lock level is 0" source={contracts.lockRegistry} detail={`level ${device.level}, ${LEVEL_NAMES[device.level] ?? ""}`} />
           </ul>
           <p className="mt-4 rounded-md bg-sunken px-3 py-2.5 text-sm text-ink-2">

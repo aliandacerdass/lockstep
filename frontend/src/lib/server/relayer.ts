@@ -1,5 +1,5 @@
 import "server-only";
-import { createPublicClient, createWalletClient, http, isHex, type Hex } from "viem";
+import { BaseError, ContractFunctionRevertedError, createPublicClient, createWalletClient, http, isHex, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { fuji, RPC_URL } from "@/config/chain";
 
@@ -24,14 +24,50 @@ export function relayerClients() {
 
 export const isBytes32 = (v: unknown): v is Hex => typeof v === "string" && isHex(v) && v.length === 66;
 
-export function json(body: unknown, status = 200) {
-  return Response.json(body, {
-    status,
-    headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type" },
-  });
+export const json = (body: unknown, status = 200) => Response.json(body, { status });
+
+/**
+ * Shared-secret gate. The contracts stop forged signatures, but not a stranger spending the
+ * relayer's ENROLLER_ROLE and gas, so the phone app sends `Authorization: Bearer <RELAY_TOKEN>`.
+ * Without RELAY_TOKEN the relayer is open (local development).
+ */
+export function authorised(req: Request): boolean {
+  const token = process.env.RELAY_TOKEN;
+  return !token || req.headers.get("authorization") === `Bearer ${token}`;
 }
 
-export function errorMessage(e: unknown): string {
+/** The request body as an object, or null when it is not a JSON object. */
+export async function readBody(req: Request): Promise<Record<string, unknown> | null> {
+  try {
+    const body: unknown = await req.json();
+    return typeof body === "object" && body !== null && !Array.isArray(body) ? (body as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Runs `send`, once more if two requests raced for the same account nonce. */
+export async function withNonceRetry<T>(send: () => Promise<T>): Promise<T> {
+  try {
+    return await send();
+  } catch (e) {
+    if (e instanceof Error && /nonce|replacement transaction/i.test(e.message)) return send();
+    throw e;
+  }
+}
+
+/**
+ * 422 with the contract's custom error name (BadSignature, SeqNotIncreasing, StaleAnchor, …) when
+ * the call reverted, so the phone can tell them apart; 503 for configuration and RPC failures.
+ */
+export function failure(e: unknown): Response {
+  if (e instanceof BaseError) {
+    const revert = e.walk((x) => x instanceof ContractFunctionRevertedError);
+    if (revert instanceof ContractFunctionRevertedError) {
+      const name = revert.data?.errorName ?? revert.reason ?? "unknown reason";
+      return json({ error: `contract reverted: ${name}`, revert: name }, 422);
+    }
+  }
   const m = e instanceof Error ? e.message : String(e);
-  return (m.split("\n")[0] ?? m).slice(0, 300);
+  return json({ error: (m.split("\n")[0] ?? m).slice(0, 300) }, 503);
 }

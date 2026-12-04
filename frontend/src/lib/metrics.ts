@@ -19,20 +19,20 @@ export interface LastHeartbeat {
 
 /**
  * Latest accepted heartbeat per device at the snapshot block.
- * From `Heartbeat` events when the event index is available; otherwise from `HeartbeatHub.status`,
- * whose `lastSeen` is written only by the same P-256-verified heartbeat call.
+ * The time comes from `HeartbeatHub.status` in the snapshot (`lastSeen` is written only by the
+ * P-256-verified heartbeat call), so it never depends on the event index being complete. `Heartbeat`
+ * events add the transaction link, and cover devices without a loan.
  */
 export function lastHeartbeats(snapshot: PoolSnapshot, events: HeartbeatEvent[] | null): Map<string, LastHeartbeat> {
   const out = new Map<string, LastHeartbeat>();
-  if (events) {
-    for (const e of events) {
-      if (e.blockNumber > snapshot.blockNumber) continue;
-      out.set(e.deviceId.toLowerCase(), { timestamp: e.timestamp, seq: e.seq, tx: e.transactionHash });
-    }
-    return out;
-  }
   for (const l of snapshot.loans) {
     if (l.heartbeat.lastSeen) out.set(l.deviceId.toLowerCase(), { timestamp: l.heartbeat.lastSeen, seq: l.heartbeat.lastSeq });
+  }
+  for (const e of events ?? []) {
+    if (e.blockNumber > snapshot.blockNumber) continue;
+    const key = e.deviceId.toLowerCase();
+    const known = out.get(key);
+    if (!known || e.seq >= known.seq) out.set(key, { timestamp: Math.max(e.timestamp, known?.timestamp ?? 0), seq: e.seq, tx: e.transactionHash });
   }
   return out;
 }
@@ -89,8 +89,8 @@ export function plannedDue(l: PoolLoan, t: number): bigint {
 }
 
 export interface RepaymentMetrics {
-  source: "payment-events" | "paidTotal";
-  paymentCount: number;
+  /** Number of `InstallmentPaid` events, null while the event index is unavailable. */
+  paymentCount: number | null;
   paid: bigint;
   planned: bigint;
   /** GOGLA-style repayment rate, plan vs paid (cumulative paid ÷ cumulative due). */
@@ -105,20 +105,12 @@ export interface RepaymentMetrics {
 
 /**
  * Repayment metrics use payment data only (PERFORM 2026 forbids substituting lock data).
- * Paid amounts come from `InstallmentPaid` events; if the event index is unavailable they fall back
- * to the pool's `paidTotal`, which the same repay() call increments, and the source says so.
+ * Paid amounts are the pool's `paidTotal` per loan at the snapshot block, which only repay()
+ * increments; `InstallmentPaid` events supply the payment count.
  */
 export function repaymentMetrics(snapshot: PoolSnapshot, payments: PaymentEvent[] | null): RepaymentMetrics {
   const t = snapshot.timestamp;
-  const paidByLoan = new Map<bigint, bigint>();
-  let paymentCount = 0;
-  if (payments) {
-    for (const p of payments) {
-      if (p.blockNumber > snapshot.blockNumber) continue;
-      paymentCount += 1;
-      paidByLoan.set(p.loanId, (paidByLoan.get(p.loanId) ?? 0n) + p.interest + p.principal);
-    }
-  }
+  const paymentCount = payments ? payments.filter((p) => p.blockNumber <= snapshot.blockNumber).length : null;
   let paid = 0n;
   let planned = 0n;
   let outstanding = 0n;
@@ -126,7 +118,7 @@ export function repaymentMetrics(snapshot: PoolSnapshot, payments: PaymentEvent[
   let parAnyPrincipal = 0n;
   for (const l of snapshot.loans) {
     planned += plannedDue(l, t);
-    paid += payments ? (paidByLoan.get(l.id) ?? 0n) : l.paidTotal;
+    paid += l.paidTotal;
     if (!isInNav(l)) continue;
     outstanding += l.principal;
     const late = t - l.paidUntil;
@@ -134,7 +126,6 @@ export function repaymentMetrics(snapshot: PoolSnapshot, payments: PaymentEvent[
     if (late > 30 * DAY) rar30Principal += l.principal;
   }
   return {
-    source: payments ? "payment-events" : "paidTotal",
     paymentCount,
     paid,
     planned,
@@ -162,7 +153,7 @@ export interface StressResult {
   seniorLoss: number;
   juniorLossPct: number;
   seniorLossPct: number;
-  /** Default rate at which the senior tranche starts losing money. */
+  /** Default rate at which the senior tranche starts losing money; above 1 means never. */
   seniorBreakeven: number | null;
 }
 

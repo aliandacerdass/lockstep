@@ -24,7 +24,7 @@ export default function OverviewPage() {
   const snap = usePoolSnapshot();
   const events = useEventIndex();
 
-  if (snap.isError) {
+  if (snap.isError && !snap.data) {
     return (
       <ErrorState
         title="Could not read the pool from Fuji."
@@ -235,13 +235,13 @@ function RepaymentPanel({ snapshot: s, repayment: r, eventsLoading }: { snapshot
             <Metric label="Late at all (PAR>0)" value={formatPct(r.parAny)} note={`${formatUsdc(r.parAnyPrincipal)} USDC past paidUntil`} />
             <Metric
               label="Payments recorded"
-              value={r.source === "payment-events" ? formatInt(r.paymentCount) : "–"}
-              note={r.source === "payment-events" ? "InstallmentPaid events" : eventsLoading ? "Indexing events…" : "Event index unavailable"}
+              value={r.paymentCount !== null ? formatInt(r.paymentCount) : "–"}
+              note={r.paymentCount !== null ? "InstallmentPaid events" : eventsLoading ? "Indexing events…" : "Event index unavailable"}
             />
           </dl>
           <p className="mt-5 border-t border-line pt-3 text-xs leading-relaxed text-muted">
             Metrics follow the GOGLA PAYGo PERFORM 2026 definitions and never use lock data. Paid ={" "}
-            {r.source === "payment-events" ? "sum of InstallmentPaid events" : "the pool's paidTotal (event index unavailable)"}; due = instalments
+            the pool&apos;s paidTotal per loan; due = instalments
             whose date has passed at the block time. Demo loans use 30-second instalments; RAR30 counts real days, so a demo loan
             that is minutes late shows in PAR&gt;0 but not in RAR30. <MockBadge title="Demo time scale: 1 day = 30 s, a contract parameter of the DEMO lock profile." />
           </p>

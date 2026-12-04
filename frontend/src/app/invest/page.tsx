@@ -105,7 +105,7 @@ export default function InvestPage() {
       </header>
 
       <RequireWallet action="see your KYC tier and invest">
-        {q.isError ? (
+        {q.isError && !q.data ? (
           <ErrorState title="Could not read your account from Fuji." detail={q.error.message} onRetry={() => q.refetch()} />
         ) : (
           <div className="space-y-6">
@@ -208,6 +208,10 @@ function TranchePanel({ tranche, data, trancheValue }: { tranche: Tranche; data?
   const amount = parseUsdc(input);
   const verified = data ? data.tier >= tranche.tier && data.expiry > data.now : false;
   const limit = v ? (mode === "deposit" ? (v.maxDeposit < (data?.usdcBalance ?? 0n) ? v.maxDeposit : (data?.usdcBalance ?? 0n)) : v.maxWithdraw) : 0n;
+  // Senior deposit room and junior withdrawal room shrink every second as the senior claim
+  // accrues, so "Max" leaves 0.1% headroom there; a limit set by the wallet balance needs none.
+  const moving = !!v && (mode === "deposit" ? tranche.key === "senior" && limit === v.maxDeposit : tranche.key === "junior");
+  const maxInput = moving ? limit - limit / 1000n : limit;
   const needsApproval = mode === "deposit" && !!v && amount !== null && amount > v.allowance;
 
   let problem: string | null = null;
@@ -300,7 +304,7 @@ function TranchePanel({ tranche, data, trancheValue }: { tranche: Tranche; data?
             <button
               type="button"
               disabled={!v || limit === 0n || limit === maxUint256}
-              onClick={() => setInput(usdcToInput(limit))}
+              onClick={() => setInput(usdcToInput(maxInput))}
               className="font-semibold text-accent disabled:text-muted"
             >
               Max
