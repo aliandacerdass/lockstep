@@ -136,9 +136,9 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
 
 export function Panel({ title, aside, children, className = "" }: { title: string; aside?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-lg border border-line bg-surface ${className}`}>
-      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line px-5 py-3">
-        <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
+    <section className={`rounded-2xl border border-line bg-surface ${className}`}>
+      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line px-5 py-3.5">
+        <h2 className="text-[15px] font-bold tracking-[-0.01em] text-ink">{title}</h2>
         {aside}
       </header>
       <div className="px-5 py-4">{children}</div>
@@ -189,10 +189,10 @@ export function Button({
   variant?: "primary" | "secondary";
   type?: "button" | "submit";
 }) {
-  const base = "inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold transition-[background-color,transform] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100";
+  const base = "inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-[background-color,transform] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100";
   const style =
     variant === "primary"
-      ? "bg-accent text-white hover:bg-accent-ink"
+      ? "bg-brand text-white hover:bg-brand-ink"
       : "border border-line-strong bg-surface text-ink hover:bg-sunken";
   return (
     <button type={type} onClick={onClick} disabled={disabled} className={`${base} ${style}`}>
