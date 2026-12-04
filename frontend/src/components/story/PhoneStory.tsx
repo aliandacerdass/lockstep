@@ -51,6 +51,8 @@ function dayCaption(step: number, level: number): string {
   return "Day 38 · current again";
 }
 
+const LEVEL_COLORS = ["var(--color-lv0)", "var(--color-lv1)", "var(--color-lv2)", "var(--color-lv3)"];
+
 const txFor = (prefix: string) => demoTransactions.find((t) => t.what.startsWith(prefix));
 
 /** Maps scroll progress to the active step and, inside the "late" step, the lock level. */
@@ -93,7 +95,16 @@ export function PhoneStory() {
                 className="absolute inset-x-0 top-4 transition-[opacity,transform] duration-500 ease-out"
                 style={{ opacity: i === step ? 1 : 0, transform: `translateY(${i === step ? 0 : i < step ? -16 : 16}px)` }}
               >
-                <p className="text-sm text-white/55">Step {i + 1} of {STEPS.length}</p>
+                <p className="flex items-center gap-3 text-sm text-white/55">
+                  Step {i + 1} of {STEPS.length}
+                  {i === 2 && (
+                    <span className="flex gap-1 lg:hidden" aria-hidden>
+                      {[0, 1, 2, 3].map((d) => (
+                        <span key={d} className="size-2 rounded-full transition-colors" style={{ background: level >= d ? LEVEL_COLORS[d] : "rgb(255 255 255 / 0.15)" }} />
+                      ))}
+                    </span>
+                  )}
+                </p>
                 <h2 className="mt-1 max-w-[18ch] font-serif text-[26px] leading-[1.1] text-white sm:mt-2 sm:text-[44px] sm:leading-[1.08]">{x.title}</h2>
                 <p className="mt-3 max-w-[52ch] text-[13.5px] leading-relaxed text-white/72 sm:mt-4 sm:text-[15px]">{x.body}</p>
               </div>
@@ -101,7 +112,7 @@ export function PhoneStory() {
           </div>
 
           {/* Phone, driven by the scroll */}
-          <div className="relative mx-auto -mb-48 origin-top scale-[0.6] drop-shadow-[0_0_60px_rgb(79_209_161/0.14)] sm:mb-0 sm:scale-90 lg:scale-100">
+          <div className="relative mx-auto -mb-36 origin-top scale-[0.7] drop-shadow-[0_0_60px_rgb(79_209_161/0.14)] sm:mb-0 sm:scale-90 lg:scale-100">
             <PhoneSimulator level={level} now={1796377260} amountDue={30_150105n} nextStepIn={null} caption={dayCaption(step, level).split(" · ")[0]} />
             <KeyBirth show={step === 0} local={local} />
             <Pulse show={step === 1} />
@@ -146,9 +157,10 @@ export function PhoneStory() {
               href={chains[tx.chain].explorer.tx(tx.txHash)}
               target="_blank"
               rel="noreferrer"
-              className="text-sm text-[var(--color-pulse)] underline decoration-white/20 underline-offset-4 lg:hidden"
+              className="mx-auto block w-full max-w-[300px] rounded-lg border border-[var(--color-pulse)]/40 bg-white/[0.06] px-3 py-2 lg:hidden"
             >
-              See this step on the Fuji explorer
+              <span className="block font-mono text-[11px] text-[#e6efe9]">{s.lane}</span>
+              <span className="block font-mono text-[10px] text-[var(--color-pulse)]">{tx.txHash.slice(0, 10)}… on Fuji, open on the explorer</span>
             </a>
           )}
         </div>
