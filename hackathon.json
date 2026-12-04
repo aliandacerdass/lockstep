@@ -29,7 +29,7 @@
   "links": {
     "repository": "https://github.com/sayweer/defi-hackathon-template",
     "demoVideo": "TODO: public link, 2.5 minutes at most",
-    "liveDemo": "TODO: deployed frontend URL (Vercel)",
+    "liveDemo": "https://sayweer.github.io/defi-hackathon-template/",
     "pitchDeck": ""
   },
   "network": "fuji",
@@ -147,6 +147,21 @@
       "what": "Borrower pays amount due; lock level 3 -> 0 (Unlocked)",
       "chainId": 43113,
       "txHash": "0xbd22907ea58ff4b10fa4e0de5b330ebc6b29ea18052524b6c3224eb310aa10a5"
+    },
+    {
+      "what": "Relayer enrolls a second device key through /api/relay/enroll",
+      "chainId": 43113,
+      "txHash": "0x7c8e57afe72350ab08d52f96aa70f6a30ea03d38b54b59c6ec98ae4a2e6734b4"
+    },
+    {
+      "what": "Originate loan 2 on the KE-PAYGO profile (daily instalments, partial lock after 3 days, full after 7)",
+      "chainId": 43113,
+      "txHash": "0x225a6dedeeacf9f3edd2cb4c062ff4b6c38215d8970792de61549f9a369ed08f"
+    },
+    {
+      "what": "Device-signed P-256 heartbeat relayed through /api/relay/heartbeat",
+      "chainId": 43113,
+      "txHash": "0xb70c9122fe743c0d0790f5af4400f2dfffb367b779542fec5aaf9afb83a5f09b"
     }
   ],
   "mocked": [

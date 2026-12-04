@@ -12,7 +12,7 @@
 | **Challenge / track** | Lending & Yield, Real-World Assets |
 | **Short description** | Pay-as-you-go phone lenders in emerging markets use a remote device lock as their only collateral, but the investors funding them cannot see whether the phones exist or whether the lock rules are applied. LOCKSTEP verifies a daily hardware-signed heartbeat from every financed phone with Avalanche's P-256 precompile, computes the lock level from rules fixed in a contract, and funds the loans from a senior/junior USDC pool whose loss waterfall is onchain. |
 | **Repository** | https://github.com/sayweer/defi-hackathon-template |
-| **Live demo** | TODO (team): Vercel URL of `frontend/` after deploy |
+| **Live demo** | https://sayweer.github.io/defi-hackathon-template/ (static build of `frontend/` on GitHub Pages; reads Fuji directly) |
 | **Demo video** | TODO (team): public link, 2.5 minutes at most |
 | **Pitch deck** | N/A |
 | **Network** | Avalanche Fuji (43113). Own L1 "LOCKSTEP Device Chain" (chain ID 202612) in progress, see section 3.3 |
@@ -78,6 +78,9 @@ The pool uses the organizers' Fuji test USDC `0x4B0a3494DfE605bEDD545c5c16e6282A
 | Loan 1 is originated: 120 USDC phone price paid straight to the distributor, DEMO lock profile | Avalanche Fuji | https://testnet.snowtrace.io/tx/0x9b25dbafdfea3c73c0541ad507ce5e463bad3a82068cb6b92015b8792ce924e2 |
 | Device heartbeat is verified onchain by the P-256 precompile | Avalanche Fuji | https://testnet.snowtrace.io/tx/0xa2c21bc8fe529a6bd6f29082ab8f89339277770649183e705e6ba46fe5770494 |
 | Borrower pays the amount due; lock level goes from 3 to 0 (`Unlocked`) | Avalanche Fuji | https://testnet.snowtrace.io/tx/0xbd22907ea58ff4b10fa4e0de5b330ebc6b29ea18052524b6c3224eb310aa10a5 |
+| Relayer enrolls a second device key through /api/relay/enroll | Avalanche Fuji | https://testnet.snowtrace.io/tx/0x7c8e57afe72350ab08d52f96aa70f6a30ea03d38b54b59c6ec98ae4a2e6734b4 |
+| Originate loan 2 on the KE-PAYGO profile (daily instalments, partial lock after 3 days, full after 7) | Avalanche Fuji | https://testnet.snowtrace.io/tx/0x225a6dedeeacf9f3edd2cb4c062ff4b6c38215d8970792de61549f9a369ed08f |
+| Device-signed P-256 heartbeat relayed through /api/relay/heartbeat | Avalanche Fuji | https://testnet.snowtrace.io/tx/0xb70c9122fe743c0d0790f5af4400f2dfffb367b779542fec5aaf9afb83a5f09b |
 
 Between the heartbeat and the repayment, `LockRegistry.lockLevel(1)` moved 0 → 1 → 2 → 3 as the DEMO profile's time steps passed (1 day = 30 seconds). The full run log comes from [`contracts/script/demo/e2e.sh`](contracts/script/demo/e2e.sh).
 
@@ -187,7 +190,8 @@ flowchart LR
 | LockRegistry | Receives pool messages (Teleporter or local), computes lock levels, disputes, `LateUnlock`, unlock-only emergency role | Solidity |
 | Notifiers | `LocalNotifier` (same chain) and `TeleporterNotifier` (ICM to the device L1) | Solidity, Teleporter v1 |
 | Frontend | Data room, invest, devices, borrower and phone simulator | Next.js, viem, wagmi |
-| Android app | Device Owner kiosk, Keystore key, heartbeat service, lock controller | Kotlin (in progress) |
+| Android app | Device Owner kiosk, Keystore key, heartbeat service, fail-open lock policy | Kotlin (`android/`) |
+| Relayer | Wraps the phone's P-256-signed heartbeat and enrollment into Fuji transactions; cannot forge a heartbeat | Next.js route handlers, viem |
 
 **Key flows:**
 - **Repay → unlock.** `LockstepPool.repay(loanId, amount)` applies interest first, then principal, advances `paidUntil` by whole instalments, closes the loan when principal reaches zero, then calls the notifier with a `LockstepMessages` payment message carrying a per-loan sequence number.
@@ -284,7 +288,8 @@ cd ../frontend && npm install && npm run dev
 │   ├── src/interfaces/   notifier, local receiver, Teleporter v1, pool view
 │   ├── test/             money/ and device/ test suites (89 tests)
 │   └── script/           deploy scripts, P-256 signer (p256/), demo e2e (demo/)
-├── frontend/             Next.js data room and demo console
+├── frontend/             Next.js data room, demo console and relayer API
+├── android/              Kotlin Device Owner app
 ├── deployments/fuji.json addresses, deploy and demo transactions
 ├── docs/l1/              own L1 setup kit (genesis, relayer, runbook)
 ├── hackathon.json        facts for the jury and the judge tool
@@ -301,9 +306,10 @@ cd ../frontend && npm install && npm run dev
 | Lock ladder from immutable per-loan profiles, repay → unlock | ✅ Working | Live on Fuji (DEMO profile: 1 day = 30 s) |
 | Disputes, late-unlock record, unlock-only emergency role | ✅ Working | Tested; available on Fuji |
 | NAV, loss waterfall, default and recovery | ✅ Working | Tested; default needs 90+ real days, so it is not shown live |
-| Data room and demo console | 🟡 Partial | Being deployed to Vercel |
+| Data room and demo console | ✅ Working | Live at https://sayweer.github.io/defi-hackathon-template/ (static build); the relayer API routes (`/api/relay/*`) need a server host such as Vercel |
 | Own L1 + Teleporter (ICM) path | 🟡 Partial | Contracts built and tested; L1 setup kit in `docs/l1/`; not live yet |
-| Android Device Owner app | 🟡 Partial | In progress; the frontend phone simulator shows the same states |
+| Android Device Owner app | 🟡 Partial | Built (`android/`, 21 unit tests, heartbeat bytes match the contract digest); kiosk and emergency-call behaviour still to be tested on the real phone |
+| Phone relayer (`/api/relay/enroll`, `/api/relay/heartbeat`) | ✅ Working | Tested against Fuji: enrollment and a P-256 heartbeat relayed, bad signature rejected; needs a server deploy for the phone |
 | Mobile money → USDC | 🧪 Mocked | The borrower pays test USDC directly; production would use Kotani Pay or Fonbnk |
 | KYC provider | 🧪 Mocked | An admin sets investor tiers manually |
 | Time scale | 🧪 Mocked | DEMO profile uses 1 day = 30 s; same contract logic as real profiles (KE-PAYGO, IN-RBI) |
