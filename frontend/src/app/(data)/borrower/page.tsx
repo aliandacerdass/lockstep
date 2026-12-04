@@ -304,7 +304,7 @@ function LoanView({ data }: { data: Found }) {
         </Panel>
 
         <Panel title="What the chains recorded" aside={<span className="text-xs text-muted">newest first</span>}>
-          <LoanTimeline loanId={data.loanId} />
+          <LoanTimeline loanId={data.loanId} paidUntil={Number(loan.paidUntil)} now={now} open={!closed} />
         </Panel>
 
         <Panel title="Fail-open check" aside={<span className="text-xs text-muted">what the phone evaluates</span>}>

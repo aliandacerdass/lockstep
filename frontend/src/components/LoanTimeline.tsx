@@ -17,7 +17,11 @@ interface Item {
 }
 
 /** Everything the chains recorded about one loan, newest first, each linked to its transaction. */
-export function LoanTimeline({ loanId }: { loanId: bigint }) {
+/**
+ * @param paidUntil the loan's current paid-until; once it has passed (and the loan is open) a derived
+ *        "late again" row is shown, since no transaction marks that moment.
+ */
+export function LoanTimeline({ loanId, paidUntil, now, open }: { loanId: bigint; paidUntil: number; now: number; open: boolean }) {
   const ev = useEventIndex();
   const d = ev.data;
   if (ev.isLoading) return <p className="text-sm text-muted">Indexing this loan&apos;s events…</p>;
@@ -39,7 +43,11 @@ export function LoanTimeline({ loanId }: { loanId: bigint }) {
     ...d.lateUnlocks
       .filter((e) => e.loanId === loanId)
       .map((e) => ({ key: `l${e.transactionHash}`, time: e.timestamp, block: e.blockNumber, chain: "device" as const, tx: e.transactionHash, title: "Late unlock recorded", detail: `${e.delay.toString()} s after payment`, tone: "red" as const })),
-  ].sort((a, b) => b.time - a.time || Number(b.block - a.block));
+  ];
+  if (open && paidUntil < now) {
+    items.push({ key: "late", time: paidUntil, block: 0n, chain: "money", tx: "", title: "Paid-until passed: late again", detail: "Derived from the pool's paidUntil; no transaction marks this moment", tone: "red" });
+  }
+  items.sort((a, b) => b.time - a.time || Number(b.block - a.block));
 
   if (items.length === 0) return <p className="text-sm text-muted">No events for this loan yet.</p>;
   const dot = { pine: "bg-accent", ink: "bg-ink", red: "bg-lv3" };
@@ -55,7 +63,7 @@ export function LoanTimeline({ loanId }: { loanId: bigint }) {
           </p>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs text-ink-2">
             {it.detail}
-            <TxLink hash={it.tx} chain={it.chain} />
+            {it.tx && <TxLink hash={it.tx} chain={it.chain} />}
           </p>
         </li>
       ))}
