@@ -8,7 +8,7 @@ import { formatInt } from "@/lib/format";
 import { collateralMetrics, lastHeartbeats } from "@/lib/metrics";
 import { formatUtc } from "@/lib/format";
 import { useInView, useTicker } from "@/hooks/useMotion";
-import { Stamp } from "./Stamp";
+import { Stamp } from "@/components/Stamp";
 
 const usdc = (v: bigint) => Number(v) / 1e6;
 

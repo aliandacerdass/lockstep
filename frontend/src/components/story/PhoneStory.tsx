@@ -6,7 +6,7 @@ import { demoTransactions } from "@/config/contracts";
 import { usePoolSnapshot } from "@/hooks/useChainData";
 import { collateralMetrics, lastHeartbeats } from "@/lib/metrics";
 import { useScrollProgress } from "@/hooks/useMotion";
-import { Stamp } from "./Stamp";
+import { Stamp } from "@/components/Stamp";
 
 /** The five steps of one loan, each tied to the real Fuji transaction that performed it. */
 const STEPS = [

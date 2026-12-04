@@ -9,6 +9,7 @@ import { useWriteContract } from "wagmi";
 import { lockRegistryAbi } from "@/abi/LockRegistry";
 import { lockstepPoolAbi } from "@/abi/LockstepPool";
 import { PhoneSimulator } from "@/components/PhoneSimulator";
+import { Stamp } from "@/components/Stamp";
 import { RequireWallet, useWallet } from "@/components/Wallet";
 import {
   AddressLink,
@@ -168,6 +169,8 @@ function LoanView({ data }: { data: Found }) {
   const { loan, device, profile, now } = data;
   const [preview, setPreview] = useState<number | null>(null);
   const [paying, setPaying] = useState(false);
+  /** Seconds from payment confirmation until the device chain showed level 0 (null: not measured yet). */
+  const [unlock, setUnlock] = useState<{ seconds: number; from: number } | null>(null);
   const tx = useTx();
   const write = useWriteContract();
   const { address, wrongNetwork } = useWallet();
@@ -202,12 +205,26 @@ function LoanView({ data }: { data: Found }) {
       // Re-read the amount due right before paying: it may have grown since the button was drawn.
       const amount = await publicClient.readContract({ ...pool, functionName: "amountDue", args: [data.loanId] });
       if (amount === 0n) return;
-      await tx.run("Pay amount due", () =>
+      const fromLevel = device.level;
+      const ok = await tx.run("Pay amount due", () =>
         write.mutateAsync({ ...pool, functionName: "repay", args: [data.loanId, amount], chainId: moneyChain.id }),
       );
+      if (ok && fromLevel > 0) setUnlock(await measureUnlock(data.loanId, fromLevel));
     } finally {
       setPaying(false);
     }
+  }
+
+  async function measureUnlock(loanId: bigint, from: number) {
+    // The payment is confirmed; now watch the device chain (on an L1 the message arrives over ICM).
+    const t0 = Date.now();
+    for (let i = 0; i < 60; i++) {
+      const at = (await publicClient.getBlock()).timestamp;
+      const lv = await deviceClient.readContract({ ...locks, functionName: "lockLevelAt", args: [loanId, at] });
+      if (lv === 0) return { seconds: Math.round((Date.now() - t0) / 1000), from };
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    return null;
   }
 
   const canPay = !!address && !wrongNetwork && data.amountDue > 0n && !tx.busy && !paying;
@@ -269,6 +286,18 @@ function LoanView({ data }: { data: Found }) {
                 </div>
               </RequireWallet>
               <TxStatus state={tx.state} />
+              {unlock && (
+                <div className="mt-4 flex items-center gap-4 rounded-xl border border-accent/30 bg-accent-soft px-4 py-3" role="status">
+                  <Stamp text="UNLOCKED · ON CHAIN · " center={unlock.seconds <= 1 ? "✓" : `${unlock.seconds}s`} className="stamp-slam size-16 shrink-0" />
+                  <p className="text-sm text-ink">
+                    Level {unlock.from} → 0.{" "}
+                    {unlock.seconds <= 1
+                      ? "The device chain showed the unlock as soon as the payment confirmed."
+                      : `The device chain showed the unlock ${unlock.seconds} seconds after the payment confirmed.`}{" "}
+                    The rule allows at most one hour before a LateUnlock is recorded.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </Panel>
