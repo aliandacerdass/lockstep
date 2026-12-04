@@ -69,7 +69,7 @@ export function PhoneStory() {
 
   return (
     <section ref={ref} aria-label="How one loan works" className="story-night relative h-[520vh]">
-      <div className="sticky top-0 flex h-dvh items-start overflow-hidden pt-[7.5rem] lg:items-center lg:pt-16">
+      <div className="sticky top-0 flex h-dvh items-start overflow-hidden pt-32 md:pt-24 lg:items-center lg:pt-16">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_300px_220px]">
           {/* Text: one step at a time */}
           <div className="relative min-h-[13.5rem] sm:min-h-[15rem] lg:min-h-[22rem]">

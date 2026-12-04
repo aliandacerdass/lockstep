@@ -90,6 +90,13 @@ input[type="range"] {
   color: transparent;
 }
 
+/* Horizontal nav: fade the right edge so a cut-off tab reads as "scroll for more". */
+.nav-fade {
+  mask-image: linear-gradient(to right, black calc(100% - 24px), transparent);
+  scrollbar-width: none;
+}
+.nav-fade::-webkit-scrollbar { display: none; }
+
 /* Story page */
 .story-night {
   background:

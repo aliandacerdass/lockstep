@@ -29,34 +29,36 @@ export function Header() {
   const pathname = usePathname();
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 pt-3 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6 md:h-16 md:flex-nowrap md:py-0">
+        <Link href="/" className="flex shrink-0 items-center gap-2.5">
           <Mark />
           <span className="text-[15px] font-bold tracking-[0.08em] text-ink">LOCKSTEP</span>
-          <span className="hidden rounded-sm border border-line-strong px-1.5 py-px text-[11px] text-muted sm:inline">Avalanche Fuji testnet</span>
         </Link>
-        <ConnectButton />
+        <nav aria-label="Sections" className="nav-fade order-last -mx-1 w-full min-w-0 overflow-x-auto md:order-none md:mx-0 md:w-auto md:flex-1">
+          <ul className="flex min-w-max gap-1 pr-6">
+            {TABS.map((t) => {
+              const active = t.href === "/" ? pathname === "/" : pathname.startsWith(t.href);
+              return (
+                <li key={t.href}>
+                  <Link
+                    href={t.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`block rounded-full px-3 py-1.5 text-sm transition-colors ${
+                      active ? "bg-ink font-semibold text-white" : "text-muted hover:bg-sunken hover:text-ink"
+                    }`}
+                  >
+                    {t.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+        <span className="hidden shrink-0 rounded-full border border-line-strong px-2.5 py-1 text-[11px] text-muted lg:inline">Avalanche Fuji testnet</span>
+        <div className="ml-auto shrink-0 md:ml-0">
+          <ConnectButton />
+        </div>
       </div>
-      <nav aria-label="Sections" className="mx-auto max-w-6xl overflow-x-auto px-4 sm:px-6">
-        <ul className="flex min-w-max gap-5 pt-2">
-          {TABS.map((t) => {
-            const active = t.href === "/" ? pathname === "/" : pathname.startsWith(t.href);
-            return (
-              <li key={t.href}>
-                <Link
-                  href={t.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`block border-b-2 pb-2.5 pt-1 text-sm transition-colors ${
-                    active ? "border-accent font-semibold text-ink" : "border-transparent text-muted hover:text-ink"
-                  }`}
-                >
-                  {t.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
       <NetworkBanner />
     </header>
   );
