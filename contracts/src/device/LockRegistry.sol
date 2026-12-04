@@ -175,13 +175,15 @@ contract LockRegistry is AccessControl, ITeleporterReceiver, ILocalReceiver {
         if (m.kind == LockstepMessages.KIND_ORIGINATED) {
             if (l.exists) revert LoanExists(m.loanId);
             if (m.profile >= _profiles.length) revert UnknownProfile(m.profile);
-            deviceRegistry.bind(m.deviceId, m.loanId); // reverts if the device is inactive or already financed
             l.exists = true;
             l.deviceId = m.deviceId;
             l.profile = m.profile;
             l.paidUntil = m.paidUntil;
             l.lastSeq = m.seq;
             loanOfDevice[m.deviceId] = m.loanId;
+            // External call last (CEI). Reverts, undoing the writes above, if the device is
+            // inactive or already financed.
+            deviceRegistry.bind(m.deviceId, m.loanId);
             emit LoanBound(m.loanId, m.deviceId, m.profile, m.paidUntil);
         } else if (m.kind == LockstepMessages.KIND_PAYMENT) {
             _requireOpenLoan(l, m.loanId);
