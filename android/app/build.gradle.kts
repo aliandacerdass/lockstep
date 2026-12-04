@@ -24,7 +24,7 @@ android {
         versionCode = 1
         versionName = "0.1.0-demo"
 
-        buildConfigField("String", "DEFAULT_RELAYER_URL", "\"https://REPLACE-ME.vercel.app\"")
+        buildConfigField("String", "DEFAULT_RELAYER_URL", "\"https://lockstep-omega.vercel.app\"")
         buildConfigField("String", "DEFAULT_RPC_URL", "\"https://api.avax-test.network/ext/bc/C/rpc\"")
         buildConfigField("long", "DEFAULT_CHAIN_ID", "${fuji["chainId"]}L")
         buildConfigField("String", "DEFAULT_LOCK_REGISTRY", "\"${fujiAddress("LockRegistry")}\"")

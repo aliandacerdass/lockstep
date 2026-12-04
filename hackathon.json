@@ -29,7 +29,7 @@
   "links": {
     "repository": "https://github.com/sayweer/lockstep",
     "demoVideo": "TODO: public link, 2.5 minutes at most",
-    "liveDemo": "https://sayweer.github.io/lockstep/",
+    "liveDemo": "https://lockstep-omega.vercel.app/",
     "pitchDeck": ""
   },
   "network": "fuji",

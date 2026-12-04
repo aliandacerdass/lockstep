@@ -4,7 +4,7 @@ The phone signs with a hardware P-256 key and cannot sign EVM transactions, so i
 signed requests to a relayer. The relayer submits them on the device chain and pays gas. The phone
 treats the relayer as untrusted: the contract checks every signature itself.
 
-Base URL: `Settings → Relayer base URL` (default `BuildConfig.DEFAULT_RELAYER_URL` = `https://REPLACE-ME.vercel.app`).
+Base URL: `Settings → Relayer base URL` (default `BuildConfig.DEFAULT_RELAYER_URL` = `https://lockstep-omega.vercel.app`).
 All requests are `POST`, `Content-Type: application/json`. Hex values are `0x`-prefixed lowercase.
 
 ## Conventions
