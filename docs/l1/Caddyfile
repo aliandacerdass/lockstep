@@ -1,0 +1,38 @@
+# Public TLS endpoints. Env comes from docker-compose (RPC_HOST, EXPLORER_HOST, L1_BLOCKCHAIN_ID).
+# Only the L1's EVM RPC/WS is exposed: no /ext/admin, /ext/info, /ext/bc/P or /ext/health from outside.
+{$RPC_HOST} {
+	encode gzip
+
+	# Short paths for judges and wallets: https://<RPC_HOST>/rpc and wss://<RPC_HOST>/ws
+	handle /rpc {
+		rewrite * /ext/bc/{$L1_BLOCKCHAIN_ID}/rpc
+		reverse_proxy avalanchego:9650
+	}
+	handle /ws {
+		rewrite * /ext/bc/{$L1_BLOCKCHAIN_ID}/ws
+		reverse_proxy avalanchego:9650
+	}
+	# Canonical Avalanche paths also work.
+	handle /ext/bc/{$L1_BLOCKCHAIN_ID}/rpc {
+		reverse_proxy avalanchego:9650
+	}
+	handle /ext/bc/{$L1_BLOCKCHAIN_ID}/ws {
+		reverse_proxy avalanchego:9650
+	}
+	handle {
+		respond "LOCKSTEP Device Chain (Fuji L1, chainId 202612). JSON-RPC: POST /rpc" 200
+	}
+}
+
+{$EXPLORER_HOST} {
+	encode gzip
+	handle /api/* {
+		reverse_proxy blockscout-backend:4000
+	}
+	handle /socket/* {
+		reverse_proxy blockscout-backend:4000
+	}
+	handle {
+		reverse_proxy blockscout-frontend:3000
+	}
+}

@@ -1,0 +1,159 @@
+# LOCKSTEP Device Chain: one Fuji L1 validator + ICM relayer + TLS RPC (+ optional Blockscout).
+#
+# Run on the VPS from a copy of docs/l1/ (e.g. ~/lockstep-l1). Non-secret IDs come from ./l1.env
+# (see README step 0); secrets are exported in the shell, never written to a file in the repo.
+#
+#   docker compose --env-file l1.env up -d avalanchego                 # phase 1: P-Chain sync
+#   docker compose --env-file l1.env up -d avalanchego                 # phase 2: after L1_SUBNET_ID is set (recreates)
+#   docker compose --env-file l1.env --profile public up -d caddy      # TLS RPC
+#   read -s RELAYER_PRIVATE_KEY && export RELAYER_PRIVATE_KEY       # never inline: shell history
+#   docker compose --env-file l1.env --profile icm up -d relayer
+#   set -a && . ~/.lockstep-secrets && set +a                         # Blockscout DB password + secret key base
+#   docker compose --env-file l1.env --profile explorer up -d         # optional explorer
+#
+# Image versions verified on Docker Hub / ghcr.io on 2026-12-04 (Builder Console pins the same
+# avalanchego/subnet-evm/icm-relayer versions in builders-hub scripts/versions.json).
+
+services:
+  avalanchego:
+    # AvalancheGo v1.15.3 with the Subnet-EVM plugin built in (subnet-evm now lives in
+    # avalanchego/graft/subnet-evm). Same image the Builder Console L1 node tool uses.
+    image: avaplatform/subnet-evm:v1.15.3
+    container_name: avago
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9650:9650"   # HTTP API: local only. Public access goes through Caddy (RPC paths only).
+      - "9651:9651"             # P2P/staking: MUST be reachable from the internet.
+    volumes:
+      # Holds the staking keys (= NodeID + BLS key). Back up ./data/avalanchego/staking after first start.
+      - ./data/avalanchego:/root/.avalanchego
+    environment:
+      AVAGO_NETWORK_ID: fuji
+      AVAGO_PARTIAL_SYNC_PRIMARY_NETWORK: "true"     # sync only the P-Chain
+      AVAGO_TRACK_SUBNETS: "${L1_SUBNET_ID:-}"       # empty in phase 1, the subnet ID in phase 2
+      AVAGO_PUBLIC_IP: "${VPS_PUBLIC_IP:?set VPS_PUBLIC_IP in l1.env}"
+      AVAGO_HTTP_HOST: 0.0.0.0
+      AVAGO_HTTP_ALLOWED_HOSTS: "*"                  # Caddy forwards the public Host header
+      AVAGO_LOG_LEVEL: info
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+
+  relayer:
+    profiles: ["icm"]
+    image: avaplatform/icm-relayer:v1.8.4
+    container_name: icm-relayer
+    restart: on-failure
+    network_mode: host            # reaches the node on 127.0.0.1:9650 and peers on their public IPs
+    user: root                    # image runs as uid 1001; root avoids volume permission issues
+    depends_on: [avalanchego]
+    volumes:
+      - ./relayer:/icm-relayer    # ./relayer/config.json is written by scripts/render-relayer-config.sh
+    command: ["--config-file", "/icm-relayer/config.json"]
+    environment:
+      # One relayer-only key used for both destinations (separate nonces per chain).
+      # Fund it with test AVAX on Fuji C-Chain; on the L1 it is pre-funded with STEP in genesis.
+      ACCOUNT_PRIVATE_KEY: "${RELAYER_PRIVATE_KEY:-}"   # empty -> relayer exits with a key error; export it first
+
+  caddy:
+    profiles: ["public"]
+    image: caddy:2.11.9-alpine
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./data/caddy:/data
+    environment:
+      RPC_HOST: "${RPC_HOST:-}"
+      EXPLORER_HOST: "${EXPLORER_HOST:-}"
+      L1_BLOCKCHAIN_ID: "${L1_BLOCKCHAIN_ID:-}"
+
+  # ---------- Optional Blockscout explorer (profile "explorer") ----------
+  # Adapted from ava-labs/avalanche-deploy ansible/roles/blockscout (pinned images, Subnet-EVM settings).
+  # NOT test-run by us: budget 30 min, keep it off the critical path.
+  blockscout-db:
+    profiles: ["explorer"]
+    image: postgres:15-alpine
+    container_name: blockscout-db
+    restart: unless-stopped
+    command: postgres -c 'max_connections=200'
+    environment:
+      POSTGRES_DB: blockscout
+      POSTGRES_USER: blockscout
+      POSTGRES_PASSWORD: "${BLOCKSCOUT_DB_PASSWORD:-}"
+    volumes:
+      - ./data/blockscout-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U blockscout -d blockscout"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  blockscout-redis:
+    profiles: ["explorer"]
+    image: redis:7-alpine
+    container_name: blockscout-redis
+    restart: unless-stopped
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+
+  blockscout-backend:
+    profiles: ["explorer"]
+    image: ghcr.io/blockscout/blockscout:9.0.2
+    container_name: blockscout-backend
+    restart: unless-stopped
+    depends_on:
+      blockscout-db: { condition: service_healthy }
+      blockscout-redis: { condition: service_started }
+    command:
+      - /bin/sh
+      - -c
+      - bin/blockscout eval "Elixir.Explorer.ReleaseTasks.create_and_migrate()" && bin/blockscout start
+    environment:
+      DATABASE_URL: "postgresql://blockscout:${BLOCKSCOUT_DB_PASSWORD:-}@blockscout-db:5432/blockscout"
+      SECRET_KEY_BASE: "${BLOCKSCOUT_SECRET_KEY_BASE:-}"
+      ECTO_USE_SSL: "false"
+      ETHEREUM_JSONRPC_VARIANT: geth
+      ETHEREUM_JSONRPC_HTTP_URL: "http://avalanchego:9650/ext/bc/${L1_BLOCKCHAIN_ID:-}/rpc"
+      ETHEREUM_JSONRPC_TRACE_URL: "http://avalanchego:9650/ext/bc/${L1_BLOCKCHAIN_ID:-}/rpc"
+      ETHEREUM_JSONRPC_WS_URL: "ws://avalanchego:9650/ext/bc/${L1_BLOCKCHAIN_ID:-}/ws"
+      CHAIN_ID: "202612"
+      NETWORK: "LOCKSTEP Device Chain"
+      SUBNETWORK: "Fuji L1"
+      COIN: STEP
+      COIN_NAME: STEP
+      PORT: "4000"
+      POOL_SIZE: "30"
+      # Subnet-EVM has no txpool subscription and (without debug APIs) no tracing.
+      INDEXER_DISABLE_PENDING_TRANSACTIONS_FETCHER: "true"
+      INDEXER_DISABLE_INTERNAL_TRANSACTIONS_FETCHER: "true"
+      DISABLE_EXCHANGE_RATES: "true"
+      ACCOUNT_ENABLED: "false"
+      API_RATE_LIMIT_DISABLED: "true"
+      SHOW_TESTNET_LABEL: "true"
+      TESTNET_LABEL_TEXT: "Fuji L1"
+
+  blockscout-frontend:
+    profiles: ["explorer"]
+    image: ghcr.io/blockscout/frontend:v2.3.5
+    container_name: blockscout-frontend
+    restart: unless-stopped
+    depends_on: [blockscout-backend]
+    environment:
+      NEXT_PUBLIC_APP_HOST: "${EXPLORER_HOST:-}"
+      NEXT_PUBLIC_APP_PROTOCOL: https
+      NEXT_PUBLIC_API_HOST: "${EXPLORER_HOST:-}"   # Caddy routes /api and /socket to the backend
+      NEXT_PUBLIC_API_PROTOCOL: https
+      NEXT_PUBLIC_API_WEBSOCKET_PROTOCOL: wss
+      NEXT_PUBLIC_NETWORK_NAME: "LOCKSTEP Device Chain"
+      NEXT_PUBLIC_NETWORK_SHORT_NAME: "LOCKSTEP"
+      NEXT_PUBLIC_NETWORK_ID: "202612"
+      NEXT_PUBLIC_NETWORK_CURRENCY_NAME: STEP
+      NEXT_PUBLIC_NETWORK_CURRENCY_SYMBOL: STEP
+      NEXT_PUBLIC_NETWORK_CURRENCY_DECIMALS: "18"
+      NEXT_PUBLIC_NETWORK_RPC_URL: "https://${RPC_HOST:-}/rpc"
+      NEXT_PUBLIC_IS_TESTNET: "true"
+      NEXT_PUBLIC_HOMEPAGE_CHARTS: "[]"
+      NEXT_PUBLIC_AD_BANNER_PROVIDER: none
+      NEXT_PUBLIC_AD_TEXT_PROVIDER: none

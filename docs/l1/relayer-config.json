@@ -1,0 +1,49 @@
+{
+  "log-level": "info",
+  "storage-location": "/icm-relayer/storage",
+  "process-missed-blocks": true,
+  "api-port": 8080,
+  "metrics-port": 9090,
+  "db-write-interval-seconds": 10,
+  "info-api": { "base-url": "https://api.avax-test.network" },
+  "p-chain-api": { "base-url": "https://api.avax-test.network" },
+  "source-blockchains": [
+    {
+      "subnet-id": "11111111111111111111111111111111LpoYY",
+      "blockchain-id": "yH8D7ThNJkxmtkuv2jgBa4P1Rn3Qpr4pPr7QYNfcdoS6k6HWp",
+      "rpc-endpoint": { "base-url": "https://api.avax-test.network/ext/bc/C/rpc" },
+      "ws-endpoint": { "base-url": "wss://api.avax-test.network/ext/bc/C/ws" },
+      "message-contracts": {
+        "0x253b2784c75e510dD0fF1da844684a1aC0aa5fcf": {
+          "message-format": "teleporter",
+          "settings": { "reward-address": "0x0000000000000000000000000000000000000000" }
+        }
+      }
+    },
+    {
+      "subnet-id": "__L1_SUBNET_ID__",
+      "blockchain-id": "__L1_BLOCKCHAIN_ID__",
+      "rpc-endpoint": { "base-url": "http://127.0.0.1:9650/ext/bc/__L1_BLOCKCHAIN_ID__/rpc" },
+      "ws-endpoint": { "base-url": "ws://127.0.0.1:9650/ext/bc/__L1_BLOCKCHAIN_ID__/ws" },
+      "message-contracts": {
+        "0x253b2784c75e510dD0fF1da844684a1aC0aa5fcf": {
+          "message-format": "teleporter",
+          "settings": { "reward-address": "0x0000000000000000000000000000000000000000" }
+        }
+      }
+    }
+  ],
+  "destination-blockchains": [
+    {
+      "subnet-id": "11111111111111111111111111111111LpoYY",
+      "blockchain-id": "yH8D7ThNJkxmtkuv2jgBa4P1Rn3Qpr4pPr7QYNfcdoS6k6HWp",
+      "rpc-endpoint": { "base-url": "https://api.avax-test.network/ext/bc/C/rpc" }
+    },
+    {
+      "subnet-id": "__L1_SUBNET_ID__",
+      "blockchain-id": "__L1_BLOCKCHAIN_ID__",
+      "rpc-endpoint": { "base-url": "http://127.0.0.1:9650/ext/bc/__L1_BLOCKCHAIN_ID__/rpc" },
+      "block-gas-limit": 15000000
+    }
+  ]
+}

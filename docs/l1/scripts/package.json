@@ -1,0 +1,14 @@
+{
+  "name": "lockstep-l1-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Helpers for the LOCKSTEP Fuji L1 bring-up (validator manager init).",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "init-vm": "node init-validator-manager.mjs"
+  },
+  "dependencies": {
+    "@avalanche-sdk/interchain": "0.2.0-alpha.3",
+    "viem": "2.58.8"
+  }
+}

@@ -1,0 +1,6 @@
+# Runtime state if the kit is run in place (staking keys live in data/: never commit)
+data/
+relayer/
+node_modules/
+genesis.rendered.json
+l1.env
