@@ -101,15 +101,22 @@ export function LadderPlayground() {
             </label>
             <input id={`${ids}-late`} type="range" min={0} max={1} step={0.005} value={frac} onChange={(e) => setFrac(Number(e.target.value))} className="mt-3 w-full" />
             {p && (
-              <div className="relative mt-2 h-5 text-[11px] text-muted" aria-hidden>
-                {[
-                  [p.partialAfter, "apps"],
-                  [p.fullAfter, "phone"],
-                ].map(([t, label]) => (
-                  <span key={label} className="absolute -translate-x-1/2" style={{ left: `${(Number(t) / max) * 100}%` }}>
-                    {label}
-                  </span>
-                ))}
+              <div className="mt-2" aria-hidden>
+                <div className="flex h-1.5 overflow-hidden rounded-full">
+                  {[
+                    [0, Math.max(p.noticeAfter, 1), "var(--color-lv0)"],
+                    [Math.max(p.noticeAfter, 1), p.partialAfter, "var(--color-lv1)"],
+                    [p.partialAfter, p.fullAfter, "var(--color-lv2)"],
+                    [p.fullAfter, max, "var(--color-lv3)"],
+                  ].map(([a, b, c]) => (
+                    <span key={String(c)} style={{ width: `${((Number(b) - Number(a)) / max) * 100}%`, background: String(c) }} />
+                  ))}
+                </div>
+                <div className="relative mt-1.5 h-4 text-[11px] text-muted">
+                  <span className="absolute left-0">on time</span>
+                  <span className="absolute -translate-x-1/2" style={{ left: `${(p.partialAfter / max) * 100}%` }}>apps restricted</span>
+                  <span className="absolute -translate-x-1/2" style={{ left: `${(p.fullAfter / max) * 100}%` }}>phone restricted</span>
+                </div>
               </div>
             )}
           </div>
