@@ -169,6 +169,42 @@ function Arrow({ label, dir = "right" }: { label: string; dir?: "right" | "left"
 }
 
 function Architecture() {
+  // Same order as the story page: money on C-Chain, phones' chain in the middle, the phone on the right.
+  return (
+    <div className="mt-4 grid items-stretch gap-1 lg:grid-cols-[1.3fr_auto_1.3fr_auto_1fr]">
+      <Box
+        title="C-Chain"
+        sub="Money: USDC"
+        items={["LockstepPool + LoanNFT", "SeniorVault / JuniorVault", "InvestorRegistry, OriginatorRegistry"]}
+      />
+      <Arrow label="ICM / Teleporter: payment, close, dispute" />
+      <Box
+        title="Device chain"
+        sub="Own Avalanche L1 (now: Fuji C-Chain fallback)"
+        items={["DeviceRegistry", "HeartbeatHub (precompile 0x0100)", "LockRegistry → lockLevel"]}
+        tone="accent"
+      />
+      <Arrow label="phone reads its level; heartbeats come back via the relayer" />
+      <Box title="Phone" sub="Android Device Owner app" items={["P-256 key in StrongBox/TEE", "signs daily heartbeat", "applies lock level"]} />
+    </div>
+  );
+}
+
+function Arrow({ label, dir = "right" }: { label: string; dir?: "right" | "left" }) {
+  return (
+    <div className="flex flex-col items-center justify-center px-1 py-2 text-center lg:py-0">
+      <span className="text-[11px] leading-tight text-muted">{label}</span>
+      <svg viewBox="0 0 64 12" className={`mt-1 hidden h-3 w-16 lg:block ${dir === "left" ? "rotate-180" : ""}`} aria-hidden>
+        <path d="M0 6h58M52 1l6 5-6 5" fill="none" stroke="currentColor" strokeWidth="1.4" className="text-line-strong" />
+      </svg>
+      <svg viewBox="0 0 12 28" className={`mt-1 h-6 w-3 lg:hidden ${dir === "left" ? "rotate-180" : ""}`} aria-hidden>
+        <path d="M6 0v22M1 17l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.4" className="text-line-strong" />
+      </svg>
+    </div>
+  );
+}
+
+function Architecture() {
   return (
     <div className="mt-4 grid items-stretch gap-1 lg:grid-cols-[1fr_auto_1.3fr_auto_1.3fr]">
       <Box title="Phone" sub="Android Device Owner app" items={["P-256 key in StrongBox/TEE", "signs daily heartbeat", "applies lock level"]} />
