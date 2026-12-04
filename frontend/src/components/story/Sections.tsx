@@ -455,28 +455,35 @@ export function Proof() {
 // ---------------------------------------------------------------- closing
 
 export function Closing() {
-  const links: [string, string, string][] = [
-    ["/pool", "Pool", "Capital structure, fresh collateral, repayment and a stress test, read at one block."],
-    ["/invest", "Invest", "Deposit test USDC into the senior or junior tranche."],
-    ["/borrower", "Borrower", "Pay a late loan and watch the lock level fall to zero."],
-    ["/devices", "Devices", "Every enrolled phone and its signed heartbeats."],
+  const steps: [string, string, string][] = [
+    ["/#top", "Check a phone's signature", "Back at the top, ask Avalanche's P-256 precompile whether the latest heartbeat is genuine. No wallet needed."],
+    ["/pool", "Make a phone go dark", "On the pool page, silence a device and watch fresh collateral fall and the junior tranche take the hit."],
+    ["/borrower", "Pay a late loan", "With a Fuji wallet, pay loan 1's amount due and watch the lock level fall to zero, with the unlock time stamped."],
   ];
   return (
     <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-28">
-      <h2 className="font-serif text-4xl text-ink sm:text-5xl">Try it</h2>
-      <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
-        {links.map(([href, title, body]) => (
-          <Link key={href} href={href} className="group bg-surface p-7 transition-colors hover:bg-paper">
-            <p className="flex items-center justify-between text-xl font-semibold text-ink">
-              {title}
-              <svg viewBox="0 0 16 16" className="size-4 text-muted transition-transform group-hover:translate-x-1 group-hover:text-ink" aria-hidden>
-                <path d="M3 8h9m-4-4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </p>
-            <p className="mt-2 max-w-[42ch] text-[15px] leading-relaxed text-ink-2">{body}</p>
-          </Link>
+      <h2 className="font-serif text-4xl text-ink sm:text-5xl">Try it in two minutes</h2>
+      <ol className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-3">
+        {steps.map(([href, title, body], i) => (
+          <li key={href} className="bg-surface">
+            <Link href={href} className="group flex h-full flex-col p-7 transition-colors hover:bg-paper">
+              <span className="font-serif text-3xl text-accent">{i + 1}</span>
+              <span className="mt-4 flex items-center justify-between gap-3 text-lg font-semibold text-ink">
+                {title}
+                <svg viewBox="0 0 16 16" className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-1 group-hover:text-ink" aria-hidden>
+                  <path d="M3 8h9m-4-4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <span className="mt-2 text-[15px] leading-relaxed text-ink-2">{body}</span>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ol>
+      <p className="mt-6 text-sm text-muted">
+        Also see <Link href="/invest" className="underline underline-offset-2 hover:text-ink">Invest</Link> for the two tranches,{" "}
+        <Link href="/devices" className="underline underline-offset-2 hover:text-ink">Devices</Link> for every phone&apos;s heartbeats, and{" "}
+        <Link href="/how-it-works" className="underline underline-offset-2 hover:text-ink">How it works</Link> for the contracts and the declared mocks.
+      </p>
     </section>
   );
 }

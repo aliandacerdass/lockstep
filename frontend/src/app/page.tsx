@@ -5,7 +5,7 @@ import { Business, Closing, Hero, Problem, Proof, Rules, WhyAvalanche } from "@/
 /** The story: what LOCKSTEP is, one loan end to end on a scroll-driven phone, the rules, and the live proof. */
 export default function StoryPage() {
   return (
-    <main>
+    <main id="top">
       <Hero />
       <Problem />
       <PhoneStory />
