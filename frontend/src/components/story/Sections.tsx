@@ -367,7 +367,7 @@ function ChainDiagram({ play }: { play: boolean }) {
 
 export function Business() {
   const fees: [string, string, string][] = [
-    ["10%", "of senior interest", "Taken only from interest actually paid to senior investors, and not while the senior tranche is impaired."],
+    ["10%", "of senior interest", "Accrues alongside the senior tranche's interest, and cannot be collected while the senior tranche is impaired."],
     ["≤ 0.5%", "origination fee", "Fixed in the pool contract and financed into the loan, so it is disclosed before signing."],
     ["$1–2", "per device per year", "Verification service for phones financed outside the pool (planned)."],
   ];
