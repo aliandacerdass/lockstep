@@ -10,6 +10,7 @@ import { formatInt } from "@/lib/format";
 import { collateralMetrics, lastHeartbeats } from "@/lib/metrics";
 import { formatUtc } from "@/lib/format";
 import { useInView, useTicker } from "@/hooks/useMotion";
+import { LogoMark } from "@/components/Logo";
 import { Marquee } from "@/components/Marquee";
 import { PulseField } from "@/components/PulseField";
 import { LiveFeed } from "./LiveFeed";
@@ -289,7 +290,19 @@ function RuleList({ title, items, tone }: { title: string; items: string[]; tone
                 )}
               </svg>
             </span>
-            <span className="text-[15.5px] leading-snug text-ink">{t}</span>
+            {tone === "never" ? (
+              <span className="relative text-[15.5px] leading-snug text-ink-2">
+                {t}
+                {/* A red line strikes each forbidden action as the list scrolls in. */}
+                <span
+                  aria-hidden
+                  className="absolute left-0 top-1/2 h-[2px] origin-left bg-brand transition-transform duration-700 ease-[cubic-bezier(.65,0,.35,1)]"
+                  style={{ width: "100%", transform: `scaleX(${seen ? 1 : 0})`, transitionDelay: `${300 + i * 160}ms` }}
+                />
+              </span>
+            ) : (
+              <span className="text-[15.5px] leading-snug text-ink">{t}</span>
+            )}
           </li>
         ))}
       </ul>
@@ -463,6 +476,27 @@ export function Proof() {
 }
 
 // ---------------------------------------------------------------- closing
+
+/** The closing statement: one brand-red block with the mark, as loud as the page gets. */
+export function Manifesto() {
+  return (
+    <section className="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
+      <div className="relative overflow-hidden rounded-[28px] bg-brand px-8 py-14 text-white sm:px-14 sm:py-20">
+        <LogoMark className="absolute -right-10 -top-6 h-[130%] w-auto opacity-[0.16]" color="#000" />
+        <p className="relative text-[44px] font-extrabold leading-[0.98] tracking-[-0.045em] sm:text-[72px]">
+          <span className="block">A lock you can audit.</span>
+          <span className="block text-black/80">A loan you can fund.</span>
+        </p>
+        <div className="relative mt-10 flex flex-wrap items-center gap-4">
+          <Link href="/pool" className="inline-flex h-12 items-center rounded-full bg-black px-6 text-[15px] font-semibold text-white transition-transform hover:-translate-y-0.5">
+            Open the live pool
+          </Link>
+          <span className="font-mono text-xs text-white/80">Live on Avalanche Fuji</span>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export function Closing() {
   const steps: [string, string, string][] = [
