@@ -195,6 +195,15 @@ input[type="range"] {
 @keyframes intro-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .intro-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: intro-draw 0.9s cubic-bezier(.65,0,.35,1) forwards; }
 
+/* Story: faint grid behind the phone, and the ECG trace scrolling across the heartbeat screen. */
+.story-grid {
+  background-image: linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(60% 60% at 58% 50%, black, transparent);
+}
+@keyframes ecg-scroll { to { transform: translateX(-50%); } }
+.ecg-scroll { animation: ecg-scroll 3.2s linear infinite; }
+
 /* Stamps land with a short overshoot ("pop"). */
 @keyframes stamp-slam {
   0% { opacity: 0; transform: scale(1.8) rotate(-24deg); }
@@ -230,6 +239,6 @@ input[type="range"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live-dot, .skeleton, .hero-trace, .heartbeat-trace, .stamp-slam, .kiosk-in, .screen-in, .bar-grow, .bar-grow-right, .word-rise, .caret, .marquee-track, .beam::before { animation: none; }
+  .live-dot, .skeleton, .hero-trace, .heartbeat-trace, .stamp-slam, .kiosk-in, .screen-in, .bar-grow, .bar-grow-right, .word-rise, .caret, .marquee-track, .beam::before, .ecg-scroll { animation: none; }
   * { transition-duration: 0ms !important; }
 }

@@ -4,61 +4,61 @@ import { PhoneSimulator } from "@/components/PhoneSimulator";
 import { chains } from "@/config/chain";
 import { demoTransactions } from "@/config/contracts";
 import { usePoolSnapshot } from "@/hooks/useChainData";
-import { collateralMetrics, lastHeartbeats } from "@/lib/metrics";
 import { useScrollProgress } from "@/hooks/useMotion";
-import { Stamp } from "@/components/Stamp";
+import { collateralMetrics, lastHeartbeats } from "@/lib/metrics";
 
 /** The five steps of one loan, each tied to the real Fuji transaction that performed it. */
 const STEPS = [
   {
+    kicker: "Enrol",
     title: "A key is born inside the phone",
-    body: "At sale, the phone creates a P-256 key in its secure chip (StrongBox or TEE). The private key never leaves the chip. Its public half is registered on chain, and one phone can back only one loan.",
+    body: "At sale, the phone creates a P-256 key in its secure chip. The private key never leaves the chip; its public half is registered on chain, and one phone can back only one loan.",
     tx: "Enroll device",
-    lane: "enroll · key registered",
+    lane: "DeviceRegistry.enroll",
+    glow: "47 194 117",
   },
   {
-    title: "Every day, the phone signs a heartbeat",
-    body: "The phone signs a sequence number and a recent block hash, so a heartbeat cannot be replayed or made in advance. Avalanche's P-256 precompile checks the signature on chain; a transaction that does only that costs about 31,000 gas.",
+    kicker: "Heartbeat",
+    title: "Every day, the phone proves it is alive",
+    body: "It signs a sequence number and a recent block hash, so a heartbeat can't be replayed or made in advance. Avalanche's P-256 precompile checks it on chain.",
     tx: "Device heartbeat verified",
-    lane: "heartbeat · P-256 ✓",
+    lane: "HeartbeatHub.heartbeat",
+    glow: "47 194 117",
   },
   {
+    kicker: "Late",
     title: "A missed payment escalates slowly, by rule",
-    body: "Days late are counted from the pool's paidUntil, against a profile fixed when the loan was signed: a notice first, then apps restricted, then the phone restricted. The lender cannot skip a step or lock early. The emergency call never goes away.",
+    body: "Notice, then apps restricted, then the phone restricted, on a timetable fixed when the loan was signed. The lender can't skip a step. The emergency call never goes away.",
     tx: "Originate loan 1",
-    lane: "lockLevel 0 → 3",
+    lane: "LockRegistry.lockLevel",
+    glow: "227 16 15",
   },
   {
+    kicker: "Pay",
     title: "One payment, and the phone opens in seconds",
-    body: "The borrower pays the amount due in USDC (mobile money in production). The pool tells the device chain, the level drops to 0, and the phone unlocks. If the unlock takes longer than an hour, a LateUnlock event records it for anyone to see.",
+    body: "The borrower pays in USDC (mobile money in production). The pool tells the device chain, the level drops to 0 and the phone unlocks. A late unlock is recorded on chain.",
     tx: "Borrower pays the amount due",
-    lane: "repay → Unlocked",
+    lane: "LockstepPool.repay",
+    glow: "47 194 117",
   },
   {
-    title: "The investor sees the same chain",
-    body: "Fresh collateral, lock levels, repayment rates and the junior buffer are read straight from the contracts at one block. No lender report sits in between.",
+    kicker: "Invest",
+    title: "The investor reads the same chain",
+    body: "Fresh collateral, lock levels, repayment and the junior buffer, straight from the contracts at one block. No lender report in between.",
     tx: "Senior tranche deposit",
-    lane: "tranche deposits",
+    lane: "Senior / Junior vaults",
+    glow: "109 143 196",
   },
 ] as const;
 
-/** What the phone's lock screen says under the clock: time passing is what drives the lock. */
-function dayCaption(step: number, level: number): string {
-  if (step === 0) return "Day 0 · phone sold on credit";
-  if (step === 1) return "Day 1 · heartbeat signed";
-  if (step === 2) return ["Day 30 · payment due today", "Day 31 · 1 day late", "Day 34 · 4 days late", "Day 38 · 8 days late"][level] ?? "";
-  if (step === 3) return "Day 38 · paid, unlocked";
-  return "Day 38 · current again";
-}
-
+const txFor = (prefix: string) => demoTransactions.find((t) => t.what.startsWith(prefix));
+const LEVEL_NAMES = ["Open", "Notice", "Apps restricted", "Phone restricted"];
 const LEVEL_COLORS = ["var(--color-lv0)", "var(--color-lv1)", "var(--color-lv2)", "var(--color-lv3)"];
 
-const txFor = (prefix: string) => demoTransactions.find((t) => t.what.startsWith(prefix));
-
-/** Maps scroll progress to the active step and, inside the "late" step, the lock level. */
+/** Scroll progress → active step, progress inside it, and the lock level during the "late" step. */
 function storyState(p: number) {
   const step = Math.min(STEPS.length - 1, Math.floor(p * STEPS.length));
-  const local = p * STEPS.length - step; // 0..1 inside the step
+  const local = Math.min(1, p * STEPS.length - step);
   const level = step === 2 ? Math.min(3, Math.floor(local * 4.4)) : 0;
   return { step, local, level };
 }
@@ -67,195 +67,344 @@ export function PhoneStory() {
   const [ref, progress] = useScrollProgress<HTMLElement>();
   const { step, local, level } = storyState(progress);
   const s = STEPS[step] ?? STEPS[0];
-  const tx = txFor(s.tx);
+  const glow = step === 2 ? ["195 191 71", "195 191 71", "240 136 60", "227 16 15"][level] : s.glow;
 
   return (
-    <section ref={ref} id="story" aria-label="How one loan works" className="story-night relative h-[520vh]">
-      <a href="#rules" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-20 focus:z-30 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:text-ink">
+    <section ref={ref} id="story" aria-label="How one loan works" className="relative h-[560vh] bg-[#070707]">
+      <a href="#rules" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-20 focus:z-30 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:text-black">
         Skip the walkthrough
       </a>
-      <div className="sticky top-0 flex h-dvh items-start overflow-hidden pt-32 md:pt-24 lg:items-center lg:pt-16">
-        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_300px_220px]">
-          {/* Text: one step at a time */}
-          <div className="relative min-h-[13.5rem] sm:min-h-[15rem] lg:min-h-[22rem]">
-            <ol className="mb-4 flex gap-1.5 sm:mb-6" aria-label="Steps">
-              {STEPS.map((x, i) => (
-                <li key={x.title} className="h-1 flex-1 overflow-hidden rounded-full bg-white/12">
-                  <span
-                    className="block h-full rounded-full bg-white"
-                    style={{ width: `${i < step ? 100 : i === step ? Math.round(local * 100) : 0}%` }}
-                  />
-                </li>
-              ))}
-            </ol>
+      <div className="sticky top-0 h-dvh overflow-hidden">
+        {/* Light that changes with the story: green while alive, amber → red as the lock escalates. */}
+        <div
+          aria-hidden
+          className="absolute inset-0 transition-[background] duration-700"
+          style={{ background: `radial-gradient(48rem 36rem at 58% 52%, rgb(${glow} / 0.18), transparent 65%)` }}
+        />
+        <div aria-hidden className="story-grid absolute inset-0 opacity-60" />
+
+        <div className="relative mx-auto grid h-full max-w-6xl items-center gap-6 px-4 pb-6 pt-28 sm:px-6 md:pt-24 lg:grid-cols-[minmax(0,1fr)_340px_230px] lg:gap-10 lg:pt-16">
+          {/* Copy */}
+          <div className="relative min-h-[17rem] sm:min-h-[15rem] lg:min-h-[26rem]">
             {STEPS.map((x, i) => (
               <div
                 key={x.title}
                 aria-hidden={i !== step}
-                className="absolute inset-x-0 top-4 transition-[opacity,transform] duration-500 ease-out"
-                style={{ opacity: i === step ? 1 : 0, transform: `translateY(${i === step ? 0 : i < step ? -16 : 16}px)` }}
+                className="absolute inset-x-0 top-0 transition-[opacity,transform,filter] duration-700 ease-[cubic-bezier(.16,1,.3,1)]"
+                style={{
+                  opacity: i === step ? 1 : 0,
+                  transform: `translateY(${i === step ? 0 : i < step ? -28 : 28}px)`,
+                  filter: i === step ? "none" : "blur(6px)",
+                }}
               >
-                <p className="flex items-center gap-3 text-sm text-white/55">
-                  Step {i + 1} of {STEPS.length}
-                  {i === 2 && (
-                    <span className="flex gap-1 lg:hidden" aria-hidden>
-                      {[0, 1, 2, 3].map((d) => (
-                        <span key={d} className="size-2 rounded-full transition-colors" style={{ background: level >= d ? LEVEL_COLORS[d] : "rgb(255 255 255 / 0.15)" }} />
-                      ))}
-                    </span>
-                  )}
-                </p>
-                <h2 className="mt-1 max-w-[18ch] font-serif text-[30px] leading-[1.02] text-white sm:mt-2 sm:text-[52px] sm:leading-[1]">{x.title}</h2>
-                <p className="mt-3 max-w-[52ch] text-[15px] leading-relaxed text-white/85 sm:mt-4 sm:text-[18px]">{x.body}</p>
+                <div className="flex items-end gap-4">
+                  <span className="font-serif text-[64px] leading-[0.8] text-transparent sm:text-[120px]" style={{ WebkitTextStroke: "1.5px rgb(255 255 255 / 0.28)" }}>
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="mb-1 font-mono text-xs uppercase tracking-[0.12em] text-white/60 sm:mb-3">{x.kicker}</span>
+                </div>
+                <h2 className="mt-3 max-w-[16ch] font-serif text-[32px] leading-[1] text-white sm:mt-5 sm:text-[54px]">{x.title}</h2>
+                <p className="mt-4 max-w-[44ch] text-[15px] leading-relaxed text-white/80 sm:mt-6 sm:text-[18px]">{x.body}</p>
               </div>
             ))}
           </div>
 
-          {/* Phone, driven by the scroll */}
-          <div className="relative mx-auto -mb-36 origin-top scale-[0.7] drop-shadow-[0_0_60px_rgb(79_209_161/0.14)] sm:mb-0 sm:scale-90 lg:scale-100">
-            <PhoneSimulator level={level} now={1796377260} amountDue={30_150105n} nextStepIn={null} caption={dayCaption(step, level).split(" · ")[0]} />
-            <KeyBirth show={step === 0} local={local} />
-            <Pulse show={step === 1} />
-            <UnlockFlash show={step === 3} />
-            <InvestorView show={step === 4} />
+          {/* Phone */}
+          <div className="relative mx-auto -mb-36 -mt-20 origin-center scale-[0.6] sm:my-0 sm:scale-[0.82] lg:scale-[0.86] xl:scale-[0.9]" style={{ perspective: "1400px" }}>
+            <div
+              className="transition-transform duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)]"
+              style={{ transform: `rotateY(${(step % 2 ? -1 : 1) * 7}deg) rotateX(4deg)` }}
+            >
+              <Phone>
+                <Screen show={step === 0}>
+                  <EnrollScreen local={step === 0 ? local : 1} />
+                </Screen>
+                <Screen show={step === 1}>
+                  <HeartbeatScreen active={step === 1} />
+                </Screen>
+                <Screen show={step === 2}>
+                  <PhoneSimulator bare level={level} now={1796377260} amountDue={30_150105n} nextStepIn={null} caption={["Day 30", "Day 31", "Day 34", "Day 38"][level]} />
+                </Screen>
+                <Screen show={step === 3}>
+                  <PaidScreen active={step === 3} local={local} />
+                </Screen>
+                <Screen show={step === 4}>
+                  <InvestorScreen />
+                </Screen>
+              </Phone>
+            </div>
+            <div aria-hidden className="mx-auto mt-6 h-6 w-56 rounded-[50%] bg-black/70 blur-xl" />
           </div>
 
-          {/* Chain lane: what the contracts recorded */}
+          {/* Timeline of what the contracts recorded */}
           <div className="hidden lg:block">
-            <Ladder level={step === 2 ? level : step === 3 ? 0 : -1} />
-            <p className="mt-3 text-sm text-white/80">{dayCaption(step, level)}</p>
-            <div className="mt-8 space-y-2.5">
+            <LevelMeter level={step === 2 ? level : step > 2 ? 0 : -1} />
+            <ol className="relative mt-8">
+              <span aria-hidden className="absolute bottom-3 left-[7px] top-3 w-px bg-white/10" />
+              <span
+                aria-hidden
+                className="absolute left-[7px] top-3 w-px bg-white transition-[height] duration-500"
+                style={{ height: `calc(${((step + local) / STEPS.length) * 100}% - 12px)` }}
+              />
               {STEPS.map((x, i) => {
                 const t = txFor(x.tx);
                 const on = i <= step;
                 return (
-                  <a
-                    key={x.lane}
-                    href={t ? chains[t.chain].explorer.tx(t.txHash) : undefined}
-                    target="_blank"
-                    rel="noreferrer"
-                    tabIndex={on ? 0 : -1}
-                    className={`relative block w-full whitespace-nowrap rounded-lg border px-3 py-2 text-[12px] leading-snug transition-colors duration-500 ${
-                      i === step
-                        ? "border-white/35 bg-white/[0.08] text-[#f2f2f2]"
-                        : on
-                          ? "border-white/15 text-[#b9c7c1]"
-                          : "border-white/10 text-[#8f8f8f]"
-                    }`}
-                  >
-                    <span className="font-mono text-[11px]">{x.lane}</span>
-                    {i === 1 && step === 1 && <Stamp text="VERIFIED · P-256 · ON CHAIN · " center="✓" tone="pulse" className="stamp-slam absolute -left-14 top-1/2 size-12 -translate-y-1/2" />}
-                    {on && t && <span className="mt-0.5 block font-mono text-[10px] text-[#9a9a9a]">{t.txHash.slice(0, 10)}… on Fuji</span>}
-                  </a>
+                  <li key={x.lane} className="relative pb-5 pl-7 last:pb-0">
+                    <span
+                      aria-hidden
+                      className={`absolute left-0 top-1 grid size-[15px] place-items-center rounded-full border transition-colors duration-500 ${
+                        on ? "border-white bg-white" : "border-white/25 bg-[#070707]"
+                      }`}
+                    >
+                      {i === step && <span className="absolute size-[15px] animate-ping rounded-full bg-white/50" />}
+                    </span>
+                    <p className={`font-mono text-[11.5px] transition-colors duration-500 ${on ? "text-white" : "text-white/40"}`}>{x.lane}</p>
+                    {on && t ? (
+                      <a href={chains[t.chain].explorer.tx(t.txHash)} target="_blank" rel="noreferrer" className="font-mono text-[10.5px] text-white/55 underline decoration-white/20 underline-offset-2 hover:text-white">
+                        {t.txHash.slice(0, 12)}… Fuji
+                      </a>
+                    ) : (
+                      <p className="font-mono text-[10.5px] text-white/25">waiting</p>
+                    )}
+                  </li>
                 );
               })}
-            </div>
+            </ol>
           </div>
+        </div>
 
-          {tx && (
-            <a
-              href={chains[tx.chain].explorer.tx(tx.txHash)}
-              target="_blank"
-              rel="noreferrer"
-              className="mx-auto block w-full max-w-[300px] rounded-lg border border-white/30 bg-white/[0.06] px-3 py-2 lg:hidden"
-            >
-              <span className="block font-mono text-[11px] text-[#e6efe9]">{s.lane}</span>
-              <span className="block font-mono text-[10px] text-[#9a9a9a]">{tx.txHash.slice(0, 10)}… on Fuji, open on the explorer</span>
-            </a>
-          )}
+        {/* Step progress across the bottom (all sizes) */}
+        <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-6xl gap-1.5 px-4 pb-5 sm:px-6">
+          {STEPS.map((x, i) => (
+            <span key={x.kicker} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/10">
+              <span className="block h-full bg-white" style={{ width: `${i < step ? 100 : i === step ? Math.round(local * 100) : 0}%` }} />
+            </span>
+          ))}
         </div>
       </div>
     </section>
   );
 }
 
-/** The lock ladder as four bars, lit up to the current level. */
-function Ladder({ level }: { level: number }) {
-  const names = ["Open", "Notice", "Apps restricted", "Phone restricted"];
-  const colors = ["var(--color-lv0)", "var(--color-lv1)", "var(--color-lv2)", "var(--color-lv3)"];
+/** A modern phone frame: thin bezel, island, side buttons. */
+function Phone({ children }: { children: React.ReactNode }) {
   return (
-    <div aria-label={level < 0 ? "Lock level" : `Lock level ${level}: ${names[level]}`}>
-      <div className="flex h-24 items-end gap-2">
-        {[0, 1, 2, 3].map((i) => (
-          <span
-            key={i}
-            className="w-7 rounded-md transition-[background-color,height] duration-500"
-            style={{ height: `${28 + i * 22}%`, background: level >= i ? colors[i] : "rgb(255 255 255 / 0.1)" }}
-          />
+    <div className="relative w-[300px] rounded-[48px] bg-gradient-to-b from-[#2a2a2a] to-[#141414] p-[11px] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.9),inset_0_1px_0_rgb(255_255_255/0.12)]">
+      <span aria-hidden className="absolute -left-[3px] top-28 h-14 w-[3px] rounded-l bg-[#2a2a2a]" />
+      <span aria-hidden className="absolute -right-[3px] top-36 h-20 w-[3px] rounded-r bg-[#2a2a2a]" />
+      <div className="relative h-[600px] overflow-hidden rounded-[38px] bg-[#0b0b0b]">
+        <span aria-hidden className="absolute left-1/2 top-3 z-20 h-6 w-16 -translate-x-1/2 rounded-full bg-black" />
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function Screen({ show, children }: { show: boolean; children: React.ReactNode }) {
+  return (
+    <div
+      aria-hidden={!show}
+      className="absolute inset-0 transition-[opacity,transform] duration-500 ease-[cubic-bezier(.16,1,.3,1)]"
+      style={{ opacity: show ? 1 : 0, transform: show ? "scale(1)" : "scale(1.04)" }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function StatusBar({ label }: { label: string }) {
+  return (
+    <div className="flex items-center justify-between px-6 pt-4 text-[11px] font-semibold text-white/85">
+      <span>{label}</span>
+      <span>Safaricom</span>
+    </div>
+  );
+}
+
+/** Step 1: the secure chip, a key forming inside it, the public key leaving for the chain. */
+function EnrollScreen({ local }: { local: number }) {
+  const k = Math.min(1, local * 1.8);
+  const pub = "04a1f9…c3e7b2";
+  return (
+    <div className="flex h-full flex-col px-6">
+      <StatusBar label="Setup" />
+      <p className="mt-8 text-center text-[13px] text-white/60">Securing this phone</p>
+      <div className="relative mx-auto mt-6 grid size-44 place-items-center">
+        <svg viewBox="0 0 100 100" className="absolute inset-0 size-full -rotate-90">
+          <circle cx="50" cy="50" r="46" fill="none" stroke="rgb(255 255 255 / 0.08)" strokeWidth="3" />
+          <circle cx="50" cy="50" r="46" fill="none" stroke="var(--color-accent)" strokeWidth="3" strokeLinecap="round" pathLength={1} strokeDasharray="1" strokeDashoffset={1 - k} />
+        </svg>
+        <div className="relative grid size-24 place-items-center rounded-2xl border border-white/15 bg-[#151515]">
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} aria-hidden className="absolute h-[2px] w-3 bg-white/25" style={{ left: -12, top: 18 + i * 18 }} />
+          ))}
+          {[0, 1, 2, 3].map((i) => (
+            <span key={`r${i}`} aria-hidden className="absolute h-[2px] w-3 bg-white/25" style={{ right: -12, top: 18 + i * 18 }} />
+          ))}
+          <svg viewBox="0 0 48 48" className="size-12" style={{ opacity: 0.25 + k * 0.75 }}>
+            <circle cx="17" cy="24" r="8" fill="none" stroke="var(--color-accent)" strokeWidth="3.5" />
+            <path d="M25 24h16m-5 0v6m-6-6v4" fill="none" stroke="var(--color-accent)" strokeWidth="3.5" strokeLinecap="round" />
+          </svg>
+        </div>
+      </div>
+      <p className="mt-6 text-center text-xl font-extrabold tracking-[-0.02em] text-white">{k < 1 ? "Generating key…" : "Key sealed in StrongBox"}</p>
+      <p className="mt-1 text-center font-mono text-[11px] text-white/50">P-256 · non-exportable</p>
+      <div className="mt-auto mb-10 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+        <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-white/45">Public key → DeviceRegistry</p>
+        <p className="mt-1.5 font-mono text-[13px] text-white">{pub}</p>
+        <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/10">
+          <span className="block h-full bg-accent transition-[width] duration-300" style={{ width: `${Math.round(k * 100)}%` }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Step 2: a live ECG trace across the screen and signed beats leaving for the chain. */
+function HeartbeatScreen({ active }: { active: boolean }) {
+  const beat = "h26l5-26 6 50 6-24h27";
+  return (
+    <div className="flex h-full flex-col px-6">
+      <StatusBar label="Day 1" />
+      <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.1em] text-white/50">Heartbeat</p>
+      <p className="mt-1 text-[34px] font-black leading-none tracking-[-0.04em] text-white">#128 signed</p>
+      <div className="relative mt-8 h-32 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+        <svg viewBox="0 0 560 128" preserveAspectRatio="none" className={`absolute inset-y-0 left-0 h-full w-[200%] ${active ? "ecg-scroll" : ""}`}>
+          <path d={`M0 64${beat}${beat}${beat}${beat}${beat}${beat}${beat}${beat}`} fill="none" stroke="var(--color-accent)" strokeWidth="2.5" strokeLinejoin="round" />
+        </svg>
+        <span aria-hidden className="absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#0b0b0b] to-transparent" />
+      </div>
+      <dl className="mt-6 space-y-2.5 font-mono text-[12px]">
+        {[
+          ["seq", "128"],
+          ["anchor", "block 62,051,903"],
+          ["sig", "r 0x73ef… s 0x0a27…"],
+        ].map(([k, v]) => (
+          <div key={k} className="flex justify-between border-b border-white/10 pb-2">
+            <dt className="text-white/45">{k}</dt>
+            <dd className="text-white/90">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-auto mb-10 flex items-center gap-3 rounded-2xl bg-accent/15 p-4">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-black">
+          <svg viewBox="0 0 16 16" className="size-4"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
+        </span>
+        <p className="text-[13px] leading-snug text-white">
+          Verified on chain by the P-256 precompile <span className="font-mono">0x0100</span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** Step 4: pay, confirm, and the padlock opens. */
+function PaidScreen({ active, local }: { active: boolean; local: number }) {
+  const paid = !active || local > 0.3;
+  return (
+    <div className="flex h-full flex-col px-6">
+      <StatusBar label="Day 38" />
+      <div className="mt-14 flex flex-col items-center">
+        <div className={`grid size-28 place-items-center rounded-full transition-colors duration-500 ${paid ? "bg-accent/20" : "bg-white/[0.06]"}`}>
+          <svg viewBox="0 0 48 48" className="size-14">
+            <rect x="11" y="22" width="26" height="19" rx="4" fill={paid ? "var(--color-accent)" : "#3a3a3a"} style={{ transition: "fill .5s" }} />
+            <path
+              d="M17 22v-6a7 7 0 0 1 14 0v6"
+              fill="none"
+              stroke={paid ? "var(--color-accent)" : "#3a3a3a"}
+              strokeWidth="4"
+              strokeLinecap="round"
+              style={{ transformOrigin: "31px 22px", transform: paid ? "translateY(-4px) rotate(28deg)" : "none", transition: "transform .6s cubic-bezier(.34,1.56,.64,1), stroke .5s" }}
+            />
+          </svg>
+        </div>
+        <p className="mt-6 text-[30px] font-black leading-none tracking-[-0.04em] text-white">{paid ? "Unlocked" : "Paying…"}</p>
+        <p className="mt-2 text-[13px] text-white/60">{paid ? "Seconds after the payment confirmed" : "30.15 USDC to LockstepPool"}</p>
+      </div>
+      <div className="mt-10 space-y-2.5">
+        {(
+          [
+            ["Paid", "30.15 USDC", true],
+            ["Device chain", "level 3 → 0", paid],
+            ["Next payment", "in 30 days", paid],
+          ] as const
+        ).map(([k, v, ok]) => (
+          <div key={k} className="flex items-center justify-between rounded-xl border border-white/10 px-4 py-3 text-[13px]">
+            <span className="text-white/60">{k}</span>
+            <span className={`font-semibold transition-colors duration-500 ${ok ? "text-white" : "text-white/30"}`}>{v}</span>
+          </div>
         ))}
       </div>
-      <p className="mt-2 text-xs text-[#9a9a9a]">{level < 0 ? "Lock level" : `Level ${level}: ${names[level]}`}</p>
+      <p className="mt-auto mb-10 text-center text-[11px] leading-relaxed text-white/45">Your apps and data are untouched. A late unlock would be recorded on chain.</p>
     </div>
   );
 }
 
-/** Step 1: a key glyph forms on the phone's screen. */
-function KeyBirth({ show, local }: { show: boolean; local: number }) {
-  const k = Math.min(1, local * 1.6);
-  return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute inset-x-6 top-[150px] rounded-2xl bg-[#141414]/95 px-4 py-5 text-center text-white backdrop-blur transition-opacity duration-500"
-      style={{ opacity: show ? 1 : 0 }}
-    >
-      <svg viewBox="0 0 48 48" className="mx-auto size-14">
-        <circle cx="17" cy="24" r="9" fill="none" stroke="var(--color-pulse)" strokeWidth="3" strokeDasharray="57" strokeDashoffset={57 * (1 - k)} />
-        <path d="M26 24h17m-5 0v6m-6-6v4" fill="none" stroke="var(--color-pulse)" strokeWidth="3" strokeLinecap="round" strokeDasharray="40" strokeDashoffset={40 * (1 - k)} />
-      </svg>
-      <p className="mt-2 text-sm font-semibold">Key created in StrongBox</p>
-      <p className="mt-1 font-mono text-[10px] text-white/55">P-256 · non-exportable · one per loan</p>
-    </div>
-  );
-}
-
-/** Step 2: signed pulses leave the phone towards the chain lane. */
-function Pulse({ show }: { show: boolean }) {
-  return (
-    <div aria-hidden className="pointer-events-none absolute -right-28 top-[57%] hidden h-6 w-32 transition-opacity duration-500 lg:block" style={{ opacity: show ? 1 : 0 }}>
-      <svg viewBox="0 0 128 24" className="h-full w-full overflow-visible">
-        <path d="M0 12h30l6-9 8 18 6-9h78" fill="none" stroke="var(--color-pulse)" strokeWidth="2" strokeLinejoin="round" className="heartbeat-trace" />
-      </svg>
-    </div>
-  );
-}
-
-/** Step 4: a short green flash over the phone when the payment unlocks it. */
-function UnlockFlash({ show }: { show: boolean }) {
-  return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute inset-x-6 top-16 rounded-2xl bg-accent px-4 py-3 text-center text-sm font-semibold text-white shadow-lg transition-[opacity,transform] duration-500"
-      style={{ opacity: show ? 1 : 0, transform: `translateY(${show ? 0 : 12}px)` }}
-    >
-      Payment confirmed. Phone unlocked.
-    </div>
-  );
-}
-
-/** Step 5: the investor's view slides over the phone, with live numbers from the pool. */
-function InvestorView({ show }: { show: boolean }) {
+/** Step 5: the investor's view with live pool numbers. */
+function InvestorScreen() {
   const snap = usePoolSnapshot();
   const s = snap.data;
   const c = s ? collateralMetrics(s, lastHeartbeats(s, null)) : null;
   const pool = s ? Number(s.poolValue) / 1e6 : 0;
-  const junior = s && s.poolValue > 0n ? Number(s.juniorValue) / Number(s.poolValue) : 0;
+  const junior = s && s.poolValue > 0n ? Number(s.juniorValue) / Number(s.poolValue) : 0.25;
   return (
-    <div
-      aria-hidden={!show}
-      className="absolute inset-x-3 top-14 rounded-2xl border border-line-strong bg-surface p-4 text-ink shadow-2xl transition-[opacity,transform] duration-700 ease-[cubic-bezier(.16,1,.3,1)]"
-      style={{ opacity: show ? 1 : 0, transform: `translateY(${show ? 0 : 40}px) scale(${show ? 1 : 0.96})` }}
-    >
-      <p className="text-sm font-semibold">Pool, live on Fuji</p>
-      <p className="mt-2 font-serif text-3xl">{pool.toFixed(2)} <span className="font-sans text-sm text-muted">USDC</span></p>
-      <div className="mt-4 flex h-3 overflow-hidden rounded-full">
+    <div className="flex h-full flex-col px-6">
+      <StatusBar label="Investor" />
+      <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.1em] text-white/50">Pool, live on Fuji</p>
+      <p className="mt-1 text-[38px] font-black leading-none tracking-[-0.04em] text-white">
+        {pool.toFixed(2)} <span className="text-base font-semibold text-white/50">USDC</span>
+      </p>
+      <div className="mt-6 flex h-3 overflow-hidden rounded-full">
         <span className="bg-junior" style={{ width: `${junior * 100}%` }} />
         <span className="flex-1 bg-senior" />
       </div>
-      <p className="mt-1.5 flex justify-between text-[11px] text-muted"><span>Junior {Math.round(junior * 100)}%</span><span>Senior</span></p>
-      <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-        <div><dt className="text-muted">Fresh collateral</dt><dd className="font-serif text-2xl">{c?.freshRatio != null ? `${Math.round(c.freshRatio * 100)}%` : "–"}</dd></div>
-        <div><dt className="text-muted">Dark receivables</dt><dd className="font-serif text-2xl">{c?.darkRatio != null ? `${Math.round(c.darkRatio * 100)}%` : "–"}</dd></div>
-      </dl>
+      <p className="mt-2 flex justify-between text-[11px] text-white/55">
+        <span>Junior {Math.round(junior * 100)}%</span>
+        <span>Senior {Math.round((1 - junior) * 100)}%</span>
+      </p>
+      <div className="mt-7 grid grid-cols-2 gap-3">
+        {[
+          ["Fresh collateral", c?.freshRatio != null ? `${Math.round(c.freshRatio * 100)}%` : "–", "text-accent"],
+          ["Dark receivables", c?.darkRatio != null ? `${Math.round(c.darkRatio * 100)}%` : "–", "text-white"],
+        ].map(([k, v, tone]) => (
+          <div key={k} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+            <p className="text-[11px] text-white/55">{k}</p>
+            <p className={`mt-1 text-2xl font-black tracking-[-0.03em] ${tone}`}>{v}</p>
+          </div>
+        ))}
+      </div>
+      <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.1em] text-white/50">Loans</p>
+      <ul className="mt-2 divide-y divide-white/10 rounded-2xl border border-white/10">
+        {(s?.loans ?? []).slice(0, 3).map((l) => (
+          <li key={l.id.toString()} className="flex items-center justify-between px-4 py-3 text-[13px]">
+            <span className="text-white">Loan #{l.id.toString()}</span>
+            <span className="flex items-center gap-2 text-white/70">
+              <span className="size-2 rounded-full" style={{ background: LEVEL_COLORS[l.lockLevel] ?? LEVEL_COLORS[0] }} />
+              {LEVEL_NAMES[l.lockLevel] ?? "Open"}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-auto mb-9 text-[11px] leading-relaxed text-white/45">Read from the pool contract on Fuji right now.</p>
+    </div>
+  );
+}
+
+/** The four-step lock ladder, lit up to the current level. */
+function LevelMeter({ level }: { level: number }) {
+  return (
+    <div aria-label={level < 0 ? "Lock level" : `Lock level ${level}: ${LEVEL_NAMES[level]}`}>
+      <div className="flex h-24 items-end gap-2">
+        {[0, 1, 2, 3].map((i) => (
+          <span
+            key={i}
+            className="w-8 rounded-md transition-[background-color] duration-500"
+            style={{ height: `${28 + i * 24}%`, background: level >= i ? LEVEL_COLORS[i] : "rgb(255 255 255 / 0.08)" }}
+          />
+        ))}
+      </div>
+      <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.1em] text-white/60">{level < 0 ? "Lock level" : `Level ${level} · ${LEVEL_NAMES[level]}`}</p>
     </div>
   );
 }

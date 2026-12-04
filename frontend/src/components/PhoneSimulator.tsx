@@ -10,6 +10,8 @@ interface Props {
   amountDue: bigint;
   /** Seconds until the next restriction step, if one is scheduled. */
   nextStepIn: number | null;
+  /** Render only the screen (no frame), to fill another phone frame. */
+  bare?: boolean;
   /** Replaces the clock in the status bar (the story uses it to show how late the payment is). */
   caption?: string;
   onPay?: () => void;
@@ -33,7 +35,7 @@ const APPS = [
  * each lock level; it is not the phone. Emergency calls, incoming calls/SMS and the payment app are
  * available at every level (consumer rule 3).
  */
-export function PhoneSimulator({ level, now, amountDue, nextStepIn, onPay, payDisabled, caption }: Props) {
+export function PhoneSimulator({ level, now, amountDue, nextStepIn, onPay, payDisabled, caption, bare = false }: Props) {
   const [dialer, setDialer] = useState(false);
   const due = `${formatUsdc(amountDue)} USDC`;
   const d = new Date(now * 1000);
@@ -41,9 +43,9 @@ export function PhoneSimulator({ level, now, amountDue, nextStepIn, onPay, payDi
   const date = d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 
   return (
-    <div className="mx-auto w-[272px] select-none">
-      <div className="rounded-[38px] border border-[#2a3531] bg-[#1b2422] p-2.5 shadow-[0_1px_0_#46524d_inset,0_18px_40px_-18px_rgba(19,32,28,.45)]">
-        <div className="relative h-[520px] overflow-hidden rounded-[30px] bg-[#101010]">
+    <div className={bare ? "h-full select-none" : "mx-auto w-[272px] select-none"}>
+      <div className={bare ? "h-full" : "rounded-[38px] border border-[#2a3531] bg-[#1b2422] p-2.5 shadow-[0_1px_0_#46524d_inset,0_18px_40px_-18px_rgba(19,32,28,.45)]"}>
+        <div className={`relative overflow-hidden bg-[#101010] ${bare ? "h-full pt-3" : "h-[520px] rounded-[30px]"}`}>
           {/* status bar */}
           <div className={`flex items-center justify-between px-6 pb-1 pt-3 text-[11px] font-semibold ${level === 3 ? "text-white/80" : "text-ink"}`}>
             <span className={caption ? "rounded-full bg-black/10 px-2 py-0.5" : undefined}>{caption ?? clock}</span>
