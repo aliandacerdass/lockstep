@@ -11,7 +11,9 @@ import { collateralMetrics, lastHeartbeats } from "@/lib/metrics";
 import { formatUtc } from "@/lib/format";
 import { useInView, useTicker } from "@/hooks/useMotion";
 import { LogoMark } from "@/components/Logo";
+import { Decode } from "@/components/Decode";
 import { Marquee } from "@/components/Marquee";
+import { Spotlight } from "@/components/Spotlight";
 import { PulseField } from "@/components/PulseField";
 import { LiveFeed } from "./LiveFeed";
 import { Stamp } from "@/components/Stamp";
@@ -93,11 +95,11 @@ function EvidenceCard() {
   const latest = s?.loans.filter((l) => l.heartbeat.lastSeen > 0).sort((a, b) => b.heartbeat.lastSeen - a.heartbeat.lastSeen)[0];
   return (
     <aside aria-label="Latest heartbeat on chain" className="relative self-start lg:mt-10">
-      <div className="evidence-card relative rounded-2xl border border-line bg-surface p-6 shadow-[0_1px_0_rgb(255_255_255)_inset,0_24px_48px_-28px_rgb(19_32_28/0.45)]">
+      <div className="evidence-card beam relative rounded-2xl border border-line bg-surface p-6 shadow-[0_1px_0_rgb(255_255_255)_inset,0_24px_48px_-28px_rgb(19_32_28/0.45)]">
         <p className="text-sm font-semibold text-ink">Latest heartbeat accepted</p>
         <p className="mt-1 text-xs text-muted">HeartbeatHub, read from Fuji just now</p>
         <dl className="mt-5 space-y-3 text-sm">
-          <Line k="Device" v={latest ? `${latest.deviceId.slice(0, 10)}…${latest.deviceId.slice(-4)}` : null} mono />
+          <Line k="Device" v={latest ? <Decode text={`${latest.deviceId.slice(0, 10)}…${latest.deviceId.slice(-4)}`} /> : null} mono />
           <Line k="Backs loan" v={latest ? `#${latest.id}` : null} />
           <Line k="Sequence" v={latest ? String(latest.heartbeat.lastSeq) : null} />
           <Line k="Signed at" v={latest ? formatUtc(latest.heartbeat.lastSeen) : null} />
@@ -160,7 +162,7 @@ function VerifyButton({ deviceId }: { deviceId?: string }) {
   );
 }
 
-function Line({ k, v, mono }: { k: string; v: string | null; mono?: boolean }) {
+function Line({ k, v, mono }: { k: string; v: React.ReactNode; mono?: boolean }) {
   return (
     <div className="flex items-baseline justify-between gap-4 border-b border-dashed border-line pb-2.5 last:border-0">
       <dt className="text-muted">{k}</dt>
@@ -510,7 +512,8 @@ export function Closing() {
       <ol className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-3">
         {steps.map(([href, title, body], i) => (
           <li key={href} className="bg-surface">
-            <Link href={href} className="group flex h-full flex-col p-7 transition-colors hover:bg-paper">
+            <Spotlight className="h-full">
+            <Link href={href} className="group flex h-full flex-col p-7">
               <span className="font-serif text-3xl text-accent">{i + 1}</span>
               <span className="mt-4 flex items-center justify-between gap-3 text-lg font-semibold text-ink">
                 {title}
@@ -520,6 +523,7 @@ export function Closing() {
               </span>
               <span className="mt-2 text-[15px] leading-relaxed text-ink-2">{body}</span>
             </Link>
+            </Spotlight>
           </li>
         ))}
       </ol>
