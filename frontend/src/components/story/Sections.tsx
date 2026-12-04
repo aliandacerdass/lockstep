@@ -237,7 +237,7 @@ export function Problem() {
 function Compare({ title, tag, tagTone, body, seen, kind }: { title: string; tag: string; tagTone: string; body: string; seen: boolean; kind: "report" | "beats" }) {
   const beat = "h34l6-14 7 26 6-12h27";
   return (
-    <div className="rounded-2xl border border-line bg-surface p-6">
+    <div className="rounded-2xl border border-line bg-surface p-6 transition-[transform,border-color] duration-300 hover:-translate-y-1 hover:border-line-strong">
       <p className="flex items-center justify-between">
         <span className="text-lg font-bold text-ink">{title}</span>
         <span className={`font-mono text-[11px] uppercase tracking-[0.06em] ${tagTone}`}>{tag}</span>
@@ -442,8 +442,8 @@ export function Business() {
         </div>
         <Reveal><dl className="grid gap-px self-start overflow-hidden rounded-2xl border border-line bg-line">
           {fees.map(([n, unit, body]) => (
-            <div key={unit} className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-baseline gap-4 bg-surface px-6 py-5">
-              <dt className="font-serif text-4xl text-ink">{n}</dt>
+            <div key={unit} className="group grid grid-cols-[7.5rem_minmax(0,1fr)] items-baseline gap-4 bg-surface px-6 py-5 transition-colors hover:bg-sunken">
+              <dt className="font-serif text-4xl text-ink transition-colors group-hover:text-brand-ink">{n}</dt>
               <dd>
                 <p className="text-[15px] font-semibold text-ink">{unit}</p>
                 <p className="mt-1 text-sm leading-relaxed text-ink-2">{body}</p>
