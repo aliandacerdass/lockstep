@@ -14,6 +14,8 @@ import { LogoMark } from "@/components/Logo";
 import { Cycler } from "@/components/Cycler";
 import { Decode } from "@/components/Decode";
 import { Marquee } from "@/components/Marquee";
+import { Terminal, type TermLine } from "@/components/Terminal";
+import { TypeOn } from "@/components/TypeOn";
 import { Reveal, RiseHeading } from "@/components/Reveal";
 import { Spotlight } from "@/components/Spotlight";
 import { PulseField } from "@/components/PulseField";
@@ -36,11 +38,7 @@ export function Hero() {
         <PulseField />
       </div>
       <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-14 sm:px-6 sm:pt-20 lg:pb-24">
-        <p className="flex items-center gap-2 font-mono text-xs text-ink-2">
-          <span className="live-dot size-2 rounded-full bg-accent" aria-hidden />
-          Live on Avalanche Fuji{s ? `, block ${formatInt(s.blockNumber)}` : ""}
-        </p>
-        <h1 className="mt-6 font-serif text-[46px] leading-[0.95] tracking-[-0.05em] text-ink sm:text-[60px] lg:text-[70px] xl:text-[78px]">
+        <h1 className="font-serif text-[46px] leading-[0.95] tracking-[-0.05em] text-ink sm:text-[60px] lg:text-[70px] xl:text-[78px]">
           <span className="block"><RiseWords text="The phone is the collateral." /></span>
           <span className="block text-ink-2 lg:whitespace-nowrap">
             <RiseWords text="Now" offset={5} />
@@ -202,135 +200,126 @@ export function StackStrip() {
 // ---------------------------------------------------------------- problem
 
 export function Problem() {
-  const [ref, seen] = useInView<HTMLDivElement>();
+  const ev = useEventIndex();
+  const beats = (ev.data?.heartbeats ?? []).slice(-3).reverse();
+  const live: TermLine[] = [
+    { text: "lockstep verify --all-devices", tone: "cmd" },
+    ...(beats.length
+      ? beats.flatMap((h) => [
+          { text: `device ${h.deviceId.slice(0, 10)}…  loan #${h.loanId}  seq ${h.seq}`, tone: "plain" as const },
+          { text: `  ✓ P-256 signature valid · block ${formatInt(h.blockNumber)}`, tone: "ok" as const },
+        ])
+      : [{ text: "reading HeartbeatHub on Avalanche Fuji…", tone: "dim" as const }]),
+    { text: "every financed phone answered. collateral: verified", tone: "ok" },
+  ];
+  const report: TermLine[] = [
+    { text: "lender report --month=november", tone: "cmd" },
+    { text: "phones financed ........ as reported", tone: "plain" },
+    { text: "phones active .......... \"most\"", tone: "plain" },
+    { text: "locks enforced ......... \"yes\"", tone: "plain" },
+    { text: "source ................. lender spreadsheet", tone: "dim" },
+    { text: "✗ cannot verify a single phone", tone: "bad" },
+  ];
   return (
-    <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-32">
-      <RiseHeading className="max-w-[22ch] font-serif text-[40px] leading-[1.02] text-ink sm:text-[56px] lg:text-[64px]" text="The collateral is real. The investor just cannot see it." />
-      <p className="mt-6 max-w-[62ch] text-[19px] leading-relaxed text-ink-2">
-        Pay-as-you-go lenders lock a phone when a payment is missed. The people funding those loans only get a monthly spreadsheet, so
-        the money is expensive, often 18% or more with currency hedging. Onchain credit pools moved the loan onto a blockchain, but not
-        the collateral.
-      </p>
-      <div ref={ref} className="mt-12 grid gap-5 md:grid-cols-2">
-        <Compare
-          title="Without LOCKSTEP"
-          tag="unverified"
-          tagTone="text-danger"
-          body="The lender says thousands of phones are out there and paying. The investor has no way to check a single one."
-          seen={seen}
-          kind="report"
+    <section className="relative overflow-hidden py-24 lg:py-32">
+      <div aria-hidden className="pointer-events-none absolute -right-40 top-10 size-[36rem] rounded-full bg-brand/10 blur-[120px]" />
+      <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
+        <RiseHeading className="max-w-[18ch] font-serif text-[40px] leading-[1.02] text-ink sm:text-[56px] lg:text-[64px]" text="The collateral is real. The investor just cannot see it." />
+        <TypeOn
+          className="mt-6 max-w-[60ch] text-[19px] leading-relaxed text-ink-2"
+          text="Pay-as-you-go lenders lock a phone when a payment is missed. The people funding those loans only get a monthly spreadsheet, so money costs 18% or more. Onchain credit moved the loan onto a blockchain, but never the collateral."
         />
-        <Compare
-          title="With LOCKSTEP"
-          tag="verified on chain"
-          tagTone="text-accent-ink"
-          body="Every financed phone signs a heartbeat with its own chip. Anyone can check it on Avalanche, any day."
-          seen={seen}
-          kind="beats"
-        />
+        <div className="mt-14 grid gap-6 lg:grid-cols-2">
+          <div>
+            <p className="mb-3 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.1em] text-brand-ink">
+              <span className="size-1.5 rounded-full bg-brand" /> Without LOCKSTEP
+            </p>
+            <Terminal title="example: monthly lender report" lines={report} />
+          </div>
+          <div>
+            <p className="mb-3 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.1em] text-accent-ink">
+              <span className="live-dot size-1.5 rounded-full bg-accent" /> With LOCKSTEP · live from Fuji
+            </p>
+            <Terminal title="lockstep — avalanche fuji" lines={live} loop />
+          </div>
+        </div>
       </div>
     </section>
   );
 }
 
-/** Side-by-side: a flat monthly report against a live heartbeat trace. */
-function Compare({ title, tag, tagTone, body, seen, kind }: { title: string; tag: string; tagTone: string; body: string; seen: boolean; kind: "report" | "beats" }) {
-  const beat = "h34l6-14 7 26 6-12h27";
-  return (
-    <div className="rounded-2xl border border-line bg-surface p-6 transition-[transform,border-color] duration-300 hover:-translate-y-1 hover:border-line-strong">
-      <p className="flex items-center justify-between">
-        <span className="text-lg font-bold text-ink">{title}</span>
-        <span className={`font-mono text-[11px] uppercase tracking-[0.06em] ${tagTone}`}>{tag}</span>
-      </p>
-      <svg viewBox="0 0 400 110" className="mt-6 h-28 w-full" aria-hidden>
-        <line x1="0" x2="400" y1="70" y2="70" stroke="var(--color-line)" strokeDasharray="3 5" />
-        {kind === "report" ? (
-          <>
-            {[60, 160, 260, 360].map((x) => (
-              <g key={x}>
-                <rect x={x - 16} y="38" width="32" height="40" rx="4" fill="var(--color-sunken)" stroke="var(--color-line-strong)" />
-                <path d={`M${x - 8} 50h16M${x - 8} 58h16M${x - 8} 66h10`} stroke="var(--color-muted)" strokeWidth="1.5" />
-              </g>
-            ))}
-            <text x="200" y="104" fill="var(--color-muted)" fontSize="12" textAnchor="middle" fontFamily="var(--font-mono)">monthly report, taken on trust</text>
-          </>
-        ) : (
-          <>
-            <path
-              d={`M0 70${beat}${beat}${beat}${beat}${beat}`}
-              fill="none"
-              stroke="var(--color-accent)"
-              strokeWidth="2.2"
-              strokeLinejoin="round"
-              style={{ strokeDasharray: 700, strokeDashoffset: seen ? 0 : 700, transition: "stroke-dashoffset 1.8s cubic-bezier(.16,1,.3,1) .2s" }}
-            />
-            <circle cx="400" cy="70" r="4" fill="var(--color-accent)" className="live-dot" />
-            <text x="200" y="104" fill="var(--color-muted)" fontSize="12" textAnchor="middle" fontFamily="var(--font-mono)">signed heartbeat, every day</text>
-          </>
-        )}
-      </svg>
-      <p className="mt-4 text-[18px] leading-relaxed text-ink-2">{body}</p>
-    </div>
-  );
-}
 
 // ---------------------------------------------------------------- rules
 
-const NEVER = [
-  "Lock before the loan's own timetable allows it",
-  "Wipe or read data: no contacts, photos or location, ever",
-  "Touch a phone that is not the one financed",
-  "Change the timetable after the loan is signed",
-  "Lock a loan that is paid off: closed is final",
+const NEVER: [string, string][] = [
+  ["Lock before the loan's own timetable allows it", "LockRegistry.lockLevelAt is computed from paidUntil and a profile fixed at origination. There is no function that sets a level."],
+  ["Wipe or read data: no contacts, photos or location", "The Android app asks for none of those permissions, and no wipe API exists anywhere in the code."],
+  ["Touch a phone that is not the one financed", "DeviceRegistry binds one hardware key to one loan; a second loan on the same device reverts."],
+  ["Change the timetable after the loan is signed", "Lock profiles are append-only in LockRegistry; a loan keeps its profile id for life."],
+  ["Lock a loan that is paid off", "When principal reaches zero the loan is closed for good and the device is released."],
 ];
-const ALWAYS = [
-  "Emergency calls, incoming calls and SMS",
-  "The mobile-money app, so the borrower can pay",
-  "Unlock within an hour of payment, or a LateUnlock is recorded",
-  "A dispute freezes the lock for at least a day",
-  "No chain contact for 72 hours lifts the lock by itself",
+const ALWAYS: [string, string][] = [
+  ["Emergency calls, incoming calls and SMS", "The default dialer, telecom and SMS packages stay on the lock-task allowlist at every level."],
+  ["The mobile-money app, so the borrower can pay", "Payment apps are allowlisted while locked, and 'Pay now' opens them."],
+  ["Unlock within an hour of payment", "A payment that unlocks later than an hour emits LateUnlock on chain, for anyone to audit."],
+  ["A dispute freezes the lock for at least a day", "openDispute sets the level to 0; a servicer can't resolve it for 24 hours."],
+  ["No chain contact for 72 hours lifts the lock", "The lock is a lease: the phone drops it after 72 hours without reading the chain."],
 ];
 
 export function Rules() {
   return (
-    <section id="rules" className="scroll-mt-20 border-y border-line bg-surface">
-      <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-28">
-        <RiseHeading className="max-w-[20ch] font-serif text-[40px] leading-[1.02] text-ink sm:text-[56px] lg:text-[64px]" text="Rules the lender cannot break, because they are code" />
-        <p className="mt-5 max-w-[60ch] text-[18px] leading-relaxed text-ink-2">
-          These are checked by the contracts and the phone app, not promised in a policy. They are modelled on the RBI digital lending rules and
-          GOGLA&apos;s consumer protection code.
-        </p>
-        <Reveal><div className="mt-12 grid gap-10 md:grid-cols-2">
-          <RuleList title="The system never" items={NEVER} tone="never" />
-          <RuleList title="The borrower always keeps" items={ALWAYS} tone="always" />
-        </div></Reveal>
+    <section id="rules" className="relative scroll-mt-20 overflow-hidden border-y border-line bg-[#0e0e0e] py-24 lg:py-32">
+      <div aria-hidden className="pointer-events-none absolute -left-40 bottom-0 size-[34rem] rounded-full bg-accent/10 blur-[130px]" />
+      <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
+        <RiseHeading className="max-w-[16ch] font-serif text-[40px] leading-[1.02] text-ink sm:text-[56px] lg:text-[64px]" text="Rules the lender cannot break." />
+        <TypeOn
+          className="mt-6 max-w-[56ch] text-[19px] leading-relaxed text-ink-2"
+          text="Each one is enforced by a contract or by the phone app, not promised in a policy. Hover a rule to see where."
+        />
+        <div className="mt-14 grid gap-6 lg:grid-cols-2">
+          <RulePanel title="The system can never" items={NEVER} tone="never" />
+          <RulePanel title="The borrower always keeps" items={ALWAYS} tone="always" />
+        </div>
       </div>
     </section>
   );
 }
 
-function RuleList({ title, items, tone }: { title: string; items: string[]; tone: "never" | "always" }) {
-  const [ref, seen] = useInView<HTMLUListElement>();
+function RulePanel({ title, items, tone }: { title: string; items: [string, string][]; tone: "never" | "always" }) {
+  const [ref, seen] = useInView<HTMLDivElement>();
+  const color = tone === "never" ? "var(--color-brand-ink)" : "var(--color-accent-ink)";
   return (
-    <div>
-      <h3 className="text-xl font-extrabold tracking-[-0.02em] text-ink">{title}</h3>
-      <ul ref={ref} className="mt-4 divide-y divide-line border-y border-line">
-        {items.map((t, i) => (
-          <li key={t} className="flex items-start gap-3 py-3.5">
-            <span
-              aria-hidden
-              className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full transition-transform duration-500 ${tone === "never" ? "bg-danger-soft text-danger" : "bg-accent-soft text-accent-ink"}`}
-              style={{ transform: `scale(${seen ? 1 : 0.6})`, opacity: seen ? 1 : 0, transitionDelay: `${i * 90}ms`, transitionDuration: "180ms" }}
-            >
-              <svg viewBox="0 0 16 16" className="size-3">
-                {tone === "never" ? (
-                  <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                ) : (
-                  <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                )}
-              </svg>
-            </span>
-            <span className="text-[17px] font-semibold leading-snug text-ink">{t}</span>
+    <div ref={ref} className="rounded-3xl border border-white/10 bg-[#121212] p-3">
+      <p className="flex items-center justify-between px-4 pb-3 pt-3">
+        <span className="text-2xl font-black tracking-[-0.03em] text-ink">{title}</span>
+        <span className="font-mono text-[11px] uppercase tracking-[0.1em]" style={{ color }}>{tone === "never" ? "blocked in code" : "guaranteed"}</span>
+      </p>
+      <ul className="space-y-1.5">
+        {items.map(([rule, how], i) => (
+          <li
+            key={rule}
+            tabIndex={0}
+            className="group rounded-2xl border border-transparent bg-white/[0.02] px-4 py-4 outline-none transition-[background-color,border-color,opacity,transform] duration-500 hover:border-white/10 hover:bg-white/[0.05] focus-visible:border-white/20"
+            style={{ opacity: seen ? 1 : 0, transform: seen ? "none" : "translateX(-16px)", transitionDelay: seen ? `${i * 80}ms` : "0ms" }}
+          >
+            <div className="flex items-center gap-4">
+              <span className="font-mono text-xs text-white/35">{String(i + 1).padStart(2, "0")}</span>
+              <span className="grid size-7 shrink-0 place-items-center rounded-full" style={{ background: `color-mix(in srgb, ${color} 16%, transparent)`, color }}>
+                <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden>
+                  {tone === "never" ? (
+                    <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+                  ) : (
+                    <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+                  )}
+                </svg>
+              </span>
+              <span className="text-[18px] font-bold leading-snug tracking-[-0.01em] text-ink transition-transform duration-300 group-hover:translate-x-1">{rule}</span>
+            </div>
+            <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:grid-rows-[1fr] group-focus-visible:grid-rows-[1fr]">
+              <p className="overflow-hidden pl-[4.25rem] font-mono text-[12.5px] leading-relaxed text-white/60">
+                <span className="block pt-2">{how}</span>
+              </p>
+            </div>
           </li>
         ))}
       </ul>

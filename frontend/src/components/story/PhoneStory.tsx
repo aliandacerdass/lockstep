@@ -1,5 +1,6 @@
 "use client";
 
+import { Phone } from "@/components/PhoneFrame";
 import { PhoneSimulator } from "@/components/PhoneSimulator";
 import { chains } from "@/config/chain";
 import { demoTransactions } from "@/config/contracts";
@@ -184,20 +185,6 @@ export function PhoneStory() {
         </div>
       </div>
     </section>
-  );
-}
-
-/** A modern phone frame: thin bezel, island, side buttons. */
-function Phone({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="relative w-[300px] rounded-[48px] bg-gradient-to-b from-[#2a2a2a] to-[#141414] p-[11px] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.9),inset_0_1px_0_rgb(255_255_255/0.12)]">
-      <span aria-hidden className="absolute -left-[3px] top-28 h-14 w-[3px] rounded-l bg-[#2a2a2a]" />
-      <span aria-hidden className="absolute -right-[3px] top-36 h-20 w-[3px] rounded-r bg-[#2a2a2a]" />
-      <div className="relative h-[600px] overflow-hidden rounded-[38px] bg-[#0b0b0b]">
-        <span aria-hidden className="absolute left-1/2 top-3 z-20 h-6 w-16 -translate-x-1/2 rounded-full bg-black" />
-        {children}
-      </div>
-    </div>
   );
 }
 
