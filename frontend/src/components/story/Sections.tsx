@@ -1,0 +1,378 @@
+"use client";
+
+import Link from "next/link";
+import { chains, SINGLE_CHAIN } from "@/config/chain";
+import { demoTransactions, deployedContracts } from "@/config/contracts";
+import { usePoolSnapshot } from "@/hooks/useChainData";
+import { formatInt } from "@/lib/format";
+import { collateralMetrics, lastHeartbeats } from "@/lib/metrics";
+import { formatUtc } from "@/lib/format";
+import { useInView, useTicker } from "./motion";
+import { Stamp } from "./Stamp";
+
+const usdc = (v: bigint) => Number(v) / 1e6;
+
+// ---------------------------------------------------------------- hero
+
+export function Hero() {
+  const snap = usePoolSnapshot();
+  const s = snap.data;
+  const collateral = s ? collateralMetrics(s, lastHeartbeats(s, null)) : null;
+  const pool = useTicker(s ? usdc(s.poolValue) : null);
+  const fresh = useTicker(collateral?.freshRatio != null ? collateral.freshRatio * 100 : null);
+
+  return (
+    <section className="relative overflow-hidden">
+      <HeartbeatBackdrop />
+      <div className="relative mx-auto grid max-w-6xl gap-14 px-4 pb-20 pt-16 sm:px-6 sm:pt-24 lg:grid-cols-[minmax(0,1fr)_380px] lg:pb-28">
+        <div>
+        <p className="flex items-center gap-2 text-sm text-ink-2">
+          <span className="live-dot size-2 rounded-full bg-accent" aria-hidden />
+          Live on Avalanche Fuji{s ? `, block ${formatInt(s.blockNumber)}` : ""}
+        </p>
+        <h1 className="mt-6 max-w-[16ch] font-serif text-[44px] leading-[1.03] tracking-[-0.01em] text-ink sm:text-[64px] lg:text-[72px]">
+          The phone is the collateral. Now investors can check it.
+        </h1>
+        <p className="mt-7 max-w-[56ch] text-[17px] leading-relaxed text-ink-2">
+          Millions of phones in Kenya are sold on credit, and a remote lock is the only security behind each loan. LOCKSTEP puts that
+          lock on Avalanche: the phone signs a daily heartbeat with a key in its secure chip, the contract decides the lock by rules
+          the lender cannot bend, and a senior/junior USDC pool funds the loans.
+        </p>
+        <div className="mt-9 flex flex-wrap gap-3">
+          <Link href="/pool" className="inline-flex h-12 items-center rounded-full bg-ink px-6 text-[15px] font-semibold text-white transition-transform hover:-translate-y-0.5 active:translate-y-0">
+            Open the live pool
+          </Link>
+          <Link href="/borrower" className="inline-flex h-12 items-center rounded-full border border-line-strong bg-surface px-6 text-[15px] font-semibold text-ink transition-colors hover:border-ink">
+            Pay a loan and watch the phone unlock
+          </Link>
+        </div>
+
+        <dl className="mt-16 grid max-w-3xl grid-cols-2 gap-x-8 gap-y-6 border-t border-line pt-6 sm:grid-cols-4">
+          <Stat label="Pool value" value={pool === null ? null : `${pool.toFixed(2)}`} unit="USDC" />
+          <Stat label="Active loans" value={s ? String(s.activeLoanIds.length) : null} />
+          <Stat label="Fresh collateral" value={fresh === null ? null : `${fresh.toFixed(0)}%`} hint="principal on phones that signed in the last 24 h" />
+          <Stat label="Junior buffer" value={s && s.poolValue > 0n ? `${((usdc(s.juniorValue) / usdc(s.poolValue)) * 100).toFixed(1)}%` : null} hint="takes losses first; floor 20%" />
+        </dl>
+        </div>
+        <EvidenceCard />
+      </div>
+    </section>
+  );
+}
+
+/** The latest heartbeat the chain accepted, shown as a stamped receipt. */
+function EvidenceCard() {
+  const snap = usePoolSnapshot();
+  const s = snap.data;
+  const latest = s?.loans.filter((l) => l.heartbeat.lastSeen > 0).sort((a, b) => b.heartbeat.lastSeen - a.heartbeat.lastSeen)[0];
+  return (
+    <aside aria-label="Latest heartbeat on chain" className="relative self-start lg:mt-10">
+      <div className="evidence-card relative rotate-[1.5deg] rounded-2xl border border-line bg-surface p-6 shadow-[0_1px_0_rgb(255_255_255)_inset,0_24px_48px_-28px_rgb(19_32_28/0.45)]">
+        <p className="text-sm font-semibold text-ink">Latest heartbeat accepted</p>
+        <p className="mt-1 text-xs text-muted">HeartbeatHub, read from Fuji just now</p>
+        <dl className="mt-5 space-y-3 text-sm">
+          <Line k="Device" v={latest ? `${latest.deviceId.slice(0, 10)}…${latest.deviceId.slice(-4)}` : null} mono />
+          <Line k="Backs loan" v={latest ? `#${latest.id}` : null} />
+          <Line k="Sequence" v={latest ? String(latest.heartbeat.lastSeq) : null} />
+          <Line k="Signed at" v={latest ? formatUtc(latest.heartbeat.lastSeen) : null} />
+          <Line k="Signature" v="P-256, checked by precompile 0x0100" />
+        </dl>
+        <Stamp text="VERIFIED ON CHAIN · P-256 · " center="✓" className="stamp-slam absolute -right-6 -top-8 size-28" />
+      </div>
+      <div aria-hidden className="absolute inset-0 -z-10 -rotate-[2.5deg] rounded-2xl border border-line bg-sunken" />
+    </aside>
+  );
+}
+
+function Line({ k, v, mono }: { k: string; v: string | null; mono?: boolean }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 border-b border-dashed border-line pb-2.5 last:border-0">
+      <dt className="text-muted">{k}</dt>
+      <dd className={`text-right text-ink ${mono ? "font-mono text-[12.5px]" : ""}`}>{v ?? <span className="skeleton inline-block w-24">…</span>}</dd>
+    </div>
+  );
+}
+
+function Stat({ label, value, unit, hint }: { label: string; value: string | null; unit?: string; hint?: string }) {
+  return (
+    <div>
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="mt-1 font-serif text-3xl text-ink">
+        {value === null ? <span className="skeleton inline-block w-20">…</span> : value}
+        {unit && value !== null && <span className="ml-1 font-sans text-sm text-muted">{unit}</span>}
+      </dd>
+      {hint && <p className="mt-1 text-xs leading-snug text-muted">{hint}</p>}
+    </div>
+  );
+}
+
+/** A faint heartbeat trace running across the hero: the product's signal, drawn once on load. */
+function HeartbeatBackdrop() {
+  const beat = "h120l14-34 18 68 14-34h60";
+  return (
+    <svg aria-hidden viewBox="0 0 1440 240" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 top-[58%] h-56 w-full text-accent/15">
+      <path d={`M0 120${beat}${beat}${beat}${beat}${beat}h240`} fill="none" stroke="currentColor" strokeWidth="2" className="hero-trace" />
+    </svg>
+  );
+}
+
+// ---------------------------------------------------------------- problem
+
+export function Problem() {
+  const [ref, seen] = useInView<HTMLDivElement>();
+  return (
+    <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-32">
+      <div ref={ref} className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
+        <div>
+          <h2 className="max-w-[18ch] font-serif text-4xl leading-tight text-ink sm:text-5xl">The collateral is real. The investor just cannot see it.</h2>
+          <p className="mt-6 max-w-[54ch] text-[16px] leading-relaxed text-ink-2">
+            Pay-as-you-go lenders finance phones and lock them remotely when a payment is missed. The people who fund those loans only
+            get the lender&apos;s spreadsheet: they cannot tell whether a phone still exists, still checks in, or is really locked. So the
+            money is expensive, often 18% or more once currency hedging is added, and it arrives slowly.
+          </p>
+          <p className="mt-4 max-w-[54ch] text-[16px] leading-relaxed text-ink-2">
+            Onchain credit pools moved the loan onto a blockchain, but not the collateral. LOCKSTEP moves the collateral.
+          </p>
+        </div>
+        <ol className="space-y-px overflow-hidden rounded-2xl border border-line bg-line">
+          {[
+            ["Today", "A lender reports its book once a month. Investors take it on trust.", "text-muted"],
+            ["With LOCKSTEP", "Each financed phone proves it is alive every day, with a signature its own chip makes.", "text-ink"],
+            ["For the borrower", "The lock follows published rules. Calls, SMS and mobile money keep working, and paying unlocks in seconds.", "text-ink"],
+          ].map(([k, v, tone], i) => (
+            <li
+              key={k}
+              className="bg-surface px-6 py-6 transition-[opacity,transform] duration-700 ease-out"
+              style={{ opacity: seen ? 1 : 0, transform: `translateY(${seen ? 0 : 14}px)`, transitionDelay: `${i * 120}ms` }}
+            >
+              <p className="text-sm font-semibold text-accent-ink">{k}</p>
+              <p className={`mt-1.5 text-[17px] leading-snug ${tone}`}>{v}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------- rules
+
+const NEVER = [
+  "Lock before the loan's own timetable allows it",
+  "Wipe or read data: no contacts, photos or location, ever",
+  "Touch a phone that is not the one financed",
+  "Change the timetable after the loan is signed",
+  "Lock a loan that is paid off: closed is final",
+];
+const ALWAYS = [
+  "Emergency calls, incoming calls and SMS",
+  "The mobile-money app, so the borrower can pay",
+  "Unlock within an hour of payment, or a LateUnlock is recorded",
+  "A dispute freezes the lock for at least a day",
+  "No chain contact for 72 hours lifts the lock by itself",
+];
+
+export function Rules() {
+  return (
+    <section className="border-y border-line bg-surface">
+      <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-28">
+        <h2 className="max-w-[20ch] font-serif text-4xl leading-tight text-ink sm:text-5xl">Rules the lender cannot break, because they are code</h2>
+        <p className="mt-5 max-w-[60ch] text-[16px] leading-relaxed text-ink-2">
+          These are checked by the contracts and the phone app, not promised in a policy. They are modelled on the RBI digital lending rules and
+          GOGLA&apos;s consumer protection code.
+        </p>
+        <div className="mt-12 grid gap-10 md:grid-cols-2">
+          <RuleList title="The system never" items={NEVER} tone="never" />
+          <RuleList title="The borrower always keeps" items={ALWAYS} tone="always" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function RuleList({ title, items, tone }: { title: string; items: string[]; tone: "never" | "always" }) {
+  const [ref, seen] = useInView<HTMLUListElement>();
+  return (
+    <div>
+      <h3 className="text-lg font-semibold text-ink">{title}</h3>
+      <ul ref={ref} className="mt-4 divide-y divide-line border-y border-line">
+        {items.map((t, i) => (
+          <li key={t} className="flex items-start gap-3 py-3.5">
+            <span
+              aria-hidden
+              className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full transition-transform duration-500 ${tone === "never" ? "bg-danger-soft text-danger" : "bg-accent-soft text-accent-ink"}`}
+              style={{ transform: `scale(${seen ? 1 : 0.4})`, transitionDelay: `${i * 70}ms` }}
+            >
+              <svg viewBox="0 0 16 16" className="size-3">
+                {tone === "never" ? (
+                  <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                ) : (
+                  <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                )}
+              </svg>
+            </span>
+            <span className="text-[15.5px] leading-snug text-ink">{t}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- avalanche
+
+export function WhyAvalanche() {
+  const [ref, seen] = useInView<HTMLDivElement>();
+  return (
+    <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-32">
+      <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+        <div>
+          <h2 className="max-w-[16ch] font-serif text-4xl leading-tight text-ink sm:text-5xl">Money on C-Chain, phones on their own chain</h2>
+          <p className="mt-6 max-w-[54ch] text-[16px] leading-relaxed text-ink-2">
+            Investors, USDC and the loan book live on Avalanche C-Chain. A million phones checking in every day is a different load, so
+            the device contracts run on a LOCKSTEP L1 with its own gas token, where only allowlisted relayers can send transactions.
+            Avalanche&apos;s interchain messaging (ICM) carries every payment from the pool to the device chain.
+          </p>
+          <ul className="mt-6 space-y-2 text-[15px] text-ink-2">
+            <li><strong className="font-semibold text-ink">P-256 precompile</strong> checks the phone&apos;s hardware signature on chain.</li>
+            <li><strong className="font-semibold text-ink">Teleporter (ICM)</strong> delivers payment, dispute and close messages.</li>
+            <li><strong className="font-semibold text-ink">Fail-open</strong>: the phone unlocks if either chain says the loan is paid.</li>
+          </ul>
+          <p className="mt-5 text-sm text-muted">
+            {SINGLE_CHAIN
+              ? "Today the device contracts run on Fuji C-Chain while the L1 is brought up; the contracts and the ICM path are the same."
+              : `Device chain: ${chains.device.chain.name} (chain ID ${chains.device.chain.id}).`}
+          </p>
+        </div>
+        <div ref={ref}>
+          <ChainDiagram play={seen} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** C-Chain ⇄ ICM ⇄ device L1 ⇄ phone, with a message travelling the path. */
+function ChainDiagram({ play }: { play: boolean }) {
+  const path = "M150 110 C 250 110, 270 250, 370 250";
+  const path2 = "M490 250 C 540 250, 560 110, 600 110";
+  return (
+    <svg viewBox="0 0 680 340" className="w-full" role="img" aria-label="Diagram: the pool on C-Chain sends a message over ICM to the device L1, which the phone reads">
+      <defs>
+        <linearGradient id="lane" x1="0" x2="1">
+          <stop offset="0" stopColor="var(--color-senior)" />
+          <stop offset="1" stopColor="var(--color-accent)" />
+        </linearGradient>
+      </defs>
+      <g fontFamily="var(--font-sans)">
+        <rect x="20" y="50" width="200" height="120" rx="18" fill="var(--color-surface)" stroke="var(--color-line-strong)" />
+        <text x="40" y="84" fontSize="15" fontWeight="600" fill="var(--color-ink)">Avalanche C-Chain</text>
+        <text x="40" y="108" fontSize="12.5" fill="var(--color-muted)">LockstepPool · USDC</text>
+        <text x="40" y="128" fontSize="12.5" fill="var(--color-muted)">Senior and junior vaults</text>
+        <text x="40" y="148" fontSize="12.5" fill="var(--color-muted)">Borrower pays here</text>
+
+        <rect x="300" y="190" width="200" height="120" rx="18" fill="var(--color-surface)" stroke="var(--color-line-strong)" />
+        <text x="320" y="224" fontSize="15" fontWeight="600" fill="var(--color-ink)">LOCKSTEP device L1</text>
+        <text x="320" y="248" fontSize="12.5" fill="var(--color-muted)">LockRegistry · HeartbeatHub</text>
+        <text x="320" y="268" fontSize="12.5" fill="var(--color-muted)">Gas token STEP</text>
+        <text x="320" y="288" fontSize="12.5" fill="var(--color-muted)">P-256 at 0x0100</text>
+
+        <rect x="600" y="62" width="60" height="100" rx="12" fill="var(--color-ink)" />
+        <rect x="607" y="72" width="46" height="74" rx="6" fill="var(--color-accent)" opacity="0.9" />
+        <text x="630" y="190" fontSize="12.5" textAnchor="middle" fill="var(--color-muted)">Phone</text>
+
+        <path d={path} fill="none" stroke="url(#lane)" strokeWidth="2.5" strokeDasharray="6 7" />
+        <path d={path2} fill="none" stroke="var(--color-accent)" strokeWidth="2.5" strokeDasharray="6 7" />
+        <text x="232" y="196" fontSize="12" fill="var(--color-ink-2)">ICM message</text>
+        <text x="520" y="190" fontSize="12" fill="var(--color-ink-2)">reads level</text>
+
+        {play && (
+          <>
+            <circle r="7" fill="var(--color-senior)">
+              <animateMotion dur="3.2s" repeatCount="indefinite" path={path} />
+            </circle>
+            <circle r="6" fill="var(--color-accent)">
+              <animateMotion dur="3.2s" begin="1.6s" repeatCount="indefinite" path={path2} />
+            </circle>
+          </>
+        )}
+      </g>
+    </svg>
+  );
+}
+
+// ---------------------------------------------------------------- proof
+
+export function Proof() {
+  const tests: [string, string][] = [
+    ["109", "contract tests, including fuzz and invariant tests"],
+    [String(deployedContracts.length), "contracts deployed and verified on Fuji"],
+    [String(demoTransactions.length), "recorded demo transactions you can open"],
+    ["23", "Android unit tests: the phone signs the exact bytes the contract hashes"],
+  ];
+  return (
+    <section className="border-t border-line bg-sunken/60">
+      <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
+        <h2 className="max-w-[22ch] font-serif text-4xl leading-tight text-ink sm:text-5xl">Running on Fuji, not in a slide</h2>
+        <dl className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {tests.map(([n, t]) => (
+            <div key={t} className="border-t-2 border-ink pt-4">
+              <dt className="font-serif text-5xl text-ink">{n}</dt>
+              <dd className="mt-2 text-[15px] leading-snug text-ink-2">{t}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-14 overflow-hidden rounded-2xl border border-line bg-surface">
+          <ul className="divide-y divide-line">
+            {demoTransactions.map((t) => (
+              <li key={t.txHash}>
+                <a
+                  href={chains[t.chain].explorer.tx(t.txHash)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group flex items-center justify-between gap-6 px-5 py-3.5 transition-colors hover:bg-paper"
+                >
+                  <span className="text-[15px] text-ink">{t.what}</span>
+                  <span className="shrink-0 font-mono text-xs text-muted group-hover:text-accent-ink">{t.txHash.slice(0, 10)}…</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="mt-4 text-sm text-muted">
+          Declared stand-ins: mobile money (test USDC instead), KYC (set by an admin), the demo&apos;s time scale (one day is 30 seconds),
+          device resale value, and in the recorded run a software key in place of the phone&apos;s chip.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------- closing
+
+export function Closing() {
+  const links: [string, string, string][] = [
+    ["/pool", "Pool", "Capital structure, fresh collateral, repayment and a stress test, read at one block."],
+    ["/invest", "Invest", "Deposit test USDC into the senior or junior tranche."],
+    ["/borrower", "Borrower", "Pay a late loan and watch the lock level fall to zero."],
+    ["/devices", "Devices", "Every enrolled phone and its signed heartbeats."],
+  ];
+  return (
+    <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-28">
+      <h2 className="font-serif text-4xl text-ink sm:text-5xl">Try it</h2>
+      <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
+        {links.map(([href, title, body]) => (
+          <Link key={href} href={href} className="group bg-surface p-7 transition-colors hover:bg-paper">
+            <p className="flex items-center justify-between text-xl font-semibold text-ink">
+              {title}
+              <svg viewBox="0 0 16 16" className="size-4 text-muted transition-transform group-hover:translate-x-1 group-hover:text-ink" aria-hidden>
+                <path d="M3 8h9m-4-4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </p>
+            <p className="mt-2 max-w-[42ch] text-[15px] leading-relaxed text-ink-2">{body}</p>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}

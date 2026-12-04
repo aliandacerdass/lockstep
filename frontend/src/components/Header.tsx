@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { ConnectButton, NetworkBanner } from "./Wallet";
 
 const TABS = [
-  { href: "/", label: "Overview" },
+  { href: "/", label: "Story" },
+  { href: "/pool", label: "Pool" },
   { href: "/invest", label: "Invest" },
   { href: "/devices", label: "Devices" },
   { href: "/borrower", label: "Borrower" },

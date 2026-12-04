@@ -22,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <Providers>
           <Header />
-          <main className="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-6">{children}</main>
+          {children}
           <footer className="mx-auto max-w-6xl border-t border-line px-4 py-6 text-xs text-muted sm:px-6">
             Testnet demo on Avalanche Fuji. All reads go straight to the chain; nothing here is investment advice.
           </footer>

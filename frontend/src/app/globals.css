@@ -30,6 +30,10 @@
   --color-danger-soft: #fbe7e4;
   --color-warn-soft: #fbf1d6;
 
+  /* Story band: deep pine night and the heartbeat trace. */
+  --color-night: #0f1d19;
+  --color-pulse: #4fd1a1;
+
   --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
   --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
@@ -86,7 +90,44 @@ input[type="range"] {
   color: transparent;
 }
 
+/* Story page */
+.story-night {
+  background:
+    radial-gradient(60rem 30rem at 85% 20%, rgb(79 209 161 / 0.08), transparent 60%),
+    radial-gradient(50rem 30rem at 10% 90%, rgb(47 75 110 / 0.25), transparent 60%),
+    var(--color-night);
+  color: white;
+}
+
+@keyframes trace-draw {
+  from { stroke-dashoffset: 1800; }
+  to { stroke-dashoffset: 0; }
+}
+.hero-trace {
+  stroke-dasharray: 1800;
+  animation: trace-draw 2.6s cubic-bezier(0.3, 0.7, 0.2, 1) 0.2s both;
+}
+
+@keyframes trace-run {
+  from { stroke-dashoffset: 260; }
+  to { stroke-dashoffset: 0; }
+}
+.heartbeat-trace {
+  stroke-dasharray: 130 130;
+  animation: trace-run 1.4s linear infinite;
+}
+
+/* Stamps land with a short overshoot ("pop"). */
+@keyframes stamp-slam {
+  0% { opacity: 0; transform: scale(1.8) rotate(-24deg); }
+  60% { opacity: 1; transform: scale(0.94) rotate(-10deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-12deg); }
+}
+.stamp-slam {
+  animation: stamp-slam 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.9s both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .live-dot, .skeleton { animation: none; }
+  .live-dot, .skeleton, .hero-trace, .heartbeat-trace, .stamp-slam { animation: none; }
   * { transition-duration: 0ms !important; }
 }
