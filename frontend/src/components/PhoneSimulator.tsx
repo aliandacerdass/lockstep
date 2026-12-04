@@ -22,7 +22,7 @@ const APPS = [
   { name: "M-Pesa", essential: true },
   { name: "Camera", essential: false },
   { name: "Browser", essential: false },
-  { name: "WhatsApp", essential: false },
+  { name: "Chat", essential: false },
   { name: "Maps", essential: false },
   { name: "Music", essential: false },
   { name: "Settings", essential: false },
@@ -83,7 +83,7 @@ export function PhoneSimulator({ level, now, amountDue, nextStepIn, onPay, payDi
                           blocked ? "bg-[#161616] text-[#4a4a4a]" : a.essential ? "bg-accent text-[#04120a]" : "bg-[#1f1f1f] text-ink-2"
                         }`}
                       >
-                        {a.name.slice(0, 1)}
+                        <AppGlyph name={a.name} />
                         {blocked && (
                           <svg viewBox="0 0 16 16" className="absolute -bottom-1 -right-1 size-5 rounded-full bg-[#101010] p-0.5 text-lv2" aria-label="restricted">
                             <rect x="3.5" y="7" width="9" height="6.5" rx="1.2" fill="currentColor" />
@@ -163,5 +163,56 @@ function Kiosk({ due, onPay, payDisabled, onEmergency }: { due: string; onPay?: 
         </button>
       </div>
     </div>
+  );
+}
+
+/** Generic line icons for the simulated home screen (not any app's real logo). */
+function AppGlyph({ name }: { name: string }) {
+  const p: Record<string, React.ReactNode> = {
+    Phone: <path d="M8 4h2.5l1.2 3-1.6 1.2a8 8 0 0 0 4.7 4.7l1.2-1.6 3 1.2V15a2 2 0 0 1-2 2A12 12 0 0 1 6 6a2 2 0 0 1 2-2z" />,
+    Messages: <path d="M5 6h14v9H10l-4 3v-3H5z" />,
+    "M-Pesa": (
+      <>
+        <rect x="4" y="7" width="16" height="11" rx="2" />
+        <path d="M4 10h16M15 14h2" />
+      </>
+    ),
+    Camera: (
+      <>
+        <path d="M4 8h3l2-2h6l2 2h3v10H4z" />
+        <circle cx="12" cy="13" r="3" />
+      </>
+    ),
+    Browser: (
+      <>
+        <circle cx="12" cy="12" r="8" />
+        <path d="M4 12h16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16" />
+      </>
+    ),
+    Chat: <path d="M6 17l1-3a6 6 0 1 1 2.5 2.4z" />,
+    Maps: (
+      <>
+        <path d="M12 20s6-5.3 6-10a6 6 0 0 0-12 0c0 4.7 6 10 6 10z" />
+        <circle cx="12" cy="10" r="2" />
+      </>
+    ),
+    Music: (
+      <>
+        <path d="M9 17V6l10-2v11" />
+        <circle cx="7" cy="17" r="2" />
+        <circle cx="17" cy="15" r="2" />
+      </>
+    ),
+    Settings: (
+      <>
+        <circle cx="12" cy="12" r="3" />
+        <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
+      </>
+    ),
+  };
+  return (
+    <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {p[name]}
+    </svg>
   );
 }
