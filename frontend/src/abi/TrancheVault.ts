@@ -1,5 +1,5 @@
-// Generated from contracts/out/SeniorVault.sol/SeniorVault.json (forge build). Do not edit by hand.
-// SeniorVault and JuniorVault share the TrancheVault ABI.
+// Generated from contracts/out/JuniorVault.sol/JuniorVault.json (forge build). Do not edit by hand.
+// SeniorVault and JuniorVault share this ABI (JuniorVault adds the FirstLossLocked error).
 export const trancheVaultAbi = [
   {
     "type": "constructor",
@@ -958,6 +958,17 @@ export const trancheVaultAbi = [
         "name": "max",
         "type": "uint256",
         "internalType": "uint256"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "FirstLossLocked",
+    "inputs": [
+      {
+        "name": "originator",
+        "type": "address",
+        "internalType": "address"
       }
     ]
   },

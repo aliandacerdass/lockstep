@@ -40,80 +40,80 @@
       "name": "DeviceRegistry",
       "role": "Device chain: enrolls hardware P-256 keys, blocks double financing",
       "chainId": 43113,
-      "address": "0x80009906b27CF9c88C43A2aD2305A0735DE15571",
-      "deployTx": "0xf4844fa40e11184449dcbb6ba806d002f436d3df7372378330f1068bcbfd3ebb",
+      "address": "0xe20aBe447C02137725F66D1aDDe7f3C57636a507",
+      "deployTx": "0xf10669af7a7e58dff711173c033b63fe750478ccb4558a5d54686e151eb2b7b4",
       "verified": true
     },
     {
       "name": "HeartbeatHub",
       "role": "Device chain: verifies P-256 phone heartbeats and lock receipts (precompile 0x0100)",
       "chainId": 43113,
-      "address": "0xf66731e18D5bee5213F08D6a6bD8884ADc928571",
-      "deployTx": "0x7352474e6389d5a56b61885747cec8c0ac7deaefea9859cc7ac3c7fb63541996",
+      "address": "0x7148D7a9116e1a7A177df20B47078dd872a42216",
+      "deployTx": "0xc97ee93b8ec1714bdc340e3e817ef5f67aba3426fadf119865b671c1309b1b27",
       "verified": true
     },
     {
       "name": "LockRegistry",
       "role": "Device chain: receives pool notifications, computes lock levels, disputes, late unlocks, unlock-only emergency role",
       "chainId": 43113,
-      "address": "0x73d1aC12fb4fDcFF792eCEad99bfb0C992e5da0C",
-      "deployTx": "0x2ab0e8daa2f19eb37657c2c36dff62a9ffa6a3775e819d6726cff518ca2f3084",
+      "address": "0xCC1F6eA1e183Bd91c7a5DE7006820f6075072F91",
+      "deployTx": "0xf98df46df34ded95daf0ca52274f1cf6bbfada46345016a1276b239ff3f19a9d",
       "verified": true
     },
     {
       "name": "InvestorRegistry",
       "role": "KYC tiers and expiry for tranche investors",
       "chainId": 43113,
-      "address": "0xdf7e6887dCCD10adc69C0581f119Cf913397897e",
-      "deployTx": "0x58b60c0a03ff37ff43ae294acb35028db0024f3fb758dfbfaabc6a1b1e16b4e6",
+      "address": "0x478bf71f21144A770808C3af2015912e27Ac0FC5",
+      "deployTx": "0x4a80c24e43e65c89e1052a13aaa31d4414796547ba5672a49c4755bfa9c051ba",
       "verified": true
     },
     {
       "name": "OriginatorRegistry",
       "role": "Lenders, distributors, per-lender limits, model price caps",
       "chainId": 43113,
-      "address": "0xB4D8365B1Bc230e77F04D28896262dAE1d4b5510",
-      "deployTx": "0xc09a179188b3164fd75b4ad0eaab3ab7d4f3e793235b18eee9a44afe37fcef3f",
+      "address": "0xFF2470E38823234048CCC0C93984BD5e7DFA03B5",
+      "deployTx": "0xe53dfe345ab38cd5faffe75a83cdd74c8f5cac2b98401a7a7ef3cbf58dcf1f49",
       "verified": true
     },
     {
       "name": "LockstepPool",
       "role": "Loan book: originations, repayments, NAV, loss waterfall, notifications",
       "chainId": 43113,
-      "address": "0x02aebb36B10a8Af07224AC756a794b59D789c3A4",
-      "deployTx": "0xca855806af75ed2e575e88c6609e91fdbfc5e4a3aa2feb78089d25a9209fb857",
+      "address": "0xeB30C9Cbf7d76388da5f58527ca18B965E0352a7",
+      "deployTx": "0xa6f1ad4bb9df188527ca6f7fed1795031b0e3c654bf79b289bc9de90fb0964e4",
       "verified": true
     },
     {
       "name": "LoanNFT",
       "role": "ERC-721 per loan, transferable only to pool or recovery address",
       "chainId": 43113,
-      "address": "0x34b18456A756cB6A8106D5EFcF3E9049C2cD8175",
-      "deployTx": "0xca855806af75ed2e575e88c6609e91fdbfc5e4a3aa2feb78089d25a9209fb857",
+      "address": "0x9c7838944135Cf7AafB675CA56b68Df4cf2E866E",
+      "deployTx": "0xa6f1ad4bb9df188527ca6f7fed1795031b0e3c654bf79b289bc9de90fb0964e4",
       "verified": true
     },
     {
       "name": "SeniorVault",
       "role": "ERC-4626 senior tranche (KYC tier 1)",
       "chainId": 43113,
-      "address": "0x90cCCcc75EC3223e4dfe6929b664b7E4f77348CD",
-      "deployTx": "0xac093489305083d91ce48bc857e7fe5edaa610293b0dec936c5b4663503e61ee",
+      "address": "0x60268000638206471b80666D7a524081261CD64E",
+      "deployTx": "0x7f8ac3d201251577f0bb5748ba6cfde20c9c1fc54f421782e2ded402430c56dc",
       "verified": true
     },
     {
       "name": "JuniorVault",
       "role": "ERC-4626 junior first-loss tranche (KYC tier 2)",
       "chainId": 43113,
-      "address": "0xf77f2D03A80BE9fea4a12c5246Fe856961925f46",
-      "deployTx": "0x43f2a6ccf45ae6774d725b6e8c95e7d72dac8dcf794fdcc93f61fc7998fe849d",
+      "address": "0xb39Ac887Ab93c6090D6C1b3e2Ddab62665055C12",
+      "deployTx": "0x3e32fea33354026aaa909132caaf85ee9a055ae9730b1174d9aa671e6fe7d9b3",
       "verified": true
     },
     {
       "name": "LocalNotifier",
       "role": "Same-chain notifier from pool to LockRegistry (L1 fallback mode)",
       "chainId": 43113,
-      "address": "0xea3E3c40EF7eaD4C8037b43B7977a11786B20837",
-      "deployTx": "0xe36678a429150b24ac565cfa7b49e813088513aa2c528aa0320bdfba205857ef",
+      "address": "0x539e240EC3a94eD18CFC0970346d520cD09e7E0B",
+      "deployTx": "0xb88161e5eda137cbfcabbe2e356d485b69b6580ec1452fddc361ec9ed567aacd",
       "verified": true
     }
   ],
@@ -121,47 +121,52 @@
     {
       "what": "Junior (first-loss) tranche deposit, 200 USDC",
       "chainId": 43113,
-      "txHash": "0x4a053262d6610b893bccaa4c82a139c0b3cbc79b4cee6dc9ab99b36ec6ea1e19"
+      "txHash": "0x3c398eadc878159527ac3093d4e8db4eddd5e3498415ea59bb9b45f2711f9d00"
     },
     {
       "what": "Senior tranche deposit, 600 USDC",
       "chainId": 43113,
-      "txHash": "0xe19f7a317f89d73508b5be0bdb4631ccd3da475702ee6c4845a4ce1959150482"
+      "txHash": "0xd0ec5e51503327e6cf5aa266888b17fcf5dd4e0cb413159412b60f8994bb566f"
     },
     {
       "what": "Enroll device P-256 public key (software stand-in, no attestation)",
       "chainId": 43113,
-      "txHash": "0x1c1b24f00418c0747c9fd9c9fc632ae8fc2dc49bfdb6b00cf232dbd5ec42212a"
+      "txHash": "0xb707d8dffb0646e3526ff04cdc44cc7eb5dbee6daa5741f0130fe2770556e2dc"
     },
     {
       "what": "Originate loan 1: 120 USDC phone paid straight to the distributor, DEMO lock profile",
       "chainId": 43113,
-      "txHash": "0x9b25dbafdfea3c73c0541ad507ce5e463bad3a82068cb6b92015b8792ce924e2"
+      "txHash": "0xb47ada024f579b1fe40051c044bad1c5da033fd7bbe122df223bdfb031cf12a3"
     },
     {
       "what": "Device heartbeat verified onchain by the P-256 precompile",
       "chainId": 43113,
-      "txHash": "0xa2c21bc8fe529a6bd6f29082ab8f89339277770649183e705e6ba46fe5770494"
+      "txHash": "0x0e54615343cae8de594dbaf5449f11b907c3e981930ae162e4195d53de0986b1"
     },
     {
       "what": "Borrower pays amount due; lock level 3 -> 0 (Unlocked)",
       "chainId": 43113,
-      "txHash": "0xbd22907ea58ff4b10fa4e0de5b330ebc6b29ea18052524b6c3224eb310aa10a5"
+      "txHash": "0xafa2ec83d66d5d34198462777954c13724f0a5e3149f14d056c5a6e6f8b5d6ca"
     },
     {
       "what": "Relayer enrolls a second device key through /api/relay/enroll",
       "chainId": 43113,
-      "txHash": "0x7c8e57afe72350ab08d52f96aa70f6a30ea03d38b54b59c6ec98ae4a2e6734b4"
+      "txHash": "0x6092341c0ebe0504141203cbf1c8cba24acdafd223ace7fd2c497048e0674bdc"
     },
     {
       "what": "Originate loan 2 on the KE-PAYGO profile (daily instalments, partial lock after 3 days, full after 7)",
       "chainId": 43113,
-      "txHash": "0x225a6dedeeacf9f3edd2cb4c062ff4b6c38215d8970792de61549f9a369ed08f"
+      "txHash": "0xad430f7ff68fc196a678cbac7755f952d2866274d8556dc500f9a0f951f0016f"
     },
     {
       "what": "Device-signed P-256 heartbeat relayed through /api/relay/heartbeat",
       "chainId": 43113,
-      "txHash": "0xb70c9122fe743c0d0790f5af4400f2dfffb367b779542fec5aaf9afb83a5f09b"
+      "txHash": "0xec2987397b9b93c73930c165a4dde9c7fe47fcfc87582d0a901d2db2b7b8c715"
+    },
+    {
+      "what": "Anyone re-sends loan 2's state to the device chain (resync, repairs a lost notification)",
+      "chainId": 43113,
+      "txHash": "0xab760742c86f8fbe193b9341b5fc2ec768d84cced8005bed71abc54b36101480"
     }
   ],
   "mocked": [

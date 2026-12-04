@@ -86,6 +86,19 @@ export const lockstepPoolAbi = [
   },
   {
     "type": "function",
+    "name": "DISPUTE_MIN_FREEZE",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "DISPUTE_PERIOD",
     "inputs": [],
     "outputs": [
@@ -126,6 +139,19 @@ export const lockstepPoolAbi = [
   {
     "type": "function",
     "name": "MAX_ORIGINATION_FEE_BPS",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "MAX_TERM",
     "inputs": [],
     "outputs": [
       {
@@ -413,6 +439,11 @@ export const lockstepPoolAbi = [
           },
           {
             "name": "seq",
+            "type": "uint64",
+            "internalType": "uint64"
+          },
+          {
+            "name": "lastPaidAt",
             "type": "uint64",
             "internalType": "uint64"
           },
@@ -1060,6 +1091,19 @@ export const lockstepPoolAbi = [
   },
   {
     "type": "function",
+    "name": "resync",
+    "inputs": [
+      {
+        "name": "loanId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "revokeRole",
     "inputs": [
       {
@@ -1522,6 +1566,25 @@ export const lockstepPoolAbi = [
   },
   {
     "type": "event",
+    "name": "Resynced",
+    "inputs": [
+      {
+        "name": "loanId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "seq",
+        "type": "uint64",
+        "indexed": false,
+        "internalType": "uint64"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "RoleAdminChanged",
     "inputs": [
       {
@@ -1921,6 +1984,11 @@ export const lockstepPoolAbi = [
         "internalType": "address"
       }
     ]
+  },
+  {
+    "type": "error",
+    "name": "SeniorImpaired",
+    "inputs": []
   },
   {
     "type": "error",
