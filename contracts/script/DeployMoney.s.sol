@@ -10,15 +10,23 @@ import {LockstepPool} from "../src/money/LockstepPool.sol";
 import {SeniorVault} from "../src/money/SeniorVault.sol";
 import {JuniorVault} from "../src/money/JuniorVault.sol";
 import {LocalNotifier} from "../src/money/LocalNotifier.sol";
+import {TeleporterNotifier} from "../src/money/TeleporterNotifier.sol";
 
 /// @notice Deploys the money-chain contracts to Fuji C-Chain. Defaults to the organizers' Fuji test USDC
 ///         (claimable from the hackathon faucet 0x68Eb26CF201262cAd4cdE1749783027CD0b8b539); override with USDC.
 ///         Demo wiring: the deployer is admin, KYC admin, originator, servicer, enforcer, distributor,
-///         treasury and recovery address. LocalNotifier targets LOCK_REGISTRY if set (else set later
-///         with LocalNotifier.setTarget). Seeds both vaults if the deployer holds ≥ 2 USDC.
+///         treasury and recovery address. Seeds both vaults if the deployer holds ≥ 2 USDC.
+///
+///         The pool only knows `ILockstepNotifier`; which notifier it gets is a deploy-time choice:
+///         - device contracts on this chain: LocalNotifier → LOCK_REGISTRY (set it later with
+///           LocalNotifier.setTarget if unknown), then LockRegistry.setLocalNotifier(notifier, true);
+///         - device contracts on the L1: set DEVICE_CHAIN_BLOCKCHAIN_ID (32-byte hex Avalanche
+///           blockchain ID of the L1) and LOCK_REGISTRY (its address on the L1). A TeleporterNotifier
+///           is deployed; then, on the L1, LockRegistry.setRemote(<this chain's blockchain ID>, notifier).
 /// Usage (lead engineer): forge script script/DeployMoney.s.sol --rpc-url fuji --broadcast
 contract DeployMoney is Script {
     address internal constant DEFAULT_USDC = 0x4B0a3494DfE605bEDD545c5c16e6282Ad79e562a;
+    address internal constant DEFAULT_TELEPORTER = 0x253b2784c75e510dD0fF1da844684a1aC0aa5fcf;
     uint8 internal constant DEMO_PROFILE = 0; // first profile created in LockRegistry
     bytes32 internal constant DEMO_MODEL = keccak256("DEMO-PHONE");
 
@@ -27,6 +35,9 @@ contract DeployMoney is Script {
         address deployer = vm.addr(pk);
         address lockRegistry = vm.envOr("LOCK_REGISTRY", address(0));
         address USDC = vm.envOr("USDC", DEFAULT_USDC);
+        bytes32 deviceChain = vm.envOr("DEVICE_CHAIN_BLOCKCHAIN_ID", bytes32(0));
+        address teleporter = vm.envOr("TELEPORTER", DEFAULT_TELEPORTER);
+        uint256 icmGasLimit = vm.envOr("ICM_GAS_LIMIT", uint256(300_000));
 
         vm.startBroadcast(pk);
 
@@ -47,10 +58,12 @@ contract DeployMoney is Script {
         );
         SeniorVault senior = new SeniorVault(IERC20(USDC), pool, investors);
         JuniorVault junior = new JuniorVault(IERC20(USDC), pool, investors);
-        LocalNotifier notifier = new LocalNotifier(deployer, address(pool), lockRegistry);
+        address notifier = deviceChain == bytes32(0)
+            ? address(new LocalNotifier(deployer, address(pool), lockRegistry))
+            : address(new TeleporterNotifier(deployer, teleporter, address(pool), deviceChain, lockRegistry, icmGasLimit));
 
         pool.setVaults(address(senior), address(junior));
-        pool.setNotifier(address(notifier));
+        pool.setNotifier(notifier);
         pool.grantRole(pool.ORIGINATOR_ROLE(), deployer);
         pool.grantRole(pool.SERVICER_ROLE(), deployer);
         pool.loanNFT().grantRole(pool.loanNFT().ENFORCER_ROLE(), deployer);
@@ -82,8 +95,8 @@ contract DeployMoney is Script {
         console2.log("LoanNFT            ", address(pool.loanNFT()));
         console2.log("SeniorVault        ", address(senior));
         console2.log("JuniorVault        ", address(junior));
-        console2.log("LocalNotifier      ", address(notifier));
-        console2.log("LocalNotifier target", lockRegistry);
+        console2.log(deviceChain == bytes32(0) ? "LocalNotifier      " : "TeleporterNotifier ", notifier);
+        console2.log("Notifier target (LockRegistry)", lockRegistry);
         console2.log("Vaults seeded      ", seeded);
     }
 }

@@ -226,19 +226,27 @@ contract LockRegistry is AccessControl, ITeleporterReceiver, ILocalReceiver {
     /// @notice Lock level the phone must apply now (0 open, 1 notice, 2 partial, 3 full).
     /// @dev 0 if the loan is unknown, closed, disputed, emergency-opened, paid up, or emergency-open-all is set.
     function lockLevel(uint256 loanId) public view returns (uint8) {
+        return lockLevelAt(loanId, block.timestamp);
+    }
+
+    /// @notice Lock level at time `at` (unix seconds). The rule is a pure function of the stored loan
+    ///         state and time, so a reader can supply the clock.
+    /// @dev An L1 produces blocks only when it has transactions, so `block.timestamp` in a read on an
+    ///      idle chain is the time of the last block, not now. Phones and dashboards therefore pass
+    ///      the money chain's latest block time, which is also the clock `paidUntil` was set on.
+    function lockLevelAt(uint256 loanId, uint256 at) public view returns (uint8) {
         Loan storage l = _loans[loanId];
         if (!l.exists || l.closed || l.disputed || l.emergencyOpen || emergencyOpenAllActive) return LEVEL_OPEN;
-        // forge-lint: disable-next-line(block-timestamp)
-        if (block.timestamp <= l.paidUntil) return LEVEL_OPEN;
+        if (at <= l.paidUntil) return LEVEL_OPEN;
         Profile storage p = _profiles[l.profile];
-        uint256 late = block.timestamp - l.paidUntil;
+        uint256 late = at - l.paidUntil;
         if (late >= p.fullAfter) return LEVEL_FULL;
         if (late >= p.partialAfter) return LEVEL_PARTIAL;
         if (late >= p.noticeAfter) return LEVEL_NOTICE;
         return LEVEL_OPEN;
     }
 
-    /// @notice Everything the phone needs in one call.
+    /// @notice Everything the phone needs in one call, at this chain's current block time.
     /// @dev The phone also reads `ILockstepPoolView.paidUntil` on the money chain and unlocks if either
     ///      chain says paid; it drops the lock locally after `leaseSeconds` without chain contact.
     function deviceView(bytes32 deviceId)
@@ -246,9 +254,18 @@ contract LockRegistry is AccessControl, ITeleporterReceiver, ILocalReceiver {
         view
         returns (uint256 loanId, uint8 level, uint64 paidUntil, bool closed, bool disputed, uint256 leaseSeconds)
     {
+        return deviceViewAt(deviceId, block.timestamp);
+    }
+
+    /// @notice `deviceView` with the lock level evaluated at time `at` (see `lockLevelAt`).
+    function deviceViewAt(bytes32 deviceId, uint256 at)
+        public
+        view
+        returns (uint256 loanId, uint8 level, uint64 paidUntil, bool closed, bool disputed, uint256 leaseSeconds)
+    {
         loanId = loanOfDevice[deviceId];
         Loan storage l = _loans[loanId];
-        return (loanId, lockLevel(loanId), l.paidUntil, l.closed, l.disputed, LEASE_SECONDS);
+        return (loanId, lockLevelAt(loanId, at), l.paidUntil, l.closed, l.disputed, LEASE_SECONDS);
     }
 
     /// @notice Stored loan record.

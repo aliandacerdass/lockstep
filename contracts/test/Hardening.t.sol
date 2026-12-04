@@ -327,6 +327,27 @@ contract HardeningDeviceTest is DeviceBase {
         assertEq(locks.loan(1).paidUntil, due);
     }
 
+    /// On an idle chain a read sees the last block's time; the caller-supplied clock does not.
+    function test_lockLevelAtUsesTheSuppliedClock() public {
+        uint64 due = uint64(block.timestamp) + 100;
+        _originate(1, DEVICE, DEMO, due);
+        assertEq(locks.lockLevel(1), 0, "this chain's clock has not moved");
+        assertEq(locks.lockLevelAt(1, due), 0);
+        assertEq(locks.lockLevelAt(1, due + 1), 1);
+        assertEq(locks.lockLevelAt(1, due + 30), 2);
+        assertEq(locks.lockLevelAt(1, due + 60), 3);
+        (uint256 loanId, uint8 level, uint64 paidUntil,,,) = locks.deviceViewAt(DEVICE, due + 60);
+        assertEq(loanId, 1);
+        assertEq(level, 3);
+        assertEq(paidUntil, due);
+
+        vm.warp(due + 60);
+        assertEq(locks.lockLevel(1), locks.lockLevelAt(1, block.timestamp));
+        // A dispute, a close or the emergency switch still wins over any supplied time.
+        _deliver(_msg(DISP, 1, due, uint64(block.timestamp), 2, false, true));
+        assertEq(locks.lockLevelAt(1, due + 365 days), 0);
+    }
+
     function test_RevertWhen_ProfileIsNotGradual() public {
         vm.startPrank(admin);
         vm.expectRevert(LockRegistry.BadProfile.selector);
