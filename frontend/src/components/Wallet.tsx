@@ -58,7 +58,7 @@ export function ConnectButton() {
         disabled={!injectedConnector || connect.isPending}
         onClick={() => injectedConnector && connect.mutate({ connector: injectedConnector, chainId: moneyChain.id })}
         title={hasProvider ? undefined : "Needs a browser wallet such as MetaMask or Core"}
-        className="inline-flex h-9 items-center rounded-full bg-ink px-3.5 text-sm font-semibold text-paper transition-[background-color,transform] hover:bg-ink-2 active:scale-[0.98] disabled:opacity-50"
+        className="inline-flex h-9 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white transition-[background-color,transform] hover:bg-brand-ink active:scale-[0.98] disabled:opacity-50"
       >
         {connect.isPending ? "Connecting…" : "Connect wallet"}
       </button>

@@ -6,7 +6,6 @@ import { demoTransactions } from "@/config/contracts";
 import { usePoolSnapshot } from "@/hooks/useChainData";
 import { collateralMetrics, lastHeartbeats } from "@/lib/metrics";
 import { useScrollProgress } from "@/hooks/useMotion";
-import { LogoMark } from "@/components/Logo";
 import { Stamp } from "@/components/Stamp";
 
 /** The five steps of one loan, each tied to the real Fuji transaction that performed it. */
@@ -76,7 +75,6 @@ export function PhoneStory() {
         Skip the walkthrough
       </a>
       <div className="sticky top-0 flex h-dvh items-start overflow-hidden pt-32 md:pt-24 lg:items-center lg:pt-16">
-        <LogoMark className="pointer-events-none absolute -bottom-24 -left-24 h-[115%] w-auto opacity-[0.025]" color="#ffffff" />
         <div className="relative mx-auto grid w-full max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_300px_220px]">
           {/* Text: one step at a time */}
           <div className="relative min-h-[13.5rem] sm:min-h-[15rem] lg:min-h-[22rem]">
@@ -84,7 +82,7 @@ export function PhoneStory() {
               {STEPS.map((x, i) => (
                 <li key={x.title} className="h-1 flex-1 overflow-hidden rounded-full bg-white/12">
                   <span
-                    className="block h-full rounded-full bg-[var(--color-pulse)]"
+                    className="block h-full rounded-full bg-white"
                     style={{ width: `${i < step ? 100 : i === step ? Math.round(local * 100) : 0}%` }}
                   />
                 </li>
@@ -139,15 +137,15 @@ export function PhoneStory() {
                     tabIndex={on ? 0 : -1}
                     className={`relative block w-full whitespace-nowrap rounded-lg border px-3 py-2 text-[12px] leading-snug transition-colors duration-500 ${
                       i === step
-                        ? "border-[var(--color-pulse)]/50 bg-white/[0.08] text-[#e6efe9]"
+                        ? "border-white/35 bg-white/[0.08] text-[#f2f2f2]"
                         : on
                           ? "border-white/15 text-[#b9c7c1]"
-                          : "border-white/10 text-[#7f918a]"
+                          : "border-white/10 text-[#8f8f8f]"
                     }`}
                   >
                     <span className="font-mono text-[11px]">{x.lane}</span>
                     {i === 1 && step === 1 && <Stamp text="VERIFIED · P-256 · ON CHAIN · " center="✓" tone="pulse" className="stamp-slam absolute -left-14 top-1/2 size-12 -translate-y-1/2" />}
-                    {on && t && <span className="mt-0.5 block font-mono text-[10px] text-[var(--color-pulse)]">{t.txHash.slice(0, 10)}… on Fuji</span>}
+                    {on && t && <span className="mt-0.5 block font-mono text-[10px] text-[#9a9a9a]">{t.txHash.slice(0, 10)}… on Fuji</span>}
                   </a>
                 );
               })}
@@ -159,10 +157,10 @@ export function PhoneStory() {
               href={chains[tx.chain].explorer.tx(tx.txHash)}
               target="_blank"
               rel="noreferrer"
-              className="mx-auto block w-full max-w-[300px] rounded-lg border border-[var(--color-pulse)]/40 bg-white/[0.06] px-3 py-2 lg:hidden"
+              className="mx-auto block w-full max-w-[300px] rounded-lg border border-white/30 bg-white/[0.06] px-3 py-2 lg:hidden"
             >
               <span className="block font-mono text-[11px] text-[#e6efe9]">{s.lane}</span>
-              <span className="block font-mono text-[10px] text-[var(--color-pulse)]">{tx.txHash.slice(0, 10)}… on Fuji, open on the explorer</span>
+              <span className="block font-mono text-[10px] text-[#9a9a9a]">{tx.txHash.slice(0, 10)}… on Fuji, open on the explorer</span>
             </a>
           )}
         </div>
@@ -186,7 +184,7 @@ function Ladder({ level }: { level: number }) {
           />
         ))}
       </div>
-      <p className="mt-2 text-xs text-white/60">{level < 0 ? "Lock level" : `Level ${level}: ${names[level]}`}</p>
+      <p className="mt-2 text-xs text-[#9a9a9a]">{level < 0 ? "Lock level" : `Level ${level}: ${names[level]}`}</p>
     </div>
   );
 }
@@ -244,7 +242,7 @@ function InvestorView({ show }: { show: boolean }) {
   return (
     <div
       aria-hidden={!show}
-      className="absolute inset-x-3 top-14 rounded-2xl border border-white/10 bg-[#f4f7f5] p-4 text-ink shadow-2xl transition-[opacity,transform] duration-700 ease-[cubic-bezier(.16,1,.3,1)]"
+      className="absolute inset-x-3 top-14 rounded-2xl border border-line-strong bg-surface p-4 text-ink shadow-2xl transition-[opacity,transform] duration-700 ease-[cubic-bezier(.16,1,.3,1)]"
       style={{ opacity: show ? 1 : 0, transform: `translateY(${show ? 0 : 40}px) scale(${show ? 1 : 0.96})` }}
     >
       <p className="text-sm font-semibold">Pool, live on Fuji</p>

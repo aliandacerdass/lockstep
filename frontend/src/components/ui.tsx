@@ -11,7 +11,7 @@ export function MockBadge({ title }: { title?: string }) {
   return (
     <span
       title={title ?? "Mocked in the demo. See How it works → Mocks."}
-      className="inline-flex items-center rounded-sm border border-junior/50 bg-junior-soft px-1.5 py-px align-middle text-[11px] font-semibold tracking-wide text-[#7a530f]"
+      className="inline-flex items-center rounded-sm border border-[#5a4a20] bg-[#2a2414] px-1.5 py-px align-middle text-[11px] font-semibold tracking-wide text-[#e8b64a]"
     >
       MOCK
     </span>

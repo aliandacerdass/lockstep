@@ -41,9 +41,9 @@ export function PhoneSimulator({ level, now, amountDue, nextStepIn, onPay, payDi
   const date = d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 
   return (
-    <div className="theme-light mx-auto w-[272px] select-none">
+    <div className="mx-auto w-[272px] select-none">
       <div className="rounded-[38px] border border-[#2a3531] bg-[#1b2422] p-2.5 shadow-[0_1px_0_#46524d_inset,0_18px_40px_-18px_rgba(19,32,28,.45)]">
-        <div className="relative h-[520px] overflow-hidden rounded-[30px] bg-[#e9eeec]">
+        <div className="relative h-[520px] overflow-hidden rounded-[30px] bg-[#101010]">
           {/* status bar */}
           <div className={`flex items-center justify-between px-6 pb-1 pt-3 text-[11px] font-semibold ${level === 3 ? "text-white/80" : "text-ink"}`}>
             <span className={caption ? "rounded-full bg-black/10 px-2 py-0.5" : undefined}>{caption ?? clock}</span>
@@ -80,18 +80,18 @@ export function PhoneSimulator({ level, now, amountDue, nextStepIn, onPay, payDi
                     <li key={a.name} className="flex flex-col items-center gap-1">
                       <span
                         className={`relative grid size-12 place-items-center rounded-2xl text-sm font-bold ${
-                          blocked ? "bg-[#d3dad7] text-[#9aa6a1]" : a.essential ? "bg-accent text-white" : "bg-white text-ink-2"
+                          blocked ? "bg-[#161616] text-[#4a4a4a]" : a.essential ? "bg-accent text-[#04120a]" : "bg-[#1f1f1f] text-ink-2"
                         }`}
                       >
                         {a.name.slice(0, 1)}
                         {blocked && (
-                          <svg viewBox="0 0 16 16" className="absolute -bottom-1 -right-1 size-5 rounded-full bg-white p-0.5 text-lv2" aria-label="restricted">
+                          <svg viewBox="0 0 16 16" className="absolute -bottom-1 -right-1 size-5 rounded-full bg-[#101010] p-0.5 text-lv2" aria-label="restricted">
                             <rect x="3.5" y="7" width="9" height="6.5" rx="1.2" fill="currentColor" />
                             <path d="M5.5 7V5.3a2.5 2.5 0 015 0V7" fill="none" stroke="currentColor" strokeWidth="1.5" />
                           </svg>
                         )}
                       </span>
-                      <span className={`text-[10px] ${blocked ? "text-[#9aa6a1]" : "text-ink-2"}`}>{a.name}</span>
+                      <span className={`text-[10px] ${blocked ? "text-[#4a4a4a]" : "text-muted"}`}>{a.name}</span>
                     </li>
                   );
                 })}
@@ -102,7 +102,7 @@ export function PhoneSimulator({ level, now, amountDue, nextStepIn, onPay, payDi
                   type="button"
                   onClick={onPay}
                   disabled={payDisabled}
-                  className="mt-5 h-11 w-full rounded-xl bg-ink text-sm font-semibold text-paper disabled:cursor-not-allowed"
+                  className="mt-5 h-11 w-full rounded-xl bg-brand text-sm font-semibold text-white disabled:cursor-not-allowed"
                 >
                   Pay now
                 </button>
@@ -111,7 +111,7 @@ export function PhoneSimulator({ level, now, amountDue, nextStepIn, onPay, payDi
           )}
 
           {dialer && (
-            <div className="absolute inset-0 z-10 flex flex-col bg-white px-5 pt-12">
+            <div className="absolute inset-0 z-10 flex flex-col bg-[#101010] px-5 pt-12">
               <p className="text-center text-xs font-semibold text-lv3">Emergency call</p>
               <p className="mt-3 text-center font-serif text-4xl text-ink">112</p>
               <p className="mt-3 text-center text-xs leading-relaxed text-muted">
@@ -131,7 +131,7 @@ export function PhoneSimulator({ level, now, amountDue, nextStepIn, onPay, payDi
 }
 
 function Banner({ tone, title, children }: { tone: "notice" | "partial"; title: string; children: React.ReactNode }) {
-  const cls = tone === "notice" ? "border-lv1/40 bg-warn-soft" : "border-lv2/40 bg-[#fde9da]";
+  const cls = tone === "notice" ? "border-lv1/40 bg-warn-soft" : "border-lv2/40 bg-[rgb(240_136_60/0.14)]";
   return (
     <div className={`mt-3 rounded-xl border px-3 py-2.5 text-[11.5px] leading-snug text-ink-2 ${cls}`} role="status">
       <p className="font-semibold text-ink">{title}</p>
@@ -142,7 +142,7 @@ function Banner({ tone, title, children }: { tone: "notice" | "partial"; title: 
 
 function Kiosk({ due, onPay, payDisabled, onEmergency }: { due: string; onPay?: () => void; payDisabled?: boolean; onEmergency: () => void }) {
   return (
-    <div className="kiosk-in absolute inset-0 flex flex-col bg-ink px-5 pt-14 text-paper">
+    <div className="kiosk-in absolute inset-0 flex flex-col bg-[#050505] px-5 pt-14 text-white">
       <svg viewBox="0 0 24 24" className="mx-auto size-9 text-white/90" aria-hidden>
         <rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
         <path d="M8 10.5V8a4 4 0 018 0v2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
@@ -155,7 +155,7 @@ function Kiosk({ due, onPay, payDisabled, onEmergency }: { due: string; onPay?: 
         Incoming calls, SMS and government alerts still work. Your data is untouched; the phone unlocks within seconds of payment.
       </p>
       <div className="mt-auto space-y-2.5 pb-6">
-        <button type="button" onClick={onPay} disabled={payDisabled} className="h-11 w-full rounded-xl bg-white text-sm font-semibold text-ink disabled:cursor-not-allowed">
+        <button type="button" onClick={onPay} disabled={payDisabled} className="h-11 w-full rounded-xl bg-brand text-sm font-semibold text-white disabled:cursor-not-allowed">
           Pay now
         </button>
         <button type="button" onClick={onEmergency} className="h-11 w-full rounded-xl border border-white/40 text-sm font-semibold text-white">

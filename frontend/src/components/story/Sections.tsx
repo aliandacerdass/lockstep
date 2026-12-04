@@ -16,7 +16,6 @@ import { Marquee } from "@/components/Marquee";
 import { Spotlight } from "@/components/Spotlight";
 import { PulseField } from "@/components/PulseField";
 import { LiveFeed } from "./LiveFeed";
-import { Stamp } from "@/components/Stamp";
 
 const usdc = (v: bigint) => Number(v) / 1e6;
 
@@ -31,42 +30,41 @@ export function Hero() {
 
   return (
     <section className="relative overflow-hidden">
-      <div className="absolute inset-0 [mask-image:radial-gradient(90%_75%_at_60%_45%,black,transparent)]">
+      <div className="absolute inset-0 [mask-image:radial-gradient(90%_75%_at_55%_40%,black,transparent)]">
         <PulseField />
       </div>
-      <div className="relative mx-auto grid max-w-6xl gap-14 px-4 pb-20 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_360px] lg:pb-28">
-        <div>
-        <p className="flex items-center gap-2 text-sm text-ink-2">
+      <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-14 sm:px-6 sm:pt-20 lg:pb-24">
+        <p className="flex items-center gap-2 font-mono text-xs text-ink-2">
           <span className="live-dot size-2 rounded-full bg-accent" aria-hidden />
           Live on Avalanche Fuji{s ? `, block ${formatInt(s.blockNumber)}` : ""}
         </p>
-        <h1 className="mt-6 font-serif text-[44px] leading-[0.98] tracking-[-0.045em] text-ink sm:text-[60px] lg:text-[70px]">
+        <h1 className="mt-6 font-serif text-[46px] leading-[0.95] tracking-[-0.05em] text-ink sm:text-[64px] lg:text-[84px] xl:text-[92px]">
           <span className="block"><RiseWords text="The phone is the collateral." /></span>
           <span className="block text-ink-2"><RiseWords text="Now investors can check it." offset={5} /></span>
         </h1>
-        <p className="mt-7 max-w-[56ch] text-[17px] leading-relaxed text-ink-2">
-          Millions of phones in Kenya and across Africa are sold on credit, and a remote lock is the only security behind each loan. LOCKSTEP puts that
-          lock on Avalanche: the phone signs a daily heartbeat with a key in its secure chip, the contract decides the lock by rules
-          the lender cannot bend, and a senior/junior USDC pool funds the loans.
-        </p>
-        <div className="mt-9 flex flex-wrap gap-3">
-          <Link href="/pool" className="inline-flex h-12 items-center rounded-full bg-brand px-6 text-[15px] font-semibold text-white shadow-[0_8px_30px_-8px_rgb(227_16_15/0.6)] transition-transform hover:-translate-y-0.5 active:translate-y-0">
-            Open the live pool
-          </Link>
-          <Link href="/borrower" className="inline-flex h-12 items-center rounded-full border border-line-strong bg-surface px-6 text-[15px] font-semibold text-ink transition-colors hover:border-ink">
-            Pay a loan and watch the phone unlock
-          </Link>
-        </div>
 
-        <div className="mt-8"><LiveFeed /></div>
-        <dl className="mt-10 grid max-w-3xl grid-cols-2 gap-x-8 gap-y-6 border-t border-line pt-6 sm:grid-cols-4">
-          <Stat label="Pool value" value={pool === null ? null : `${pool.toFixed(2)}`} unit="USDC" />
-          <Stat label="Active loans" value={s ? String(s.activeLoanIds.length) : null} />
-          <Stat label="Fresh collateral" value={fresh === null ? null : `${fresh.toFixed(0)}%`} hint="principal on phones that signed in the last 24 h" />
-          <Stat label="Junior buffer" value={s && s.poolValue > 0n ? `${((usdc(s.juniorValue) / usdc(s.poolValue)) * 100).toFixed(1)}%` : null} hint="takes losses first; floor 20%" />
-        </dl>
+        <div className="mt-12 grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <div>
+            <p className="max-w-[40ch] text-[20px] leading-snug text-ink-2">
+              Phones sold on credit are locked when payments stop. LOCKSTEP puts that lock on Avalanche, where investors can verify it.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-6">
+              <Link href="/pool" className="inline-flex h-12 items-center rounded-full bg-brand px-6 text-[15px] font-semibold text-white shadow-[0_8px_30px_-8px_rgb(227_16_15/0.6)] transition-transform hover:-translate-y-0.5 active:translate-y-0">
+                Open the live pool
+              </Link>
+              <Link href="/borrower" className="text-[15px] font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
+                Pay a loan, watch the phone unlock
+              </Link>
+            </div>
+            <dl className="mt-14 grid max-w-xl grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-4">
+              <Stat label="Pool value" value={pool === null ? null : `${pool.toFixed(2)}`} unit="USDC" />
+              <Stat label="Active loans" value={s ? String(s.activeLoanIds.length) : null} />
+              <Stat label="Fresh collateral" value={fresh === null ? null : `${fresh.toFixed(0)}%`} />
+              <Stat label="Junior buffer" value={s && s.poolValue > 0n ? `${((usdc(s.juniorValue) / usdc(s.poolValue)) * 100).toFixed(1)}%` : null} />
+            </dl>
+          </div>
+          <EvidenceCard />
         </div>
-        <EvidenceCard />
       </div>
     </section>
   );
@@ -94,7 +92,7 @@ function EvidenceCard() {
   const s = snap.data;
   const latest = s?.loans.filter((l) => l.heartbeat.lastSeen > 0).sort((a, b) => b.heartbeat.lastSeen - a.heartbeat.lastSeen)[0];
   return (
-    <aside aria-label="Latest heartbeat on chain" className="relative self-start lg:mt-10">
+    <aside aria-label="Latest heartbeat on chain" className="relative self-start">
       <div className="evidence-card beam relative rounded-2xl border border-line bg-surface p-6 shadow-[0_1px_0_rgb(255_255_255)_inset,0_24px_48px_-28px_rgb(19_32_28/0.45)]">
         <p className="text-sm font-semibold text-ink">Latest heartbeat accepted</p>
         <p className="mt-1 text-xs text-muted">HeartbeatHub, read from Fuji just now</p>
@@ -106,9 +104,8 @@ function EvidenceCard() {
           <Line k="Signature" v="P-256, checked by precompile 0x0100" />
         </dl>
         <VerifyButton deviceId={latest?.deviceId} />
-        <Stamp text="VERIFIED ON CHAIN · P-256 · " center="✓" className="stamp-slam absolute -right-6 -top-8 size-28" />
+        <div className="mt-5 border-t border-line pt-4"><LiveFeed /></div>
       </div>
-      <div aria-hidden className="absolute inset-0 -z-10 -rotate-[1.8deg] rounded-2xl border border-line bg-sunken" />
     </aside>
   );
 }
@@ -282,7 +279,7 @@ function RuleList({ title, items, tone }: { title: string; items: string[]; tone
             <span
               aria-hidden
               className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full transition-transform duration-500 ${tone === "never" ? "bg-danger-soft text-danger" : "bg-accent-soft text-accent-ink"}`}
-              style={{ transform: `scale(${seen ? 1 : 0.4})`, transitionDelay: `${i * 70}ms` }}
+              style={{ transform: `scale(${seen ? 1 : 0.6})`, opacity: seen ? 1 : 0, transitionDelay: `${i * 90}ms`, transitionDuration: "180ms" }}
             >
               <svg viewBox="0 0 16 16" className="size-3">
                 {tone === "never" ? (
@@ -292,19 +289,7 @@ function RuleList({ title, items, tone }: { title: string; items: string[]; tone
                 )}
               </svg>
             </span>
-            {tone === "never" ? (
-              <span className="relative text-[15.5px] leading-snug text-ink-2">
-                {t}
-                {/* A red line strikes each forbidden action as the list scrolls in. */}
-                <span
-                  aria-hidden
-                  className="absolute left-0 top-1/2 h-[2px] origin-left bg-brand transition-transform duration-700 ease-[cubic-bezier(.65,0,.35,1)]"
-                  style={{ width: "100%", transform: `scaleX(${seen ? 1 : 0})`, transitionDelay: `${300 + i * 160}ms` }}
-                />
-              </span>
-            ) : (
-              <span className="text-[15.5px] leading-snug text-ink">{t}</span>
-            )}
+            <span className="text-[15.5px] leading-snug text-ink">{t}</span>
           </li>
         ))}
       </ul>
@@ -487,13 +472,13 @@ export function Manifesto() {
         <LogoMark className="absolute -right-10 -top-6 h-[130%] w-auto opacity-[0.16]" color="#000" />
         <p className="relative text-[44px] font-extrabold leading-[0.98] tracking-[-0.045em] sm:text-[72px]">
           <span className="block">A lock you can audit.</span>
-          <span className="block text-black/80">A loan you can fund.</span>
+          <span className="block text-[#0c0c0c]">A loan you can fund.</span>
         </p>
         <div className="relative mt-10 flex flex-wrap items-center gap-4">
           <Link href="/pool" className="inline-flex h-12 items-center rounded-full bg-black px-6 text-[15px] font-semibold text-white transition-transform hover:-translate-y-0.5">
             Open the live pool
           </Link>
-          <span className="font-mono text-xs text-white/80">Live on Avalanche Fuji</span>
+          <span className="font-mono text-[13px] text-white/85">Live on Avalanche Fuji</span>
         </div>
       </div>
     </section>
