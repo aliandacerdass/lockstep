@@ -13,6 +13,10 @@ val fuji = JsonSlurper().parse(rootProject.file("../deployments/fuji.json")) as 
 fun fujiAddress(name: String): String =
     (fuji["contracts"] as List<Map<String, Any>>).first { it["name"] == name }["address"] as String
 
+// Shared secret the relayer expects (RELAY_TOKEN in the repo's gitignored .env); empty = open relayer.
+val relayToken: String = rootProject.file("../.env").takeIf { it.exists() }?.readLines()
+    ?.firstOrNull { it.startsWith("RELAY_TOKEN=") }?.substringAfter("=")?.trim().orEmpty()
+
 android {
     namespace = "com.lockstep"
     compileSdk = 36
@@ -20,11 +24,14 @@ android {
     defaultConfig {
         applicationId = "com.lockstep"
         minSdk = 28
-        targetSdk = 36
+        // 34 keeps the classic system-bar layout and Back handling (36 forces edge-to-edge and
+        // predictive back, which this view-based kiosk UI does not handle).
+        targetSdk = 34
         versionCode = 1
         versionName = "0.1.0-demo"
 
         buildConfigField("String", "DEFAULT_RELAYER_URL", "\"https://lockstep-omega.vercel.app\"")
+        buildConfigField("String", "RELAY_TOKEN", "\"$relayToken\"")
         buildConfigField("String", "DEFAULT_RPC_URL", "\"https://api.avax-test.network/ext/bc/C/rpc\"")
         buildConfigField("long", "DEFAULT_CHAIN_ID", "${fuji["chainId"]}L")
         buildConfigField("String", "DEFAULT_LOCK_REGISTRY", "\"${fujiAddress("LockRegistry")}\"")

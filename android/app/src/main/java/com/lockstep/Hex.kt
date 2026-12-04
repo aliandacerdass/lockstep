@@ -32,6 +32,7 @@ object Abi {
     const val SEL_DEVICE_VIEW = "7785338c" // deviceView(bytes32)
     const val SEL_PAID_UNTIL = "6fb936de" // paidUntil(uint256)
     const val SEL_AMOUNT_DUE = "d6445640" // amountDue(uint256)
+    const val SEL_IS_CLOSED = "d5c78a28" // isClosed(uint256)
 
     fun call(selector: String, vararg args: ByteArray): String =
         "0x" + selector + args.joinToString("") { Hex.encode(Hex.word(it)).removePrefix("0x") }

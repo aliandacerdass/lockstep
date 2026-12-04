@@ -35,8 +35,11 @@ class LockController(private val ctx: Context) {
 
     val isDeviceOwner: Boolean get() = dpm.isDeviceOwnerApp(ctx.packageName)
 
-    /** Called by HeartbeatService on the main thread whenever the effective level or loan state changes. */
-    fun apply(level: Int, loanClosed: Boolean) {
+    /**
+     * Called by HeartbeatService on the main thread whenever the effective level or loan state changes.
+     * @param loanOpen this device backs an open loan; only then are factory reset and safe boot blocked.
+     */
+    fun apply(level: Int, loanOpen: Boolean) {
         notifyLevel(level)
         if (!isDeviceOwner) {
             // Development without Device Owner: show the screen only, nothing is enforced.
@@ -44,7 +47,7 @@ class LockController(private val ctx: Context) {
             return
         }
         grantNotificationPermission()
-        setAntiTamper(enabled = !loanClosed)
+        setAntiTamper(enabled = loanOpen)
         if (level >= 2) {
             dpm.setLockTaskPackages(admin, allowlist().toTypedArray())
             dpm.setLockTaskFeatures(admin, features(level))

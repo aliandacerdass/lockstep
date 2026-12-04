@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Telephony
+import android.telecom.TelecomManager
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
@@ -147,10 +148,9 @@ class MainActivity : Activity() {
         addView(Ui.text(context, Ui.usdc(s.amountDue), 44f, Color.WHITE, true))
         addView(Ui.button(context, "Pay now", Ui.GREEN, heightDp = 76) { openPay() })
         addView(Ui.button(context, "Emergency call", Ui.RED, heightDp = 76) { emergencyDial() })
-        if (!full) {
-            addView(Ui.button(context, "Phone", 0xFF1E293B.toInt()) { safeStart(Intent(Intent.ACTION_DIAL)) })
-            addView(Ui.button(context, "Messages", 0xFF1E293B.toInt()) { openSms() })
-        }
+        if (!full) addView(Ui.button(context, "Phone", 0xFF1E293B.toInt()) { dial(null) })
+        // Incoming SMS (e.g. a mobile-money confirmation) must stay readable at every level.
+        addView(Ui.button(context, "Messages", 0xFF1E293B.toInt()) { openSms() })
         addView(Ui.text(context, "Emergency calls, incoming calls and SMS always work.", 15f, 0xFF94A3B8.toInt()).apply {
             setPadding(0, Ui.dp(context, 24), 0, 0)
         })
@@ -161,10 +161,25 @@ class MainActivity : Activity() {
         ).apply { setPadding(0, Ui.dp(context, 8), 0, 0) })
     }
 
-    private fun openPay() = startActivity(Intent(this, PayMockActivity::class.java))
+    /** Opens the configured payment app when one is installed, otherwise the declared mock screen. */
+    private fun openPay() {
+        val app = Config(this).paymentPackages.firstNotNullOfOrNull { packageManager.getLaunchIntentForPackage(it) }
+        startActivity(app ?: Intent(this, PayMockActivity::class.java))
+    }
 
     /** ACTION_DIAL only: opens the dialer with 112 prefilled; the app never places a call itself. */
-    private fun emergencyDial() = safeStart(Intent(Intent.ACTION_DIAL, Uri.parse("tel:112")))
+    private fun emergencyDial() = dial("tel:112")
+
+    /**
+     * Targets the default dialer directly: with two dialers installed the system chooser would be
+     * shown, and the chooser is not on the lock-task allowlist.
+     */
+    private fun dial(uri: String?) {
+        val i = if (uri != null) Intent(Intent.ACTION_DIAL, Uri.parse(uri)) else Intent(Intent.ACTION_DIAL)
+        val dialer = runCatching { getSystemService(TelecomManager::class.java).defaultDialerPackage }.getOrNull()
+        if (dialer != null && runCatching { startActivity(Intent(i).setPackage(dialer)) }.isSuccess) return
+        safeStart(i)
+    }
 
     private fun openSms() {
         val pkg = runCatching { Telephony.Sms.getDefaultSmsPackage(this) }.getOrNull()

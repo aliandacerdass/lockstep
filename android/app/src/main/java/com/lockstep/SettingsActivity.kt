@@ -17,7 +17,7 @@ class SettingsActivity : Activity() {
         fun field(v: String, numeric: Boolean = false) = EditText(this).apply {
             setText(v)
             textSize = 16f
-            inputType = if (numeric) InputType.TYPE_CLASS_NUMBER else InputType.TYPE_TEXT_VARIATION_URI
+            inputType = if (numeric) InputType.TYPE_CLASS_NUMBER else InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
             isSingleLine = true
         }
         val relayer = field(cfg.relayerUrl)

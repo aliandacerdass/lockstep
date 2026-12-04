@@ -47,6 +47,7 @@ class RelayerClient(private val baseUrl: String) {
         val req = Request.Builder()
             .url(baseUrl.trimEnd('/') + path)
             .post(body.toString().toRequestBody(ChainClient.JSON))
+            .apply { if (BuildConfig.RELAY_TOKEN.isNotEmpty()) header("Authorization", "Bearer ${BuildConfig.RELAY_TOKEN}") }
             .build()
         http.newCall(req).execute().use { resp ->
             val text = resp.body?.string().orEmpty()

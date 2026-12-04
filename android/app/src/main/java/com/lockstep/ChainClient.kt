@@ -20,6 +20,9 @@ class ChainClient(private val http: OkHttpClient = defaultHttp) {
     fun poolPaidUntil(rpc: String, pool: String, loanId: BigInteger): Long =
         Abi.words(ethCall(rpc, pool, Abi.call(Abi.SEL_PAID_UNTIL, Hex.word(loanId))))[0].toLong()
 
+    fun poolIsClosed(rpc: String, pool: String, loanId: BigInteger): Boolean =
+        Abi.words(ethCall(rpc, pool, Abi.call(Abi.SEL_IS_CLOSED, Hex.word(loanId))))[0].signum() != 0
+
     fun amountDue(rpc: String, pool: String, loanId: BigInteger): BigInteger =
         Abi.words(ethCall(rpc, pool, Abi.call(Abi.SEL_AMOUNT_DUE, Hex.word(loanId))))[0]
 

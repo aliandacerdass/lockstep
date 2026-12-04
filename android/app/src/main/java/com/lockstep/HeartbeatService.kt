@@ -1,5 +1,6 @@
 package com.lockstep
 
+import android.app.ActivityManager
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.Service
@@ -31,10 +32,11 @@ class HeartbeatService : Service() {
     @Volatile private var hbInFlight = false
 
     private var appliedLevel = -1
-    private var appliedClosed: Boolean? = null
+    private var appliedLoanOpen: Boolean? = null
     private var lastError: String? = null
     private var lastHbError: String? = null
     private var poolPaidUntil: Long? = null
+    private var poolClosed = false
     private var amountDue: java.math.BigInteger? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -45,6 +47,7 @@ class HeartbeatService : Service() {
         store = Store(this)
         lock = LockController(this)
         poolPaidUntil = store.poolPaidUntil
+        poolClosed = store.poolClosed
         goForeground("Starting…")
     }
 
@@ -95,13 +98,33 @@ class HeartbeatService : Service() {
         }
         val cached = store.loadView()
         val view = cached?.first
-        val readAt = cached?.second
+        var readAt = cached?.second
+        if (readAt != null && readAt > now) {
+            // The wall clock went backwards: restart the lease from now, so the lock still ends
+            // within `leaseSeconds` instead of outliving it by the size of the rollback.
+            store.rebaseReadAt(now)
+            readAt = now
+        }
 
-        // 2. Money chain: pool paidUntil (either chain saying "paid" unlocks) and amount due for the UI.
+        // Pool reads cached for another loan (or another device) must not carry over.
+        val loanKey = view?.loanId?.takeIf { it.signum() != 0 }?.toString()
+        if (loanKey != store.poolLoanId) {
+            poolPaidUntil = null
+            poolClosed = false
+            amountDue = null
+            store.poolPaidUntil = null
+            store.poolClosed = false
+            store.poolLoanId = loanKey
+        }
+
+        // 2. Money chain: pool paidUntil / isClosed (either chain saying "paid" or "closed" unlocks)
+        //    and amount due for the UI.
         if (view != null && view.loanId.signum() != 0) {
             try {
                 poolPaidUntil = chain.poolPaidUntil(cfg.moneyRpcUrl, cfg.pool, view.loanId)
                 store.poolPaidUntil = poolPaidUntil
+                poolClosed = chain.poolIsClosed(cfg.moneyRpcUrl, cfg.pool, view.loanId)
+                store.poolClosed = poolClosed
                 amountDue = chain.amountDue(cfg.moneyRpcUrl, cfg.pool, view.loanId)
             } catch (e: Exception) {
                 lastError = (lastError?.let { "$it; " } ?: "") + "money chain: ${e.message}"
@@ -110,23 +133,37 @@ class HeartbeatService : Service() {
 
         // 3. Decide.
         val suspended = store.debugSuspendUntil > now
-        val decided = LockPolicy.effectiveLevel(LockPolicy.Input(now, view, readAt, poolPaidUntil))
+        val decided = LockPolicy.effectiveLevel(LockPolicy.Input(now, view, readAt, poolPaidUntil, poolClosed))
         val level = if (suspended) 0 else decided
-        val closed = view?.closed == true
+        val closed = view?.closed == true || poolClosed
+        // Device restrictions (factory-reset / safe-boot blocks) are only justified while this
+        // device backs an open loan (consumer rules 1 and 7).
+        val loanOpen = view != null && view.loanId.signum() != 0 && !closed && !suspended
         val fresh = readAt != null && now - readAt <= maxOf(10L, cfg.pollSeconds * 3L)
 
         main.post {
-            if (level != appliedLevel || closed != appliedClosed) {
+            if (level != appliedLevel || loanOpen != appliedLoanOpen) {
                 Log.i(TAG, "apply level $level (chain=${view?.level}, closed=$closed, suspended=$suspended)")
-                lock.apply(level, closed)
+                lock.apply(level, loanOpen)
                 appliedLevel = level
-                appliedClosed = closed
+                appliedLoanOpen = loanOpen
+            }
+            // Lock task can only be ended by the resumed MainActivity. If another screen is on top
+            // (the pay screen, the dialer) when the lock lifts, bring MainActivity forward so the
+            // phone leaves kiosk mode by itself.
+            if (level < 2 && lock.isDeviceOwner &&
+                getSystemService(ActivityManager::class.java).lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
+            ) {
+                runCatching {
+                    startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }.onFailure { Log.w(TAG, "could not bring MainActivity forward", it) }
             }
             goForeground("Level $level · ${if (fresh) "Fresh" else "Syncing"}")
         }
 
-        // 4. Heartbeat (only for our own enrolled key with a bound loan).
-        if (watch == null && deviceId != null && view != null && view.loanId.signum() != 0 &&
+        // 4. Heartbeat (only for our own enrolled key with a bound, open loan: once the loan closes
+        //    the device is released on chain and a heartbeat signed for that loan is rejected).
+        if (watch == null && deviceId != null && view != null && view.loanId.signum() != 0 && !closed &&
             now - store.lastHeartbeatAttemptAt >= cfg.heartbeatIntervalSec && !hbInFlight
         ) {
             store.lastHeartbeatAttemptAt = now
@@ -187,16 +224,22 @@ class HeartbeatService : Service() {
             .setOngoing(true)
             .setContentIntent(pi)
             .build()
-        if (Build.VERSION.SDK_INT >= 29) {
-            val isOwner = getSystemService(DevicePolicyManager::class.java).isDeviceOwnerApp(packageName)
-            val type = if (isOwner && Build.VERSION.SDK_INT >= 34) {
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                val isOwner = getSystemService(DevicePolicyManager::class.java).isDeviceOwnerApp(packageName)
+                val type = if (isOwner && Build.VERSION.SDK_INT >= 34) {
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED
+                } else {
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+                }
+                startForeground(NOTIF_ID, n, type)
             } else {
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+                startForeground(NOTIF_ID, n)
             }
-            startForeground(NOTIF_ID, n, type)
-        } else {
-            startForeground(NOTIF_ID, n)
+        } catch (e: RuntimeException) {
+            // Without Device Owner the system may refuse a foreground start from the background
+            // (for example at boot); the service must not crash-loop because of it.
+            Log.w(TAG, "startForeground refused", e)
         }
     }
 

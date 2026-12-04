@@ -7,40 +7,49 @@ import android.content.SharedPreferences
 class Config(ctx: Context) {
     private val p: SharedPreferences = ctx.getSharedPreferences("lockstep_config", Context.MODE_PRIVATE)
 
+    /**
+     * Stores an override only when it differs from the build default. Blank or default values clear
+     * the override, so a rebuilt APK with new addresses is not silently ignored after a "Save".
+     */
+    private fun setOverride(key: String, value: String, default: String) {
+        val v = value.trim()
+        p.edit().apply { if (v.isEmpty() || v.equals(default, ignoreCase = true)) remove(key) else putString(key, v) }.apply()
+    }
+
     var relayerUrl: String
         get() = p.getString("relayerUrl", null) ?: BuildConfig.DEFAULT_RELAYER_URL
-        set(v) = p.edit().putString("relayerUrl", v.trim().trimEnd('/')).apply()
+        set(v) = setOverride("relayerUrl", v.trim().trimEnd('/'), BuildConfig.DEFAULT_RELAYER_URL)
 
     /** Device chain (LockRegistry + HeartbeatHub). Fuji C-Chain until the LOCKSTEP L1 is live. */
     var deviceRpcUrl: String
         get() = p.getString("deviceRpcUrl", null) ?: BuildConfig.DEFAULT_RPC_URL
-        set(v) = p.edit().putString("deviceRpcUrl", v.trim()).apply()
+        set(v) = setOverride("deviceRpcUrl", v, BuildConfig.DEFAULT_RPC_URL)
 
     /** Money chain (LockstepPool) on C-Chain. */
     var moneyRpcUrl: String
         get() = p.getString("moneyRpcUrl", null) ?: BuildConfig.DEFAULT_RPC_URL
-        set(v) = p.edit().putString("moneyRpcUrl", v.trim()).apply()
+        set(v) = setOverride("moneyRpcUrl", v, BuildConfig.DEFAULT_RPC_URL)
 
     /** EVM chainId of the device chain (goes into the signed heartbeat payload). */
     var deviceChainId: Long
         get() = p.getLong("deviceChainId", BuildConfig.DEFAULT_CHAIN_ID)
-        set(v) = p.edit().putLong("deviceChainId", v).apply()
+        set(v) = p.edit().apply { if (v == BuildConfig.DEFAULT_CHAIN_ID) remove("deviceChainId") else putLong("deviceChainId", v) }.apply()
 
     var lockRegistry: String
         get() = p.getString("lockRegistry", null) ?: BuildConfig.DEFAULT_LOCK_REGISTRY
-        set(v) = p.edit().putString("lockRegistry", v.trim()).apply()
+        set(v) = setOverride("lockRegistry", v, BuildConfig.DEFAULT_LOCK_REGISTRY)
 
     var heartbeatHub: String
         get() = p.getString("heartbeatHub", null) ?: BuildConfig.DEFAULT_HEARTBEAT_HUB
-        set(v) = p.edit().putString("heartbeatHub", v.trim()).apply()
+        set(v) = setOverride("heartbeatHub", v, BuildConfig.DEFAULT_HEARTBEAT_HUB)
 
     var deviceRegistry: String
         get() = p.getString("deviceRegistry", null) ?: BuildConfig.DEFAULT_DEVICE_REGISTRY
-        set(v) = p.edit().putString("deviceRegistry", v.trim()).apply()
+        set(v) = setOverride("deviceRegistry", v, BuildConfig.DEFAULT_DEVICE_REGISTRY)
 
     var pool: String
         get() = p.getString("pool", null) ?: BuildConfig.DEFAULT_POOL
-        set(v) = p.edit().putString("pool", v.trim()).apply()
+        set(v) = setOverride("pool", v, BuildConfig.DEFAULT_POOL)
 
     /** Demo: heartbeat every 30 s. Production: every 24 h. */
     var demoMode: Boolean
@@ -126,6 +135,18 @@ class Store(ctx: Context) {
     var poolPaidUntil: Long?
         get() = if (p.contains("poolPaidUntil")) p.getLong("poolPaidUntil", 0) else null
         set(v) = p.edit().apply { if (v == null) remove("poolPaidUntil") else putLong("poolPaidUntil", v) }.apply()
+
+    /** Loan the cached pool reads belong to; a different loan must not inherit them. */
+    var poolLoanId: String?
+        get() = p.getString("poolLoanId", null)
+        set(v) = p.edit().putString("poolLoanId", v).apply()
+
+    var poolClosed: Boolean
+        get() = p.getBoolean("poolClosed", false)
+        set(v) = p.edit().putBoolean("poolClosed", v).apply()
+
+    /** The wall clock went backwards: restart the lease from now so it still ends within `leaseSeconds`. */
+    fun rebaseReadAt(now: Long) = p.edit().putLong("v_readAt", now).apply()
 
     /** Debug unlock: enforcement paused until this unix time. */
     var debugSuspendUntil: Long

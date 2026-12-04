@@ -32,6 +32,11 @@ class LockPolicyTest {
         assertEquals(0, lvl(view(3, disputed = true)))
     }
 
+    @Test fun poolClosedUnlocksEvenIfDeviceChainMissedTheCloseMessage() {
+        assertEquals(3, LockPolicy.effectiveLevel(LockPolicy.Input(now, view(3), now, now - 1, poolClosed = false)))
+        assertEquals(0, LockPolicy.effectiveLevel(LockPolicy.Input(now, view(3), now, now - 1, poolClosed = true)))
+    }
+
     @Test fun noLoanOrNeverReadIsOpen() {
         assertEquals(0, lvl(view(3, loan = 0)))
         assertEquals(0, lvl(null))

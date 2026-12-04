@@ -46,6 +46,12 @@ class EnrollActivity : Activity() {
 
     private fun confirmGenerate() {
         if (!KeyManager.hasKey()) return run(generate = true)
+        // The key is the loan's collateral identity: replacing it mid-loan would orphan the loan.
+        val v = AppState.current.view
+        if (!AppState.current.watching && v != null && v.loanId.signum() != 0 && !v.closed) {
+            status.text = "This device backs loan #${v.loanId}. The key can be replaced after the loan is closed."
+            return
+        }
         AlertDialog.Builder(this)
             .setTitle("Replace device key?")
             .setMessage("A new key means a new deviceId. The old one stops sending heartbeats.")

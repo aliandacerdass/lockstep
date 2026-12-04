@@ -2,7 +2,6 @@ package com.lockstep
 
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
-import android.security.keystore.StrongBoxUnavailableException
 import android.util.Base64
 import android.util.Log
 import java.security.KeyPairGenerator
@@ -36,8 +35,9 @@ object KeyManager {
         try {
             gen(challenge, strongBox = true)
             return Generated(strongBox = true, attested = true)
-        } catch (e: StrongBoxUnavailableException) {
-            Log.i(TAG, "StrongBox unavailable, using TEE")
+        } catch (e: ProviderException) {
+            // StrongBoxUnavailableException is a ProviderException; some devices throw the parent type.
+            Log.i(TAG, "StrongBox unavailable, using TEE", e)
         }
         try {
             gen(challenge, strongBox = false)

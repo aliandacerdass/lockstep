@@ -7,12 +7,21 @@ treats the relayer as untrusted: the contract checks every signature itself.
 Base URL: `Settings → Relayer base URL` (default `BuildConfig.DEFAULT_RELAYER_URL` = `https://lockstep-omega.vercel.app`).
 All requests are `POST`, `Content-Type: application/json`. Hex values are `0x`-prefixed lowercase.
 
+When the relayer is configured with `RELAY_TOKEN`, every request must carry
+`Authorization: Bearer <RELAY_TOKEN>`; the app takes the value from `RELAY_TOKEN` in the repo's
+gitignored `.env` at build time (`BuildConfig.RELAY_TOKEN`). The signature checks stop forgery; the
+token stops strangers from spending the relayer's gas and its enrolment role.
+
 ## Conventions
 
 - `deviceId` = `keccak256(pubX || pubY)`: the 64 raw bytes of the uncompressed P-256 public key without
   the `0x04` prefix, X then Y, each 32-byte big-endian. Computed in the app (`HeartbeatSigner.deviceId`).
   Example: pubX `0x60fe…9fb6`, pubY `0x7903…2299` → deviceId `0x1547e66da415404f4d702182db1cf7c2c5375aea1b363bd4a67803c7f704051b`.
 - Success: HTTP 2xx with `{"txHash":"0x…"}`. Failure: any non-2xx; the app shows the first 200 characters of the body.
+- Failure codes: `400` malformed request, `401` missing or wrong token, `409` device not enrolled or
+  not backing an open loan (heartbeat only), `429` a heartbeat less than 10 s after the last accepted
+  one, `422` the contract reverted (`{"error": "...", "revert": "BadSignature" | "SeqNotIncreasing" | "StaleAnchor" | …}`),
+  `503` relayer misconfigured or RPC unavailable.
 
 ## `POST /api/relay/enroll`
 
