@@ -62,6 +62,8 @@ contract DeployMoney is Script {
         originators.setDistributor(deployer, true);
         originators.setModelCap(DEMO_MODEL, 200e6);
         originators.setProfile(DEMO_PROFILE, true);
+        originators.setProfile(1, true); // KE-PAYGO
+        originators.setProfile(2, true); // IN-RBI
 
         bool seeded = IERC20(USDC).balanceOf(deployer) >= 2e6;
         if (seeded) {

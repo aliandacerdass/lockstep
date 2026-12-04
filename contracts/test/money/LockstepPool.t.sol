@@ -506,8 +506,10 @@ contract LockstepPoolTest is MoneyBase {
         uint256 id1 = _originate(DEV1);
         uint256 id2 = _originate(DEV2);
         _repay(borrower, id1, 20e6);
+        uint256 t0 = block.timestamp;
         vm.prank(borrower);
         pool.openDispute(id1);
+        vm.warp(t0 + pool.DISPUTE_MIN_FREEZE());
         vm.prank(servicer);
         pool.resolveDispute(id1);
         _repay(borrower, id1, pool.payoffAmount(id1));
@@ -525,7 +527,8 @@ contract LockstepPoolTest is MoneyBase {
             assertEq(m.seq, seqs[i]);
             assertEq(m.disputed, disputed[i]);
             assertEq(m.closed, closed[i]);
-            assertEq(m.paidAt, block.timestamp);
+            // paidAt is the time of the loan's last payment, not of the message.
+            assertEq(m.paidAt, i == 5 ? block.timestamp : t0);
             assertEq(m.deviceId, ids[i] == id1 ? DEV1 : DEV2);
             assertEq(m.profile, DEMO);
             assertEq(notifier.messages(i), LockstepMessages.encode(m), "wire format");
@@ -563,6 +566,11 @@ contract LockstepPoolTest is MoneyBase {
 
         vm.prank(borrower);
         pool.openDispute(id);
+        // A servicer can resolve early, but only after the minimum freeze.
+        vm.prank(servicer);
+        vm.expectRevert(LockstepPool.DisputeNotExpired.selector);
+        pool.resolveDispute(id);
+        vm.warp(block.timestamp + pool.DISPUTE_MIN_FREEZE());
         vm.prank(servicer);
         pool.resolveDispute(id);
 

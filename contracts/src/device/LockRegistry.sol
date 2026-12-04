@@ -113,7 +113,8 @@ contract LockRegistry is AccessControl, ITeleporterReceiver, ILocalReceiver {
         onlyRole(DEFAULT_ADMIN_ROLE)
         returns (uint8 profileId)
     {
-        if (noticeAfter > partialAfter || partialAfter > fullAfter) revert BadProfile();
+        // Restriction must be gradual: each step strictly later than the one before.
+        if (noticeAfter >= partialAfter || partialAfter >= fullAfter) revert BadProfile();
         if (_profiles.length > type(uint8).max) revert TooManyProfiles();
         profileId = uint8(_profiles.length);
         _profiles.push(Profile(name, noticeAfter, partialAfter, fullAfter));
@@ -185,26 +186,31 @@ contract LockRegistry is AccessControl, ITeleporterReceiver, ILocalReceiver {
             // inactive or already financed.
             deviceRegistry.bind(m.deviceId, m.loanId);
             emit LoanBound(m.loanId, m.deviceId, m.profile, m.paidUntil);
-        } else if (m.kind == LockstepMessages.KIND_PAYMENT) {
+        } else if (m.kind == LockstepMessages.KIND_PAYMENT || m.kind == LockstepMessages.KIND_DISPUTE) {
+            // Every message carries the loan's full snapshot and the newest seq wins, so the whole
+            // snapshot is applied whatever the kind: a message that overtakes an older one (ICM
+            // gives no ordering) cannot lose a dispute or a payment.
             _requireOpenLoan(l, m.loanId);
             l.lastSeq = m.seq;
             // paidUntil never moves backwards, so a message can never raise the lock level.
-            if (m.paidUntil > l.paidUntil) l.paidUntil = m.paidUntil;
+            bool advanced = m.paidUntil > l.paidUntil;
+            if (advanced) l.paidUntil = m.paidUntil;
+            if (m.disputed != l.disputed) {
+                l.disputed = m.disputed; // the pool clears it with disputed=false when resolved
+                emit DisputeSet(m.loanId, m.disputed);
+            }
             if (m.closed) {
                 l.closed = true; // terminal
                 deviceRegistry.release(l.deviceId);
                 emit LoanClosed(m.loanId);
             }
-            emit Unlocked(m.loanId, l.paidUntil);
-            // forge-lint: disable-next-line(block-timestamp)
-            if (block.timestamp > uint256(m.paidAt) + UNLOCK_WINDOW) {
-                emit LateUnlock(m.loanId, block.timestamp - m.paidAt);
+            if (advanced || m.closed) {
+                emit Unlocked(m.loanId, l.paidUntil);
+                // forge-lint: disable-next-line(block-timestamp)
+                if (block.timestamp > uint256(m.paidAt) + UNLOCK_WINDOW) {
+                    emit LateUnlock(m.loanId, block.timestamp - m.paidAt);
+                }
             }
-        } else if (m.kind == LockstepMessages.KIND_DISPUTE) {
-            _requireOpenLoan(l, m.loanId);
-            l.lastSeq = m.seq;
-            l.disputed = m.disputed; // the pool clears it with disputed=false when resolved
-            emit DisputeSet(m.loanId, m.disputed);
         } else {
             revert UnknownKind(m.kind);
         }

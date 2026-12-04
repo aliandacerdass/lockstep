@@ -67,6 +67,9 @@ abstract contract TrancheVault is ERC4626 {
     /// @dev 0 before seeding or for an unverified receiver; senior is capped by the subordination rule.
     function maxDeposit(address receiver) public view override returns (uint256) {
         if (!seeded || !registry.isVerified(receiver, requiredTier())) return 0;
+        // A tranche marked to zero has no share price: a deposit would mint shares for nothing and
+        // capture any later recovery from the existing holders.
+        if (totalAssets() == 0) return 0;
         return isSenior() ? pool.maxSeniorDeposit() : type(uint256).max;
     }
 
@@ -114,8 +117,13 @@ abstract contract TrancheVault is ERC4626 {
         if (caller != owner) _spendAllowance(owner, caller, shares);
         _burn(owner, shares);
         pool.onWithdraw(isSenior(), receiver, assets);
+        _afterSharesLeft(owner);
         emit Withdraw(caller, receiver, owner, assets, shares);
     }
+
+    /// @dev Hook run after `account`'s share balance went down by a transfer or, once the pool has
+    ///      paid out, by a redemption.
+    function _afterSharesLeft(address account) internal view virtual {}
 
     /// @dev Every share holder (sender and receiver) must hold the tranche's KYC tier.
     function _update(address from, address to, uint256 value) internal override {
@@ -123,5 +131,6 @@ abstract contract TrancheVault is ERC4626 {
         if (from != address(0) && !registry.isVerified(from, t)) revert NotVerified(from);
         if (to != address(0) && to != DEAD && !registry.isVerified(to, t)) revert NotVerified(to);
         super._update(from, to, value);
+        if (from != address(0) && to != address(0)) _afterSharesLeft(from);
     }
 }

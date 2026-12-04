@@ -42,6 +42,10 @@ contract LockstepPool is ILockstepPoolView, AccessControlDefaultAdminRules, Paus
     uint256 public constant DEFAULT_AFTER = 90 days;
     uint8 public constant MAX_DISPUTES = 2;
     uint64 public constant DISPUTE_PERIOD = 7 days;
+    /// @notice A dispute freezes the lock for at least this long: not even a SERVICER can clear it earlier.
+    uint64 public constant DISPUTE_MIN_FREEZE = 1 days;
+    /// @notice Longest loan term (period × instalments).
+    uint256 public constant MAX_TERM = 5 * 365 days;
 
     enum Status {
         None,
@@ -63,6 +67,7 @@ contract LockstepPool is ILockstepPoolView, AccessControlDefaultAdminRules, Paus
         uint64 paidUntil;
         uint64 disputeUntil; // 0 = no open dispute
         uint64 seq;
+        uint64 lastPaidAt; // time of the last payment (origination time before the first one)
         uint128 principal; // outstanding
         uint128 totalInterest;
         uint128 interestPaid;
@@ -148,6 +153,7 @@ contract LockstepPool is ILockstepPoolView, AccessControlDefaultAdminRules, Paus
     event DisputeResolved(uint256 indexed loanId);
     event FeesCollected(uint256 amount);
     event NotifyFailed(uint256 indexed loanId, uint64 seq);
+    event Resynced(uint256 indexed loanId, uint64 seq);
 
     error OnlyVault();
     error VaultsAlreadySet();
@@ -174,6 +180,7 @@ contract LockstepPool is ILockstepPoolView, AccessControlDefaultAdminRules, Paus
     error NoOpenDispute();
     error DisputeLimitReached();
     error DisputeNotExpired();
+    error SeniorImpaired();
 
     modifier onlyVault(bool senior) {
         if (msg.sender != (senior ? seniorVault : juniorVault)) revert OnlyVault();
@@ -247,7 +254,8 @@ contract LockstepPool is ILockstepPoolView, AccessControlDefaultAdminRules, Paus
         if (senior) {
             uint256 claim = _seniorClaim;
             uint256 value = seniorValue();
-            uint256 cut = value == 0 ? claim : Math.mulDiv(assets, claim, value, Math.Rounding.Ceil);
+            // At zero senior value nothing can be withdrawn (assets == 0), so the claim is untouched.
+            uint256 cut = value == 0 ? 0 : Math.mulDiv(assets, claim, value, Math.Rounding.Ceil);
             _seniorClaim = claim - Math.min(cut, claim);
         }
         cash -= assets;
@@ -283,6 +291,7 @@ contract LockstepPool is ILockstepPoolView, AccessControlDefaultAdminRules, Paus
         l.instalments = p.instalments;
         l.paidUntil = uint64(block.timestamp) + p.period;
         l.seq = 1;
+        l.lastPaidAt = uint64(block.timestamp);
         l.principal = principal.toUint128();
         l.totalInterest = interest.toUint128();
         l.instalment = Math.ceilDiv(principal + interest, p.instalments).toUint128();
@@ -305,9 +314,14 @@ contract LockstepPool is ILockstepPoolView, AccessControlDefaultAdminRules, Paus
     /// @notice Repay a loan (anyone may pay). Interest first, then principal; early payoff allowed.
     ///         `paidUntil` advances by whole instalments paid; the loan closes (terminal) when the
     ///         principal reaches zero. Pulls at most what is owed. Never paused.
+    /// @dev A written-off loan stays repayable, so the borrower can always pay and get the lock
+    ///      lifted (a lock is fully reversible). It has already left NAV and the originator's
+    ///      outstanding balance, so the payment only adds cash, like a recovery.
     function repay(uint256 loanId, uint256 amount) external nonReentrant {
         Loan storage l = _loans[loanId];
-        if (l.status != Status.Active && l.status != Status.Defaulted) revert BadStatus(loanId, l.status);
+        Status st = l.status;
+        if (!_isLive(st)) revert BadStatus(loanId, st);
+        bool inBook = st != Status.WrittenOff;
 
         uint256 owedInterest = _accruedInterest(l) - l.interestPaid;
         uint256 pay = Math.min(amount, owedInterest + l.principal);
@@ -318,15 +332,19 @@ contract LockstepPool is ILockstepPoolView, AccessControlDefaultAdminRules, Paus
         l.interestPaid += toInterest.toUint128();
         l.principal -= toPrincipal.toUint128();
         l.paidTotal += pay.toUint128();
-        outstanding[l.originator] -= toPrincipal;
+        if (inBook) outstanding[l.originator] -= toPrincipal;
         cash += pay;
         uint256 whole = Math.min(l.paidTotal / l.instalment, l.instalments);
-        l.paidUntil = uint64(l.start + uint256(l.period) * (whole + 1));
+        l.paidUntil = (l.start + uint256(l.period) * (whole + 1)).toUint64();
+        l.lastPaidAt = uint64(block.timestamp);
         bool closed = l.principal == 0;
         if (closed) {
             l.status = Status.Closed;
-            _removeActive(loanId);
+            if (inBook) _removeActive(loanId);
             delete loanOfDevice[l.deviceId];
+        } else if (st == Status.Defaulted && block.timestamp <= l.paidUntil) {
+            // Cured: current again, so it is valued by its delinquency bucket, not as a default.
+            l.status = Status.Active;
         }
         l.seq++;
 
@@ -374,7 +392,7 @@ contract LockstepPool is ILockstepPoolView, AccessControlDefaultAdminRules, Paus
     function openDispute(uint256 loanId) external {
         Loan storage l = _loans[loanId];
         if (msg.sender != l.borrower) revert NotBorrower();
-        if (l.status != Status.Active && l.status != Status.Defaulted) revert BadStatus(loanId, l.status);
+        if (!_isLive(l.status)) revert BadStatus(loanId, l.status);
         if (l.disputeUntil != 0) revert DisputeOpen();
         if (l.disputes >= MAX_DISPUTES) revert DisputeLimitReached();
         l.disputes++;
@@ -384,21 +402,39 @@ contract LockstepPool is ILockstepPoolView, AccessControlDefaultAdminRules, Paus
         emit DisputeOpened(loanId, l.disputeUntil);
     }
 
-    /// @notice Clear an open dispute: a SERVICER at any time, anyone once DISPUTE_PERIOD has passed.
+    /// @notice Clear an open dispute: a SERVICER once DISPUTE_MIN_FREEZE has passed, anyone once
+    ///         DISPUTE_PERIOD has passed. The borrower always gets the minimum freeze.
     function resolveDispute(uint256 loanId) external {
         Loan storage l = _loans[loanId];
-        if (l.status != Status.Active && l.status != Status.Defaulted) revert BadStatus(loanId, l.status);
+        if (!_isLive(l.status)) revert BadStatus(loanId, l.status);
         if (l.disputeUntil == 0) revert NoOpenDispute();
-        if (block.timestamp < l.disputeUntil && !hasRole(SERVICER_ROLE, msg.sender)) revert DisputeNotExpired();
+        uint256 servicerFrom = uint256(l.disputeUntil) - DISPUTE_PERIOD + DISPUTE_MIN_FREEZE;
+        bool expired = block.timestamp >= l.disputeUntil;
+        if (!expired && !(hasRole(SERVICER_ROLE, msg.sender) && block.timestamp >= servicerFrom)) {
+            revert DisputeNotExpired();
+        }
         l.disputeUntil = 0;
         l.seq++;
         _notifySoft(l, loanId, LockstepMessages.KIND_DISPUTE);
         emit DisputeResolved(loanId);
     }
 
+    /// @notice Send the loan's current state to the device chain again. Anyone may call it: it
+    ///         repairs a lost or failed notification (for example the closing payment's) and can
+    ///         only deliver the state this contract already holds.
+    function resync(uint256 loanId) external {
+        Loan storage l = _loans[loanId];
+        if (l.status == Status.None) revert BadStatus(loanId, l.status);
+        l.seq++;
+        _notifySoft(l, loanId, LockstepMessages.KIND_PAYMENT);
+        emit Resynced(loanId, l.seq);
+    }
+
     /// @notice Pay accrued protocol fees (10% of senior interest) from cash to the treasury.
+    /// @dev Fees are not paid while the senior tranche is impaired.
     function collectFees() external nonReentrant {
         _accrue();
+        if (poolValue() < _seniorClaim) revert SeniorImpaired();
         uint256 amount = Math.min(_feesOwed, cash);
         if (amount == 0) revert ZeroAmount();
         _feesOwed -= amount;
@@ -432,7 +468,7 @@ contract LockstepPool is ILockstepPoolView, AccessControlDefaultAdminRules, Paus
     /// @notice Amount needed to close the loan now (accrued unpaid interest + principal).
     function payoffAmount(uint256 loanId) external view returns (uint256) {
         Loan storage l = _loans[loanId];
-        if (l.status != Status.Active && l.status != Status.Defaulted) return 0;
+        if (!_isLive(l.status)) return 0;
         return _accruedInterest(l) - l.interestPaid + l.principal;
     }
 
@@ -440,7 +476,7 @@ contract LockstepPool is ILockstepPoolView, AccessControlDefaultAdminRules, Paus
     ///         Zero when the loan is current or closed; never more than `payoffAmount`.
     function amountDue(uint256 loanId) external view returns (uint256) {
         Loan storage l = _loans[loanId];
-        if (l.status != Status.Active && l.status != Status.Defaulted) return 0;
+        if (!_isLive(l.status)) return 0;
         if (block.timestamp <= l.paidUntil) return 0;
         // paidUntil = start + period * (whole + 1) >= now  <=>  whole >= ceil((now - start) / period) - 1
         uint256 needWhole = Math.min(Math.ceilDiv(block.timestamp - l.start, l.period) - 1, l.instalments);
@@ -509,7 +545,9 @@ contract LockstepPool is ILockstepPoolView, AccessControlDefaultAdminRules, Paus
         if (!r.isProfile(p.profile)) revert UnknownProfile(p.profile);
         uint256 cap = r.modelCap(p.modelId);
         if (p.price == 0 || p.price > cap) revert PriceAboveCap(p.price, cap);
-        if (p.period == 0 || p.instalments == 0) revert InvalidSchedule();
+        if (p.period == 0 || p.instalments == 0 || uint256(p.period) * p.instalments > MAX_TERM) {
+            revert InvalidSchedule();
+        }
         if (p.aprBps > maxAprBps) revert RateCapExceeded(p.aprBps, maxAprBps);
         if (loanOfDevice[p.deviceId] != 0) revert DeviceAlreadyFinanced(p.deviceId, loanOfDevice[p.deviceId]);
         if (_active.length >= MAX_ACTIVE_LOANS) revert TooManyLoans();
@@ -533,7 +571,7 @@ contract LockstepPool is ILockstepPoolView, AccessControlDefaultAdminRules, Paus
                 deviceId: l.deviceId,
                 profile: l.profile,
                 paidUntil: l.paidUntil,
-                paidAt: uint64(block.timestamp),
+                paidAt: l.lastPaidAt,
                 seq: l.seq,
                 closed: l.status == Status.Closed,
                 disputed: l.disputeUntil != 0
@@ -553,6 +591,11 @@ contract LockstepPool is ILockstepPoolView, AccessControlDefaultAdminRules, Paus
         catch {
             emit NotifyFailed(loanId, l.seq);
         }
+    }
+
+    /// @dev Still owed by the borrower: repayable and disputable. A written-off loan stays live.
+    function _isLive(Status s) internal pure returns (bool) {
+        return s == Status.Active || s == Status.Defaulted || s == Status.WrittenOff;
     }
 
     function _accruedInterest(Loan storage l) internal view returns (uint256) {
