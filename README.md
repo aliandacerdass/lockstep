@@ -140,17 +140,19 @@ The rule we design to: our total fee must be smaller than the lender's funding s
 
 ## 7. Demo
 
-| Overview (data room) | Borrower + phone simulator |
+| Story (landing) | One loan, scroll-driven |
 |---|---|
-| ![Overview](docs/assets/overview.png) | ![Borrower](docs/assets/borrower.png) |
+| ![Story](docs/assets/story-hero.png) | ![Lock ladder in the story](docs/assets/story-lock.png) |
+| **Pool (data room)** | **Borrower + phone simulator** |
+| ![Pool](docs/assets/overview.png) | ![Borrower](docs/assets/borrower.png) |
 | **Devices** | **How it works** |
 | ![Devices](docs/assets/devices.png) | ![How it works](docs/assets/how-it-works.png) |
 
 **How to try it (under 2 minutes):**
-1. Open the live demo and connect MetaMask or Core on Avalanche Fuji. Get test AVAX from https://build.avax.network/console/primary-network/faucet if needed.
-2. **Overview:** see live pool value, senior and junior values, NAV, the junior buffer, "fresh collateral" (devices with a heartbeat in the last 24h) and the stress-test slider. At a 40% default rate the junior tranche absorbs the loss and the senior tranche stays whole.
-3. **Devices:** see the enrolled device and its P-256-verified heartbeat, linked to Snowtrace.
-4. **Borrower:** enter loan `1` to see `paidUntil`, the live lock level and the phone simulator. If the loan is overdue, "Pay amount due" sends test USDC. This stands in for mobile money and is marked as a mock. The lock level drops to 0.
+1. Open the live demo. The **Story** page needs no wallet: scroll through one loan (key in the phone's chip, signed heartbeat, the lock ladder 0 → 3, payment, unlock, investor view). Every step links to the Fuji transaction that performed it, and the hero shows the latest heartbeat the chain accepted.
+2. **Pool:** live pool value, senior and junior values, NAV, the junior buffer, "fresh collateral" (devices with a heartbeat in the last 24h) and the stress-test slider. At a 40% default rate the junior tranche absorbs the loss and the senior tranche stays whole.
+3. **Devices:** every enrolled device, a 24-hour heartbeat trace per device and each P-256-verified heartbeat, linked to Snowtrace.
+4. **Borrower:** enter loan `1` to see `paidUntil`, the live lock level and the phone simulator. Connect MetaMask or Core on Fuji (test AVAX: https://build.avax.network/console/primary-network/faucet); if the loan is overdue, "Pay" sends test USDC. This stands in for mobile money and is marked as a mock. The lock level drops to 0.
 5. **Invest:** "Get test USDC" claims from the hackathon faucet. Depositing needs a KYC tier; in the demo an admin sets tiers, which is mocked.
 
 To replay the full onchain flow from a terminal, see `frontend/scripts/demo-flow.mjs` (section 11).

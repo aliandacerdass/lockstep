@@ -89,7 +89,7 @@ export function PhoneStory() {
           </div>
 
           {/* Phone, driven by the scroll */}
-          <div className="relative mx-auto -mb-48 origin-top scale-[0.6] sm:mb-0 sm:scale-90 lg:scale-100">
+          <div className="relative mx-auto -mb-48 origin-top scale-[0.6] drop-shadow-[0_0_60px_rgb(79_209_161/0.14)] sm:mb-0 sm:scale-90 lg:scale-100">
             <PhoneSimulator level={level} now={1796380800 + Math.round(progress * 86400)} amountDue={30_150105n} nextStepIn={null} />
             <KeyBirth show={step === 0} local={local} />
             <Pulse show={step === 1} />
