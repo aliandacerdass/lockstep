@@ -54,11 +54,29 @@ function Typer({ lines }: { lines: string[] }) {
 
   const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const shown = reduced ? text : text.slice(0, state.chars);
+  // Every line is also laid out, invisibly, in the same grid cell: the feed keeps the height of its
+  // longest line, so the card does not jump while a line is typed.
   return (
-    <p className="flex min-h-[1.5em] items-center gap-2 font-mono text-[12.5px] text-ink-2" aria-live="off">
-      <span className="text-brand-ink">›</span>
-      <span className="whitespace-pre">{shown}</span>
-      <span className="caret inline-block h-[1.1em] w-[7px] bg-brand-ink" aria-hidden />
+    <p className="grid font-mono text-[12.5px] text-ink-2" aria-live="off">
+      {lines.map((l, i) => (
+        <FeedLine key={i} text={l} className="invisible" />
+      ))}
+      <FeedLine text={shown} />
     </p>
+  );
+}
+
+/** One line that wraps inside the card instead of running past its edge (long Turkish copy, phones). */
+function FeedLine({ text, className = "" }: { text: string; className?: string }) {
+  // Single spaces join the words of one column; the wider gaps between columns stay as places to wrap.
+  const joined = text.replace(/(\S) (?=\S)/g, "$1 ");
+  return (
+    <span className={`col-start-1 row-start-1 flex min-h-[1.5em] items-start gap-2 ${className}`}>
+      <span className="text-brand-ink">›</span>
+      <span className="min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere]">
+        {joined}
+        <span className="caret ml-2 inline-block h-[1.1em] w-[7px] bg-brand-ink align-middle" aria-hidden />
+      </span>
+    </span>
   );
 }
