@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -256,6 +257,9 @@ function LoanView({ data }: { data: Found }) {
               <span className="text-xs text-muted">pays test USDC directly; anyone can repay a loan</span>
             </div>
             <div className="mt-3">
+              <p className="mb-3 text-xs text-muted">
+                No wallet? <Link href="/" className="underline underline-offset-2 hover:text-ink">The story page</Link> replays a recorded payment and unlock step by step, with each Fuji transaction.
+              </p>
               <RequireWallet action="pay the amount due">
                 <div className="flex flex-wrap items-center gap-3">
                   <Button disabled={!canPay} onClick={pay}>

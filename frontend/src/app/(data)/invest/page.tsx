@@ -7,6 +7,7 @@ import { useWriteContract } from "wagmi";
 import { faucetAbi } from "@/abi/Faucet";
 import { investorRegistryAbi } from "@/abi/InvestorRegistry";
 import { trancheVaultAbi } from "@/abi/TrancheVault";
+import { TrancheOverview } from "@/components/TrancheOverview";
 import { RequireWallet, useWallet } from "@/components/Wallet";
 import { AddressLink, Button, CopyButton, ErrorState, ExtLink, MockBadge, Panel, Row, Skeleton, TxStatus } from "@/components/ui";
 import { explorer, moneyChain } from "@/config/chain";
@@ -104,6 +105,9 @@ export default function InvestPage() {
         </p>
       </header>
 
+      <TrancheOverview />
+
+      <h2 className="pt-2 font-serif text-2xl text-ink">Your account</h2>
       <RequireWallet action="see your KYC tier and invest">
         {q.isError && !q.data ? (
           <ErrorState title="Could not read your account from Fuji." detail={q.error.message} onRetry={() => q.refetch()} />
