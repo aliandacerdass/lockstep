@@ -11,8 +11,8 @@
 | **Event** | DeFi Hackathon · 4Vision × Team1 Türkiye · 2–5 Dec 2026 · Arkhaus İstanbul |
 | **Challenge / track** | Lending & Yield, Real-World Assets |
 | **Short description** | Pay-as-you-go phone lenders in emerging markets use a remote device lock as their only collateral, but the investors funding them cannot see whether the phones exist or whether the lock rules are applied. LOCKSTEP verifies a daily hardware-signed heartbeat from every financed phone with Avalanche's P-256 precompile, computes the lock level from rules fixed in a contract, and funds the loans from a senior/junior USDC pool whose loss waterfall is onchain. |
-| **Repository** | https://github.com/sayweer/defi-hackathon-template |
-| **Live demo** | https://sayweer.github.io/defi-hackathon-template/ (static build of `frontend/` on GitHub Pages; reads Fuji directly) |
+| **Repository** | https://github.com/sayweer/lockstep |
+| **Live demo** | https://sayweer.github.io/lockstep/ (static build of `frontend/` on GitHub Pages; reads Fuji directly) |
 | **Demo video** | TODO (team): public link, 2.5 minutes at most |
 | **Pitch deck** | N/A |
 | **Network** | Avalanche Fuji (43113). Own L1 "LOCKSTEP Device Chain" (chain ID 202612) in progress, see section 3.3 |
@@ -249,7 +249,7 @@ N/A: the product has no AI component. AI was used only to build it (section 4).
 - A wallet with Fuji test AVAX from https://build.avax.network/console/primary-network/faucet.
 
 ```bash
-git clone --recursive https://github.com/sayweer/defi-hackathon-template.git lockstep
+git clone --recursive https://github.com/sayweer/lockstep.git lockstep
 cd lockstep
 cp .env.example .env            # add your own Fuji-only key
 cd contracts && forge build && forge test
@@ -312,7 +312,7 @@ cd ../frontend && npm install && npm run dev
 | Lock ladder from immutable per-loan profiles, repay → unlock | ✅ Working | Live on Fuji (DEMO profile: 1 day = 30 s) |
 | Disputes, late-unlock record, unlock-only emergency role | ✅ Working | Tested; available on Fuji |
 | NAV, loss waterfall, default and recovery | ✅ Working | Tested; default needs 90+ real days, so it is not shown live |
-| Data room and demo console | ✅ Working | Live at https://sayweer.github.io/defi-hackathon-template/ (static build); the relayer API routes (`/api/relay/*`) need a server host such as Vercel |
+| Data room and demo console | ✅ Working | Live at https://sayweer.github.io/lockstep/ (static build); the relayer API routes (`/api/relay/*`) need a server host such as Vercel |
 | Own L1 + Teleporter (ICM) path | 🟡 Partial | Contracts built and tested; L1 setup kit in `docs/l1/`; not live yet |
 | Android Device Owner app | 🟡 Partial | Built (`android/`, 21 unit tests, heartbeat bytes match the contract digest); kiosk and emergency-call behaviour still to be tested on the real phone |
 | Phone relayer (`/api/relay/enroll`, `/api/relay/heartbeat`) | ✅ Working | Tested against Fuji: enrollment and a P-256 heartbeat relayed, bad signature rejected; needs a server deploy for the phone |

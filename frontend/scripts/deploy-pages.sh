@@ -2,8 +2,8 @@
 # Builds a static export of the frontend (without the relayer API routes) and publishes it
 # to the repository's gh-pages branch. The relayer routes need a server host such as Vercel.
 set -euo pipefail
-REPO_URL=${REPO_URL:-https://github.com/sayweer/defi-hackathon-template.git}
-BASE_PATH=${BASE_PATH:-/defi-hackathon-template}
+REPO_URL=${REPO_URL:-https://github.com/sayweer/lockstep.git}
+BASE_PATH=${BASE_PATH:-/lockstep}
 SRC=$(cd "$(dirname "$0")/.." && pwd)
 TMP=$(mktemp -d)
 rsync -a --exclude node_modules --exclude .next --exclude out "$SRC/" "$TMP/"
