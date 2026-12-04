@@ -11,13 +11,14 @@ import {SeniorVault} from "../src/money/SeniorVault.sol";
 import {JuniorVault} from "../src/money/JuniorVault.sol";
 import {LocalNotifier} from "../src/money/LocalNotifier.sol";
 
-/// @notice Deploys the money-chain contracts to Fuji C-Chain with Circle test USDC.
+/// @notice Deploys the money-chain contracts to Fuji C-Chain. Defaults to the organizers' Fuji test USDC
+///         (claimable from the hackathon faucet 0x68Eb26CF201262cAd4cdE1749783027CD0b8b539); override with USDC.
 ///         Demo wiring: the deployer is admin, KYC admin, originator, servicer, enforcer, distributor,
 ///         treasury and recovery address. LocalNotifier targets LOCK_REGISTRY if set (else set later
 ///         with LocalNotifier.setTarget). Seeds both vaults if the deployer holds ≥ 2 USDC.
 /// Usage (lead engineer): forge script script/DeployMoney.s.sol --rpc-url fuji --broadcast
 contract DeployMoney is Script {
-    address internal constant USDC = 0x5425890298aed601595a70AB815c96711a31Bc65;
+    address internal constant DEFAULT_USDC = 0x4B0a3494DfE605bEDD545c5c16e6282Ad79e562a;
     uint8 internal constant DEMO_PROFILE = 0; // first profile created in LockRegistry
     bytes32 internal constant DEMO_MODEL = keccak256("DEMO-PHONE");
 
@@ -25,6 +26,7 @@ contract DeployMoney is Script {
         uint256 pk = vm.envUint("PRIVATE_KEY");
         address deployer = vm.addr(pk);
         address lockRegistry = vm.envOr("LOCK_REGISTRY", address(0));
+        address USDC = vm.envOr("USDC", DEFAULT_USDC);
 
         vm.startBroadcast(pk);
 

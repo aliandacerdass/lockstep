@@ -29,3 +29,6 @@ artifacts/
 !.vscode/extensions.json
 !.vscode/mcp.json
 *.log
+
+# Foundry broadcast logs (deployment record lives in deployments/fuji.json)
+contracts/broadcast/
