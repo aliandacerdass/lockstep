@@ -1,0 +1,99 @@
+{
+  "network": "fuji",
+  "chainId": 43113,
+  "usdc": "0x4B0a3494DfE605bEDD545c5c16e6282Ad79e562a",
+  "contracts": [
+    {
+      "name": "DeviceRegistry",
+      "role": "Device chain: enrolls hardware P-256 keys, blocks double financing",
+      "address": "0x6e4c4dd1645e26e4e8cae2a3dac694da4ef33823",
+      "deployTx": "0xa29b21b43c30cddb69d970bce11df029ff483fd58428862da697e1dfdf4a79dc"
+    },
+    {
+      "name": "HeartbeatHub",
+      "role": "Device chain: verifies P-256 phone heartbeats and lock receipts (precompile 0x0100)",
+      "address": "0xa57ecafc540c4907c1257418dc4957baa109a5e6",
+      "deployTx": "0x6afb8fe820157829d2855b4b6ac5d8cb3c46859e49fe62fd2a063a269e0479c1"
+    },
+    {
+      "name": "LockRegistry",
+      "role": "Device chain: receives pool notifications, computes lock levels, disputes, late unlocks, unlock-only emergency role",
+      "address": "0xd70bc2a7a450c14896d0d228f3d37fd2c376fff1",
+      "deployTx": "0xc3f7260869973599dc184b5fc1c0d756b9a6020351fdd6f1bb8d1c483c121222"
+    },
+    {
+      "name": "InvestorRegistry",
+      "role": "KYC tiers and expiry for tranche investors",
+      "address": "0x3e264405133f55e114349daad4d07a9c4c469bee",
+      "deployTx": "0xbcb420b7debfd95c0d11f821747fa1384a148eeb2c5c81a8f066a150717d3d08"
+    },
+    {
+      "name": "OriginatorRegistry",
+      "role": "Lenders, distributors, per-lender limits, model price caps",
+      "address": "0x25c21f5ba212f706b9ac3de5427e5df332824918",
+      "deployTx": "0xcf67e25c16dd5f1a8a77cb7c28786fffe95ea8e9df7e7d09eb0a777a38d79180"
+    },
+    {
+      "name": "LockstepPool",
+      "role": "Loan book: originations, repayments, NAV, loss waterfall, notifications",
+      "address": "0x6dfffd5bfdedc79069e31ed012a02f4fc4a41bde",
+      "deployTx": "0xb6e51e14b090833264a0040a6354af37adc707a81537334a933252818cf6c68e"
+    },
+    {
+      "name": "LoanNFT",
+      "role": "ERC-721 per loan, transferable only to pool or recovery address",
+      "address": "0xe25666786018f5438e2777325dcdf6c46d97aa1e",
+      "deployTx": "0xb6e51e14b090833264a0040a6354af37adc707a81537334a933252818cf6c68e"
+    },
+    {
+      "name": "SeniorVault",
+      "role": "ERC-4626 senior tranche (KYC tier 1)",
+      "address": "0xd254330021b95e62b887fb10be2c85e16148bf57",
+      "deployTx": "0xb570fe7581a09098109b9cbc89f6d4aed7d147087cae229ae9a396552ee265e3"
+    },
+    {
+      "name": "JuniorVault",
+      "role": "ERC-4626 junior first-loss tranche (KYC tier 2)",
+      "address": "0x09c47176d16d414a3eb649c21601e180252e7f6f",
+      "deployTx": "0xa9824c041dbe646ca7eb4dfe099662b3eff610496174283a61cbef053b26ab49"
+    },
+    {
+      "name": "LocalNotifier",
+      "role": "Same-chain notifier from pool to LockRegistry (L1 fallback mode)",
+      "address": "0xcb74c48da94a73c2802b2786538cc87f06b8e6b6",
+      "deployTx": "0xeec201819a5008537b7315e8a385ca4dd22acc2dfab98d2d18f2e367b9c2b5a0"
+    }
+  ],
+  "wiring": [
+    {
+      "what": "LockRegistry.setLocalNotifier(LocalNotifier,true)",
+      "txHash": "0xcdeb20141e943226f2220975df6e683253520aeda40a60009a1fbcf8162519a5"
+    }
+  ],
+  "demoTransactions": [
+    {
+      "what": "Junior (first-loss) deposit 200 USDC",
+      "txHash": "0x90e5d74597be7298e4c6f4d3b9f483d8279f92124694b84eb02caf3a9a3f12db"
+    },
+    {
+      "what": "Senior deposit 600 USDC",
+      "txHash": "0xc1167b244a633f6702dfa66a8a9db3a06800689ea9fc1b5f759a6687a6f7c891"
+    },
+    {
+      "what": "Enroll device P-256 key (software stand-in key)",
+      "txHash": "0xfc60357d5d18646825ff8042dbb32cafa461c8d8a58e9567a03f48b8538da7cc"
+    },
+    {
+      "what": "Originate loan 1: 120 USDC phone, paid to distributor; DEMO lock profile",
+      "txHash": "0x4887716d428b9886d0524258702bcb1756e9b2e5e5b486c263adba2a090788ca"
+    },
+    {
+      "what": "Device heartbeat verified onchain with P-256 precompile",
+      "txHash": "0x88e7715b73e8ee8cee2bbd81e8b829ec248e41e9711bcb951f1457d6cdc42eea"
+    },
+    {
+      "what": "Repay amount due; lock level 3 -> 0 (Unlocked)",
+      "txHash": "0x2f498d8484ba9e15d7a09f93deeb1028587c5f56fae78f724a8243318ac6f6a4"
+    }
+  ]
+}
