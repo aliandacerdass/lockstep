@@ -33,7 +33,7 @@ export function Hero() {
           Live on Avalanche Fuji{s ? `, block ${formatInt(s.blockNumber)}` : ""}
         </p>
         <h1 className="mt-6 max-w-[16ch] font-serif text-[44px] leading-[1.03] tracking-[-0.01em] text-ink sm:text-[64px] lg:text-[72px]">
-          The phone is the collateral. Now investors can check it.
+          <RiseWords text="The phone is the collateral. Now investors can check it." />
         </h1>
         <p className="mt-7 max-w-[56ch] text-[17px] leading-relaxed text-ink-2">
           Millions of phones in Kenya are sold on credit, and a remote lock is the only security behind each loan. LOCKSTEP puts that
@@ -59,6 +59,22 @@ export function Hero() {
         <EvidenceCard />
       </div>
     </section>
+  );
+}
+
+/** The hero headline rises in word by word, once, on load (the page's one orchestrated moment). */
+function RiseWords({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(" ").map((w, i) => (
+        <span key={`${w}-${i}`} className="inline-block overflow-hidden pb-[0.08em] align-top">
+          <span className="word-rise inline-block" style={{ animationDelay: `${120 + i * 55}ms` }}>
+            {w}
+          </span>
+          {"\u00a0"}
+        </span>
+      ))}
+    </>
   );
 }
 

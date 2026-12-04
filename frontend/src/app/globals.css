@@ -124,6 +124,13 @@ input[type="range"] {
   animation: trace-run 1.4s linear infinite;
 }
 
+/* Hero headline: words rise from below their own baseline. */
+@keyframes word-rise {
+  from { transform: translateY(105%); }
+  to { transform: translateY(0); }
+}
+.word-rise { animation: word-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
 /* Stamps land with a short overshoot ("pop"). */
 @keyframes stamp-slam {
   0% { opacity: 0; transform: scale(1.8) rotate(-24deg); }
@@ -159,6 +166,6 @@ input[type="range"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live-dot, .skeleton, .hero-trace, .heartbeat-trace, .stamp-slam, .kiosk-in, .screen-in, .bar-grow, .bar-grow-right { animation: none; }
+  .live-dot, .skeleton, .hero-trace, .heartbeat-trace, .stamp-slam, .kiosk-in, .screen-in, .bar-grow, .bar-grow-right, .word-rise { animation: none; }
   * { transition-duration: 0ms !important; }
 }
