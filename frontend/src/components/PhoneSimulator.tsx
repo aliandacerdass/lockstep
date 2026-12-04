@@ -10,7 +10,7 @@ interface Props {
   amountDue: bigint;
   /** Seconds until the next restriction step, if one is scheduled. */
   nextStepIn: number | null;
-  /** Replaces the date under the clock (the story uses it to show how late the payment is). */
+  /** Replaces the clock in the status bar (the story uses it to show how late the payment is). */
   caption?: string;
   onPay?: () => void;
   payDisabled?: boolean;
@@ -46,7 +46,7 @@ export function PhoneSimulator({ level, now, amountDue, nextStepIn, onPay, payDi
         <div className="relative h-[520px] overflow-hidden rounded-[30px] bg-[#e9eeec]">
           {/* status bar */}
           <div className={`flex items-center justify-between px-6 pb-1 pt-3 text-[11px] font-semibold ${level === 3 ? "text-white/80" : "text-ink"}`}>
-            <span>{clock}</span>
+            <span className={caption ? "rounded-full bg-black/10 px-2 py-0.5" : undefined}>{caption ?? clock}</span>
             <span className="h-4 w-16 rounded-full bg-[#1b2422]" aria-hidden />
             <span>Safaricom</span>
           </div>
@@ -69,7 +69,7 @@ export function PhoneSimulator({ level, now, amountDue, nextStepIn, onPay, payDi
               {level === 0 && (
                 <div className="mt-6 text-center">
                   <p className="font-serif text-4xl text-ink">{clock}</p>
-                  <p className="mt-1 text-xs text-muted">{caption ?? `${date} (UTC)`}</p>
+                  <p className="mt-1 text-xs text-muted">{`${date} (UTC)`}</p>
                 </div>
               )}
 
@@ -102,7 +102,7 @@ export function PhoneSimulator({ level, now, amountDue, nextStepIn, onPay, payDi
                   type="button"
                   onClick={onPay}
                   disabled={payDisabled}
-                  className="mt-5 h-11 w-full rounded-xl bg-ink text-sm font-semibold text-white disabled:opacity-60"
+                  className="mt-5 h-11 w-full rounded-xl bg-ink text-sm font-semibold text-white disabled:cursor-not-allowed"
                 >
                   Pay now
                 </button>
@@ -155,7 +155,7 @@ function Kiosk({ due, onPay, payDisabled, onEmergency }: { due: string; onPay?: 
         Incoming calls, SMS and government alerts still work. Your data is untouched; the phone unlocks within seconds of payment.
       </p>
       <div className="mt-auto space-y-2.5 pb-6">
-        <button type="button" onClick={onPay} disabled={payDisabled} className="h-11 w-full rounded-xl bg-white text-sm font-semibold text-ink disabled:opacity-60">
+        <button type="button" onClick={onPay} disabled={payDisabled} className="h-11 w-full rounded-xl bg-white text-sm font-semibold text-ink disabled:cursor-not-allowed">
           Pay now
         </button>
         <button type="button" onClick={onEmergency} className="h-11 w-full rounded-xl border border-white/40 text-sm font-semibold text-white">

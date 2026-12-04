@@ -17,6 +17,7 @@ export function GoDark({ snapshot, beats }: { snapshot: PoolSnapshot; beats: Map
   const simulated = new Map([...beats].filter(([id]) => !dark.has(id)));
   const sim = collateralMetrics(snapshot, simulated);
 
+  const silentPrincipal = loans.filter((l) => dark.has(l.deviceId.toLowerCase())).reduce((a, l) => a + l.principal, 0n);
   const toggle = (id: string) =>
     setDark((d) => {
       const n = new Set(d);
@@ -45,30 +46,49 @@ export function GoDark({ snapshot, beats }: { snapshot: PoolSnapshot; beats: Map
                 </span>
                 <button
                   type="button"
-                  role="switch"
-                  aria-checked={off}
-                  aria-label={`Simulate loan ${l.id} phone going dark`}
+                  aria-pressed={off}
+                  aria-label={off ? `Bring loan ${l.id}'s phone back online` : `Make loan ${l.id}'s phone go dark`}
                   onClick={() => toggle(id)}
-                  className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${off ? "bg-lv3" : "bg-accent"}`}
+                  className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-colors ${
+                    off ? "border-line-strong bg-sunken text-muted" : "border-ink text-ink hover:bg-ink hover:text-white"
+                  }`}
                 >
-                  <span className={`absolute top-1 size-5 rounded-full bg-white shadow transition-[left] duration-300 ${off ? "left-6" : "left-1"}`} />
+                  <span className={`size-2 rounded-full ${off ? "bg-line-strong" : "live-dot bg-accent"}`} aria-hidden />
+                  {off ? "Silent" : "Go dark"}
                 </button>
               </li>
             );
           })}
         </ul>
-        <dl className="grid grid-cols-2 gap-4">
-          <Compare label="Fresh collateral" live={live.freshRatio} sim={sim.freshRatio} worseWhenLower />
-          <Compare label="Dark receivables" live={live.darkRatio} sim={sim.darkRatio} />
-          <p className="col-span-2 text-xs leading-relaxed text-muted">
-            Dark receivables only count loans that are both silent for 24 hours and past their paid-until date, so a silent phone on a
-            current loan lowers fresh collateral first.
+        <div>
+          <dl className="grid grid-cols-3 gap-3">
+            <Compare label="Fresh" live={live.freshRatio} sim={sim.freshRatio} worseWhenLower />
+            <Compare label="Silent, still current" live={silentCurrent(live)} sim={silentCurrent(sim)} />
+            <Compare label="Dark receivables" live={live.darkRatio} sim={sim.darkRatio} />
+          </dl>
+          <p className="mt-3 text-xs leading-relaxed text-muted">The three add up to 100% of outstanding principal. Dark means silent for 24 hours and past due.</p>
+          <p className="mt-4 rounded-xl border border-line px-4 py-3 text-sm text-ink" aria-live="polite">
+            {silentPrincipal === 0n ? (
+              "Every phone is checking in."
+            ) : (
+              <>
+                Worst case, every silent loan is written off with nothing recovered: a loss of <strong>{formatUsdc(silentPrincipal)} USDC</strong>.
+                The junior tranche holds {formatUsdc(snapshot.juniorValue)} USDC, so the senior tranche{" "}
+                <strong className={silentPrincipal <= snapshot.juniorValue ? "text-accent-ink" : "text-lv3"}>
+                  {silentPrincipal <= snapshot.juniorValue ? "loses nothing" : "takes part of the loss"}
+                </strong>
+                .
+              </>
+            )}
           </p>
-        </dl>
+        </div>
       </div>
     </Panel>
   );
 }
+
+const silentCurrent = (m: { freshRatio: number | null; darkRatio: number | null }) =>
+  m.freshRatio === null || m.darkRatio === null ? null : Math.max(0, 1 - m.freshRatio - m.darkRatio);
 
 function Compare({ label, live, sim, worseWhenLower }: { label: string; live: number | null; sim: number | null; worseWhenLower?: boolean }) {
   const changed = live !== sim;
@@ -76,7 +96,7 @@ function Compare({ label, live, sim, worseWhenLower }: { label: string; live: nu
   return (
     <div className="rounded-xl bg-sunken px-4 py-3">
       <dt className="text-sm text-muted">{label}</dt>
-      <dd className={`mt-1 font-serif text-3xl transition-colors ${worse ? "text-lv3" : "text-ink"}`}>{formatPct(sim, 0)}</dd>
+      <dd className={`mt-1 font-serif text-2xl transition-colors ${worse ? "text-lv3" : "text-ink"}`}>{formatPct(sim, 0)}</dd>
       <dd className="text-xs text-muted">{changed ? `live: ${formatPct(live, 0)}` : "same as live"}</dd>
     </div>
   );

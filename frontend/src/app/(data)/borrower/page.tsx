@@ -324,7 +324,7 @@ function LoanView({ data }: { data: Found }) {
       <aside className="space-y-4 lg:sticky lg:top-32 lg:self-start">
         <div className="flex items-center justify-between">
           <p className="text-sm font-semibold text-ink">
-            Phone simulator <span className="font-normal text-muted">of the Android app</span>
+            Phone simulator
           </p>
           <LevelPill level={shownLevel} />
         </div>

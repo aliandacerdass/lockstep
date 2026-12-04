@@ -240,7 +240,7 @@ function RepaymentPanel({ snapshot: s, repayment: r, eventsLoading }: { snapshot
         <EmptyState title="No loans originated yet.">Repayment rates need at least one loan with an instalment due.</EmptyState>
       ) : (
         <>
-          <p className="mb-5 flex flex-wrap items-center gap-2 rounded-lg bg-warn-soft px-3 py-2 text-sm text-ink-2">
+          <p className="mb-5 flex flex-wrap items-center gap-2 rounded-lg bg-[#ecebe4] px-3 py-2 text-sm text-ink-2">
             <MockBadge title="Demo time scale: 1 day = 30 s, a contract parameter of the DEMO lock profile." />
             Demo loans run on a 30-second instalment clock, so an unpaid demo loan is late within minutes. These rates describe the demo
             book, not a forecast.
@@ -259,7 +259,7 @@ function RepaymentPanel({ snapshot: s, repayment: r, eventsLoading }: { snapshot
             Metrics follow the GOGLA PAYGo PERFORM 2026 definitions and never use lock data. Paid ={" "}
             the pool&apos;s paidTotal per loan; due = instalments
             whose date has passed at the block time. Demo loans use 30-second instalments; RAR30 counts real days, so a demo loan
-            that is minutes late shows in PAR&gt;0 but not in RAR30. <MockBadge title="Demo time scale: 1 day = 30 s, a contract parameter of the DEMO lock profile." />
+            that is minutes late shows in PAR&gt;0 but not in RAR30.
           </p>
         </>
       )}

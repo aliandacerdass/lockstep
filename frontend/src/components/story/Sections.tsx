@@ -26,13 +26,13 @@ export function Hero() {
   return (
     <section className="relative overflow-hidden">
       <HeartbeatBackdrop />
-      <div className="relative mx-auto grid max-w-6xl gap-14 px-4 pb-20 pt-16 sm:px-6 sm:pt-24 lg:grid-cols-[minmax(0,1fr)_380px] lg:pb-28">
+      <div className="relative mx-auto grid max-w-6xl gap-14 px-4 pb-20 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_380px] lg:pb-28">
         <div>
         <p className="flex items-center gap-2 text-sm text-ink-2">
           <span className="live-dot size-2 rounded-full bg-accent" aria-hidden />
           Live on Avalanche Fuji{s ? `, block ${formatInt(s.blockNumber)}` : ""}
         </p>
-        <h1 className="mt-6 max-w-[16ch] font-serif text-[44px] leading-[1.03] tracking-[-0.01em] text-ink sm:text-[64px] lg:text-[72px]">
+        <h1 className="mt-6 max-w-[17ch] font-serif text-[42px] leading-[1.03] tracking-[-0.01em] text-ink sm:text-[56px] lg:text-[62px]">
           <RiseWords text="The phone is the collateral. Now investors can check it." />
         </h1>
         <p className="mt-7 max-w-[56ch] text-[17px] leading-relaxed text-ink-2">
@@ -49,7 +49,7 @@ export function Hero() {
           </Link>
         </div>
 
-        <dl className="mt-16 grid max-w-3xl grid-cols-2 gap-x-8 gap-y-6 border-t border-line pt-6 sm:grid-cols-4">
+        <dl className="mt-12 grid max-w-3xl grid-cols-2 gap-x-8 gap-y-6 border-t border-line pt-6 sm:grid-cols-4">
           <Stat label="Pool value" value={pool === null ? null : `${pool.toFixed(2)}`} unit="USDC" />
           <Stat label="Active loans" value={s ? String(s.activeLoanIds.length) : null} />
           <Stat label="Fresh collateral" value={fresh === null ? null : `${fresh.toFixed(0)}%`} hint="principal on phones that signed in the last 24 h" />
@@ -85,7 +85,7 @@ function EvidenceCard() {
   const latest = s?.loans.filter((l) => l.heartbeat.lastSeen > 0).sort((a, b) => b.heartbeat.lastSeen - a.heartbeat.lastSeen)[0];
   return (
     <aside aria-label="Latest heartbeat on chain" className="relative self-start lg:mt-10">
-      <div className="evidence-card relative rotate-[0.6deg] rounded-2xl border border-line bg-surface p-6 shadow-[0_1px_0_rgb(255_255_255)_inset,0_24px_48px_-28px_rgb(19_32_28/0.45)]">
+      <div className="evidence-card relative rounded-2xl border border-line bg-surface p-6 shadow-[0_1px_0_rgb(255_255_255)_inset,0_24px_48px_-28px_rgb(19_32_28/0.45)]">
         <p className="text-sm font-semibold text-ink">Latest heartbeat accepted</p>
         <p className="mt-1 text-xs text-muted">HeartbeatHub, read from Fuji just now</p>
         <dl className="mt-5 space-y-3 text-sm">
@@ -135,10 +135,14 @@ function VerifyButton({ deviceId }: { deviceId?: string }) {
           <p className="font-sans text-sm font-semibold text-ink">
             {state.check.valid ? "Valid: the device key signed this heartbeat." : "Not valid."}
           </p>
+          <p className="mt-1 font-sans text-xs leading-relaxed text-ink-2">
+            What just happened: your browser asked Avalanche&apos;s built-in P-256 verifier whether this phone&apos;s key signed these exact
+            bytes. It answered with 1.
+          </p>
           <p className="mt-2">eth_call 0x…0100</p>
           <p>digest {short(state.check.digest)}</p>
           <p>r {short(state.check.r)} · s {short(state.check.s)}</p>
-          <p>returned {short(state.check.result)}</p>
+          <p className="font-semibold text-accent-ink">returned {short(state.check.result)} = valid</p>
           <p>gas {state.check.gas.toLocaleString("en-US")} (as a transaction, incl. 21,000 base)</p>
           <p className="mt-2 font-sans text-xs text-muted">Run from your browser: the signature comes from the transaction calldata, the hashing is SHA-256 here, and the check is Avalanche&apos;s precompile, not LOCKSTEP code.</p>
         </div>

@@ -102,7 +102,7 @@ export function PhoneStory() {
 
           {/* Phone, driven by the scroll */}
           <div className="relative mx-auto -mb-48 origin-top scale-[0.6] drop-shadow-[0_0_60px_rgb(79_209_161/0.14)] sm:mb-0 sm:scale-90 lg:scale-100">
-            <PhoneSimulator level={level} now={1796377260} amountDue={30_150105n} nextStepIn={null} caption={dayCaption(step, level)} />
+            <PhoneSimulator level={level} now={1796377260} amountDue={30_150105n} nextStepIn={null} caption={dayCaption(step, level).split(" · ")[0]} />
             <KeyBirth show={step === 0} local={local} />
             <Pulse show={step === 1} />
             <UnlockFlash show={step === 3} />
@@ -112,6 +112,7 @@ export function PhoneStory() {
           {/* Chain lane: what the contracts recorded */}
           <div className="hidden lg:block">
             <Ladder level={step === 2 ? level : step === 3 ? 0 : -1} />
+            <p className="mt-3 text-sm text-white/80">{dayCaption(step, level)}</p>
             <div className="mt-8 space-y-2.5">
               {STEPS.map((x, i) => {
                 const t = txFor(x.tx);
@@ -132,7 +133,7 @@ export function PhoneStory() {
                     }`}
                   >
                     <span className="font-mono text-[11px]">{x.lane}</span>
-                    {i === 1 && on && <Stamp text="VERIFIED · P-256 · ON CHAIN · " center="✓" tone="pulse" className="stamp-slam absolute -left-9 top-1/2 size-12 -translate-y-1/2" />}
+                    {i === 1 && step === 1 && <Stamp text="VERIFIED · P-256 · ON CHAIN · " center="✓" tone="pulse" className="stamp-slam absolute -left-14 top-1/2 size-12 -translate-y-1/2" />}
                     {on && t && <span className="mt-0.5 block font-mono text-[10px] text-[var(--color-pulse)]">{t.txHash.slice(0, 10)}… on Fuji</span>}
                   </a>
                 );

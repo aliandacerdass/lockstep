@@ -168,7 +168,7 @@ export default function DevicesPage() {
         ) : (
           <ol className="divide-y divide-line/70">
             {[
-              ...ev.heartbeats.map((h) => ({ kind: "Heartbeat" as const, ...h, value: `state ${h.state}` })),
+              ...ev.heartbeats.map((h) => ({ kind: "Heartbeat" as const, ...h, value: `phone was applying level ${h.state} when it signed` })),
               ...ev.receipts.map((r) => ({ kind: "Lock receipt" as const, ...r, value: `applied level ${r.appliedLevel}` })),
             ]
               .sort((a, b) => (a.blockNumber === b.blockNumber ? 0 : a.blockNumber > b.blockNumber ? -1 : 1))

@@ -113,8 +113,8 @@ export default function HowItWorksPage() {
                     <ExtLink href={`${explorerFor(c.address).address(c.address)}#code`}>{c.name}</ExtLink>
                   </td>
                   <td className="px-4 py-3 text-ink-2">{c.role}</td>
-                  <td className="px-4 py-3"><AddressLink address={c.address} /></td>
-                  <td className="px-4 py-3"><TxLink hash={c.deployTx} chain={c.chain} /></td>
+                  <td className="whitespace-nowrap px-4 py-3"><AddressLink address={c.address} /></td>
+                  <td className="whitespace-nowrap px-4 py-3"><TxLink hash={c.deployTx} chain={c.chain} /></td>
                 </tr>
               ))}
             </tbody>
