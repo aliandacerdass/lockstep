@@ -100,7 +100,7 @@ export function PhoneSimulator({ level, now, amountDue, nextStepIn, onPay, payDi
                   type="button"
                   onClick={onPay}
                   disabled={payDisabled}
-                  className="absolute inset-x-4 bottom-6 h-11 rounded-xl bg-ink text-sm font-semibold text-white disabled:opacity-60"
+                  className="mt-5 h-11 w-full rounded-xl bg-ink text-sm font-semibold text-white disabled:opacity-60"
                 >
                   Pay now
                 </button>

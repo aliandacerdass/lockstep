@@ -1,3 +1,4 @@
+import { LadderPlayground } from "@/components/story/LadderPlayground";
 import { PhoneStory } from "@/components/story/PhoneStory";
 import { Closing, Hero, Problem, Proof, Rules, WhyAvalanche } from "@/components/story/Sections";
 
@@ -9,6 +10,7 @@ export default function StoryPage() {
       <Problem />
       <PhoneStory />
       <Rules />
+      <LadderPlayground />
       <WhyAvalanche />
       <Proof />
       <Closing />
