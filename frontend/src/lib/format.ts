@@ -1,3 +1,4 @@
+import type { Lang } from "@/i18n/lang";
 const USDC_DECIMALS = 6;
 const UNIT = 10n ** BigInt(USDC_DECIMALS);
 
@@ -47,21 +48,24 @@ export function usdcToInput(value: bigint): string {
   return frac ? `${whole}.${frac}` : whole.toString();
 }
 
-export function formatDuration(seconds: number): string {
+const UNITS = { en: ["s", "m", "h", "d"], tr: ["sn", "dk", "sa", "g"] } as const;
+
+export function formatDuration(seconds: number, lang: Lang = "en"): string {
+  const [us, um, uh, ud] = UNITS[lang];
   const s = Math.max(0, Math.round(seconds));
-  if (s < 60) return `${s}s`;
+  if (s < 60) return `${s}${us}`;
   const m = Math.floor(s / 60);
-  if (m < 60) return `${m}m ${s % 60}s`;
+  if (m < 60) return `${m}${um} ${s % 60}${us}`;
   const h = Math.floor(m / 60);
-  if (h < 48) return `${h}h ${m % 60}m`;
-  return `${Math.floor(h / 24)}d ${h % 24}h`;
+  if (h < 48) return `${h}${uh} ${m % 60}${um}`;
+  return `${Math.floor(h / 24)}${ud} ${h % 24}${uh}`;
 }
 
-export function timeAgo(unixSeconds: number, now: number): string {
-  if (!unixSeconds) return "never";
+export function timeAgo(unixSeconds: number, now: number, lang: Lang = "en"): string {
+  if (!unixSeconds) return lang === "tr" ? "hiç" : "never";
   const d = now - unixSeconds;
-  if (d < 0) return "just now";
-  return `${formatDuration(d)} ago`;
+  if (d < 0) return lang === "tr" ? "az önce" : "just now";
+  return lang === "tr" ? `${formatDuration(d, lang)} önce` : `${formatDuration(d)} ago`;
 }
 
 export function formatUtc(unixSeconds: number): string {

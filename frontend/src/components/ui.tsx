@@ -4,16 +4,77 @@ import { useState, type ReactNode } from "react";
 import { chains, type ChainKey } from "@/config/chain";
 import { explorerFor } from "@/config/contracts";
 import type { TxState } from "@/hooks/useTx";
+import type { Copy } from "@/i18n/lang";
+import { useCopy } from "@/i18n/LangProvider";
 import { formatInt, shortHex } from "@/lib/format";
+
+const COPY: Copy<{
+  mockTitle: string;
+  mock: string;
+  copy: string;
+  copied: string;
+  loading: string;
+  computedAt: string;
+  from: string;
+  tryAgain: string;
+  unknown: string;
+  signing: (label: string) => string;
+  pending: string;
+  confirmed: string;
+  failed: string;
+}> = {
+  en: {
+    mockTitle: "Mocked in the demo. See How it works → Mocks.",
+    mock: "MOCK",
+    copy: "Copy",
+    copied: "Copied",
+    loading: "loading",
+    computedAt: "Computed at block",
+    from: "from",
+    tryAgain: "Try again",
+    unknown: "Unknown",
+    signing: (label) => `Confirm “${label}” in your wallet…`,
+    pending: "waiting for Fuji confirmation.",
+    confirmed: "confirmed.",
+    failed: "failed:",
+  },
+  tr: {
+    mockTitle: "Demoda simüle ediliyor. Bkz. Nasıl çalışır → Simülasyonlar.",
+    mock: "SİMÜLE",
+    copy: "Kopyala",
+    copied: "Kopyalandı",
+    loading: "yükleniyor",
+    computedAt: "Hesaplandığı blok:",
+    from: "kaynak:",
+    tryAgain: "Tekrar dene",
+    unknown: "Bilinmiyor",
+    signing: (label) => `“${label}” işlemini cüzdanınızda onaylayın…`,
+    pending: "Fuji onayı bekleniyor.",
+    confirmed: "onaylandı.",
+    failed: "başarısız:",
+  },
+};
+
+export const LEVEL_NAMES = ["Open", "Notice", "Partial restriction", "Full restriction"] as const;
+const LEVEL_NAMES_COPY: Copy<readonly string[]> = {
+  en: LEVEL_NAMES,
+  tr: ["Açık", "Uyarı", "Kısmi kısıtlama", "Tam kısıtlama"],
+};
+
+/** Lock level names (0–3) in the current language. `LEVEL_NAMES` stays the English list. */
+export function useLevelNames(): readonly string[] {
+  return useCopy(LEVEL_NAMES_COPY);
+}
 
 /** Marks a mocked part of the demo. Every mock in the UI uses this badge. */
 export function MockBadge({ title }: { title?: string }) {
+  const t = useCopy(COPY);
   return (
     <span
-      title={title ?? "Mocked in the demo. See How it works → Mocks."}
+      title={title ?? t.mockTitle}
       className="inline-flex items-center rounded-sm border border-white/25 bg-white/[0.06] px-1.5 py-px align-middle text-[11px] font-semibold tracking-wide text-white/80"
     >
-      MOCK
+      {t.mock}
     </span>
   );
 }
@@ -31,8 +92,10 @@ export function ExtLink({ href, children, className = "" }: { href: string; chil
   );
 }
 
-export function CopyButton({ value, label = "Copy" }: { value: string; label?: string }) {
+export function CopyButton({ value, label: labelProp }: { value: string; label?: string }) {
+  const t = useCopy(COPY);
   const [copied, setCopied] = useState(false);
+  const label = labelProp ?? t.copy;
   return (
     <button
       type="button"
@@ -45,7 +108,7 @@ export function CopyButton({ value, label = "Copy" }: { value: string; label?: s
           // Clipboard blocked; the full value is still in the tooltip.
         }
       }}
-      title={copied ? "Copied" : `${label} ${value}`}
+      title={copied ? t.copied : `${label} ${value}`}
       aria-label={`${label} ${value}`}
       className="inline-grid size-6 place-items-center rounded text-muted transition-colors hover:bg-sunken hover:text-ink"
     >
@@ -87,20 +150,21 @@ export const TxLink = ({ hash, chain = "money" }: { hash: string; chain?: ChainK
 /** Provenance line: which block a number was computed at, and which contract it came from. */
 /** `block` is a block of the chain `contract` lives on. */
 export function BlockStamp({ block, contract, contractLabel }: { block?: bigint; contract?: string; contractLabel?: string }) {
+  const t = useCopy(COPY);
   const explorer = contract ? explorerFor(contract) : chains.money.explorer;
   return (
     <p className="text-xs text-muted">
       {block === undefined ? (
-        <span className="skeleton inline-block w-40">loading</span>
+        <span className="skeleton inline-block w-40">{t.loading}</span>
       ) : (
         <>
-          Computed at block <ExtLink href={explorer.block(block)}>{formatInt(block)}</ExtLink>
+          {t.computedAt} <ExtLink href={explorer.block(block)}>{formatInt(block)}</ExtLink>
         </>
       )}
       {contract && (
         <>
           {" "}
-          from <ExtLink href={explorer.address(contract)}>{contractLabel ?? shortHex(contract)}</ExtLink>
+          {t.from} <ExtLink href={explorer.address(contract)}>{contractLabel ?? shortHex(contract)}</ExtLink>
         </>
       )}
     </p>
@@ -112,13 +176,14 @@ export function Skeleton({ className = "" }: { className?: string }) {
 }
 
 export function ErrorState({ title, detail, onRetry }: { title: string; detail?: string; onRetry?: () => void }) {
+  const t = useCopy(COPY);
   return (
     <div role="alert" className="rounded-md border border-danger/30 bg-danger-soft px-4 py-3 text-sm">
       <p className="font-semibold text-danger">{title}</p>
       {detail && <p className="mt-1 break-words text-ink-2">{detail}</p>}
       {onRetry && (
         <button type="button" onClick={onRetry} className="mt-2 font-semibold text-ink underline underline-offset-2">
-          Try again
+          {t.tryAgain}
         </button>
       )}
     </div>
@@ -159,7 +224,6 @@ export function Row({ label, children, hint }: { label: ReactNode; children: Rea
   );
 }
 
-export const LEVEL_NAMES = ["Open", "Notice", "Partial restriction", "Full restriction"] as const;
 const LEVEL_STYLE = [
   "bg-accent-soft text-accent-ink",
   "bg-warn-soft text-lv1",
@@ -168,10 +232,12 @@ const LEVEL_STYLE = [
 ] as const;
 
 export function LevelPill({ level }: { level: number }) {
+  const t = useCopy(COPY);
+  const names = useLevelNames();
   return (
     <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${LEVEL_STYLE[level] ?? LEVEL_STYLE[0]}`}>
       <span className="font-mono">{level}</span>
-      {LEVEL_NAMES[level] ?? "Unknown"}
+      {names[level] ?? t.unknown}
     </span>
   );
 }
@@ -203,25 +269,26 @@ export function Button({
 
 /** Inline status of the last wallet transaction. */
 export function TxStatus({ state }: { state: TxState }) {
+  const t = useCopy(COPY);
   if (state.status === "idle") return null;
   const tone =
     state.status === "error" ? "text-danger" : state.status === "success" ? "text-accent-ink" : "text-ink-2";
   return (
     <p className={`mt-2 text-sm ${tone}`} aria-live="polite">
-      {state.status === "signing" && <>Confirm “{state.label}” in your wallet…</>}
+      {state.status === "signing" && <>{t.signing(state.label)}</>}
       {state.status === "pending" && (
         <>
-          {state.label}: waiting for Fuji confirmation. <TxLink hash={state.hash} />
+          {state.label}: {t.pending} <TxLink hash={state.hash} />
         </>
       )}
       {state.status === "success" && (
         <>
-          {state.label}: confirmed. <TxLink hash={state.hash} />
+          {state.label}: {t.confirmed} <TxLink hash={state.hash} />
         </>
       )}
       {state.status === "error" && (
         <>
-          {state.label} failed: {state.message} {state.hash && <TxLink hash={state.hash} />}
+          {state.label} {t.failed} {state.message} {state.hash && <TxLink hash={state.hash} />}
         </>
       )}
     </p>

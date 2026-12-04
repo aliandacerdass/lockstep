@@ -2,19 +2,39 @@
 
 import { useEffect, useState } from "react";
 import { useEventIndex } from "@/hooks/useChainData";
+import type { Copy } from "@/i18n/lang";
+import { useCopy } from "@/i18n/LangProvider";
 import { formatUsdc } from "@/lib/format";
+
+type Id = bigint | number | string;
+
+const COPY: Copy<{ beat: (id: string, seq: Id) => string; repay: (loan: Id, amount: string) => string; originate: (loan: Id, amount: string) => string; reading: string }> = {
+  en: {
+    beat: (id, seq) => `heartbeat  ${id}…  seq ${seq}  P-256 ✓`,
+    repay: (loan, amount) => `repay      loan #${loan}  ${amount} USDC  → unlocked`,
+    originate: (loan, amount) => `originate  loan #${loan}  ${amount} USDC  → distributor`,
+    reading: "reading Avalanche Fuji…",
+  },
+  tr: {
+    beat: (id, seq) => `sinyal     ${id}…  sıra ${seq}  P-256 ✓`,
+    repay: (loan, amount) => `ödeme      kredi #${loan}  ${amount} USDC  → kilit açıldı`,
+    originate: (loan, amount) => `açılış     kredi #${loan}  ${amount} USDC  → dağıtıcı`,
+    reading: "Avalanche Fuji okunuyor…",
+  },
+};
 
 /** Recent on-chain events typed out one after another, like a terminal following the chain. */
 export function LiveFeed() {
   const ev = useEventIndex();
+  const t = useCopy(COPY);
   const d = ev.data;
   const lines: string[] = d
     ? [
-        ...d.heartbeats.slice(-4).map((h) => `heartbeat  ${h.deviceId.slice(0, 8)}…  seq ${h.seq}  P-256 ✓`),
-        ...d.payments.slice(-2).map((p) => `repay      loan #${p.loanId}  ${formatUsdc(p.interest + p.principal)} USDC  → unlocked`),
-        ...d.originations.slice(-2).map((o) => `originate  loan #${o.loanId}  ${formatUsdc(o.principal)} USDC  → distributor`),
+        ...d.heartbeats.slice(-4).map((h) => t.beat(h.deviceId.slice(0, 8), h.seq)),
+        ...d.payments.slice(-2).map((p) => t.repay(p.loanId, formatUsdc(p.interest + p.principal))),
+        ...d.originations.slice(-2).map((o) => t.originate(o.loanId, formatUsdc(o.principal))),
       ]
-    : ["reading Avalanche Fuji…"];
+    : [t.reading];
   return <Typer lines={lines} />;
 }
 

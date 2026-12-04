@@ -2,34 +2,34 @@
 
 /*
   LOCKSTEP tokens (dark). Only the logo's colours: black ground, white type, the brand red (the lock,
-  the logo, primary actions) and one green that means "paid / live / verified". Surfaces are a
-  green-tinted black. Lock levels escalate green → white → pale red → red; senior is white, junior
+  the logo, primary actions) and one gold that means "paid / live / verified". Surfaces are a
+  warm black. Lock levels escalate gold → white → pale red → red; senior is white, junior
   (first loss) is red.
 */
 @theme {
   --color-paper: #030303;
-  --color-surface: #0f1714;
-  --color-sunken: #131d19;
+  --color-surface: #12110e;
+  --color-sunken: #18160f;
   --color-ink: #f4f4f2;
   --color-ink-2: #dcdcd8;
   --color-muted: #a5a5a0;
-  --color-line: #1d2723;
-  --color-line-strong: #2e3b36;
+  --color-line: #26231b;
+  --color-line-strong: #3a3528;
 
   --color-brand: #e3100f;
   --color-brand-ink: #ff4a47;
   --color-brand-soft: rgb(227 16 15 / 0.14);
 
-  --color-accent: #2fa866;
-  --color-accent-ink: #63d394;
-  --color-accent-soft: rgb(47 168 102 / 0.16);
+  --color-accent: #d6a738;
+  --color-accent-ink: #f0c75e;
+  --color-accent-soft: rgb(214 167 56 / 0.15);
 
   --color-senior: #dfe5e2;
   --color-junior: #e3100f;
   --color-junior-soft: rgb(227 16 15 / 0.16);
   --color-junior-ink: #ff4a47;
 
-  --color-lv0: #2fa866;
+  --color-lv0: #d6a738;
   --color-lv1: #e9ece9;
   --color-lv2: #ff8a7a;
   --color-lv3: #ff3b38;
@@ -39,7 +39,7 @@
 
   /* Story band and its heartbeat trace. */
   --color-night: #030303;
-  --color-pulse: #2fa866;
+  --color-pulse: #d6a738;
 
   --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;

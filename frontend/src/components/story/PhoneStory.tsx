@@ -6,49 +6,190 @@ import { chains } from "@/config/chain";
 import { demoTransactions } from "@/config/contracts";
 import { usePoolSnapshot } from "@/hooks/useChainData";
 import { useScrollProgress } from "@/hooks/useMotion";
+import type { Copy } from "@/i18n/lang";
+import { useCopy } from "@/i18n/LangProvider";
 import { collateralMetrics, lastHeartbeats } from "@/lib/metrics";
 
 /** The five steps of one loan, each tied to the real Fuji transaction that performed it. */
 const STEPS = [
-  {
-    kicker: "Enrol",
-    title: "A key is born inside the phone",
-    body: "At sale, the phone creates a P-256 key in its secure chip. The private key never leaves the chip; its public half is registered on chain, and one phone can back only one loan.",
-    tx: "Enroll device",
-    lane: "DeviceRegistry.enroll",
-  },
-  {
-    kicker: "Heartbeat",
-    title: "Every day, the phone proves it is alive",
-    body: "It signs a sequence number and a recent block hash, so a heartbeat can't be replayed or made in advance. Avalanche's P-256 precompile checks it on chain.",
-    tx: "Device heartbeat verified",
-    lane: "HeartbeatHub.heartbeat",
-  },
-  {
-    kicker: "Late",
-    title: "A missed payment escalates slowly, by rule",
-    body: "Notice, then apps restricted, then the phone restricted, on a timetable fixed when the loan was signed. The lender can't skip a step. The emergency call never goes away.",
-    tx: "Originate loan 1",
-    lane: "LockRegistry.lockLevel",
-  },
-  {
-    kicker: "Pay",
-    title: "One payment, and the phone opens in seconds",
-    body: "The borrower pays in USDC (mobile money in production). The pool tells the device chain, the level drops to 0 and the phone unlocks. A late unlock is recorded on chain.",
-    tx: "Borrower pays the amount due",
-    lane: "LockstepPool.repay",
-  },
-  {
-    kicker: "Invest",
-    title: "The investor reads the same chain",
-    body: "Fresh collateral, lock levels, repayment and the junior buffer, straight from the contracts at one block. No lender report in between.",
-    tx: "Senior tranche deposit",
-    lane: "Senior / Junior vaults",
-  },
+  { tx: "Enroll device", lane: "DeviceRegistry.enroll" },
+  { tx: "Device heartbeat verified", lane: "HeartbeatHub.heartbeat" },
+  { tx: "Originate loan 1", lane: "LockRegistry.lockLevel" },
+  { tx: "Borrower pays the amount due", lane: "LockstepPool.repay" },
+  { tx: "Senior tranche deposit", lane: "Senior / Junior vaults" },
 ] as const;
 
+const COPY: Copy<{
+  steps: { kicker: string; title: string; body: string }[];
+  levelNames: string[];
+  section: string;
+  skip: string;
+  dayCaptions: string[];
+  waiting: string;
+  setup: string;
+  securing: string;
+  generating: string;
+  sealed: string;
+  nonExportable: string;
+  day1: string;
+  heartbeat: string;
+  signed: (n: number) => string;
+  verified: string;
+  day38: string;
+  unlocked: string;
+  paying: string;
+  unlockedNote: string;
+  payingNote: string;
+  paidRows: [string, string][];
+  paidFoot: string;
+  investor: string;
+  poolLive: string;
+  junior: string;
+  senior: string;
+  fresh: string;
+  dark: string;
+  loans: string;
+  loan: (id: string) => string;
+  readNow: string;
+  lockLevel: string;
+  lockLevelAria: (level: number, name: string | undefined) => string;
+  levelLine: (level: number, name: string | undefined) => string;
+}> = {
+  en: {
+    steps: [
+      {
+        kicker: "Enrol",
+        title: "A key is born inside the phone",
+        body: "At sale, the phone creates a P-256 key in its secure chip. The private key never leaves the chip; its public half is registered on chain, and one phone can back only one loan.",
+      },
+      {
+        kicker: "Heartbeat",
+        title: "Every day, the phone proves it is alive",
+        body: "It signs a sequence number and a recent block hash, so a heartbeat can't be replayed or made in advance. Avalanche's P-256 precompile checks it on chain.",
+      },
+      {
+        kicker: "Late",
+        title: "A missed payment escalates slowly, by rule",
+        body: "Notice, then apps restricted, then the phone restricted, on a timetable fixed when the loan was signed. The lender can't skip a step. The emergency call never goes away.",
+      },
+      {
+        kicker: "Pay",
+        title: "One payment, and the phone opens in seconds",
+        body: "The borrower pays in USDC (mobile money in production). The pool tells the device chain, the level drops to 0 and the phone unlocks. A late unlock is recorded on chain.",
+      },
+      {
+        kicker: "Invest",
+        title: "The investor reads the same chain",
+        body: "Fresh collateral, lock levels, repayment and the junior buffer, straight from the contracts at one block. No lender report in between.",
+      },
+    ],
+    levelNames: ["Open", "Notice", "Apps restricted", "Phone restricted"],
+    section: "How one loan works",
+    skip: "Skip the walkthrough",
+    dayCaptions: ["Day 30", "Day 31", "Day 34", "Day 38"],
+    waiting: "waiting",
+    setup: "Setup",
+    securing: "Securing this phone",
+    generating: "Generating key…",
+    sealed: "Key sealed in StrongBox",
+    nonExportable: "P-256 · non-exportable",
+    day1: "Day 1",
+    heartbeat: "Heartbeat",
+    signed: (n) => `#${n} signed`,
+    verified: "Verified on chain by the P-256 precompile",
+    day38: "Day 38",
+    unlocked: "Unlocked",
+    paying: "Paying…",
+    unlockedNote: "Seconds after the payment confirmed",
+    payingNote: "30.15 USDC to LockstepPool",
+    paidRows: [
+      ["Paid", "30.15 USDC"],
+      ["Device chain", "level 3 → 0"],
+      ["Next payment", "in 30 days"],
+    ],
+    paidFoot: "Your apps and data are untouched. A late unlock would be recorded on chain.",
+    investor: "Investor",
+    poolLive: "Pool, live on Fuji",
+    junior: "Junior",
+    senior: "Senior",
+    fresh: "Fresh collateral",
+    dark: "Dark receivables",
+    loans: "Loans",
+    loan: (id) => `Loan #${id}`,
+    readNow: "Read from the pool contract on Fuji right now.",
+    lockLevel: "Lock level",
+    lockLevelAria: (level, name) => `Lock level ${level}: ${name}`,
+    levelLine: (level, name) => `Level ${level} · ${name}`,
+  },
+  tr: {
+    steps: [
+      {
+        kicker: "Kayıt",
+        title: "Telefonun içinde bir anahtar doğar",
+        body: "Satışta telefon, güvenli çipinde bir P-256 anahtarı üretir. Özel anahtar çipten hiç çıkmaz; açık yarısı zincire kaydedilir. Bir telefon yalnızca bir krediye teminat olur.",
+      },
+      {
+        kicker: "Sinyal",
+        title: "Telefon her gün yaşadığını kanıtlar",
+        body: "Bir sıra numarasını ve yakın bir blok hash'ini imzalar; böylece sinyal tekrar oynatılamaz, önceden üretilemez. Avalanche'ın P-256 precompile'ı bunu zincirde doğrular.",
+      },
+      {
+        kicker: "Gecikme",
+        title: "Kaçan ödeme yavaş ve kurala göre ilerler",
+        body: "Önce uyarı, sonra uygulama kısıtı, sonra telefon kısıtı. Takvim kredi imzalanırken sabitlenir. Kredi veren adım atlayamaz. Acil arama hiç kapanmaz.",
+      },
+      {
+        kicker: "Ödeme",
+        title: "Tek ödeme, telefon saniyeler içinde açılır",
+        body: "Borçlu USDC ile öder (canlıda mobil para). Havuz cihaz zincirine bildirir, seviye 0'a iner ve kilit açılır. Geç açılan kilit zincire kaydedilir.",
+      },
+      {
+        kicker: "Yatırım",
+        title: "Yatırımcı aynı zinciri okur",
+        body: "Canlı teminat, kilit seviyeleri, geri ödeme ve ast dilim tamponu; tek blokta, doğrudan kontratlardan. Arada kredi veren raporu yok.",
+      },
+    ],
+    levelNames: ["Açık", "Uyarı", "Uygulamalar kısıtlı", "Telefon kısıtlı"],
+    section: "Bir kredi nasıl işler",
+    skip: "Anlatımı atla",
+    dayCaptions: ["30. gün", "31. gün", "34. gün", "38. gün"],
+    waiting: "bekleniyor",
+    setup: "Kurulum",
+    securing: "Telefon güvenceye alınıyor",
+    generating: "Anahtar üretiliyor…",
+    sealed: "Anahtar StrongBox'ta mühürlü",
+    nonExportable: "P-256 · dışa aktarılamaz",
+    day1: "1. gün",
+    heartbeat: "Sinyal",
+    signed: (n) => `#${n} imzalandı`,
+    verified: "Zincirde P-256 precompile ile doğrulandı",
+    day38: "38. gün",
+    unlocked: "Kilit açıldı",
+    paying: "Ödeniyor…",
+    unlockedNote: "Ödeme onayından saniyeler sonra",
+    payingNote: "30.15 USDC → LockstepPool",
+    paidRows: [
+      ["Ödenen", "30.15 USDC"],
+      ["Cihaz zinciri", "seviye 3 → 0"],
+      ["Sonraki ödeme", "30 gün sonra"],
+    ],
+    paidFoot: "Uygulamalarınıza ve verilerinize dokunulmadı. Geç açılan kilit zincire kaydedilirdi.",
+    investor: "Yatırımcı",
+    poolLive: "Havuz, Fuji'de canlı",
+    junior: "Ast",
+    senior: "Kıdemli",
+    fresh: "Canlı teminat",
+    dark: "Sessiz alacaklar",
+    loans: "Krediler",
+    loan: (id) => `Kredi #${id}`,
+    readNow: "Şu an Fuji'deki havuz kontratından okundu.",
+    lockLevel: "Kilit seviyesi",
+    lockLevelAria: (level, name) => `Kilit seviyesi ${level}: ${name}`,
+    levelLine: (level, name) => `Seviye ${level} · ${name}`,
+  },
+};
+
 const txFor = (prefix: string) => demoTransactions.find((t) => t.what.startsWith(prefix));
-const LEVEL_NAMES = ["Open", "Notice", "Apps restricted", "Phone restricted"];
 const LEVEL_COLORS = ["var(--color-lv0)", "var(--color-lv1)", "var(--color-lv2)", "var(--color-lv3)"];
 
 /** Scroll progress → active step, progress inside it, and the lock level during the "late" step. */
@@ -62,13 +203,14 @@ function storyState(p: number) {
 export function PhoneStory() {
   const [ref, progress] = useScrollProgress<HTMLElement>();
   const { step, local, level } = storyState(progress);
+  const t = useCopy(COPY);
   // Only a missed payment gets light: a red that deepens as the lock escalates.
   const glow = step === 2 ? [0, 0.06, 0.12, 0.2][level] : 0;
 
   return (
-    <section ref={ref} id="story" aria-label="How one loan works" data-pose="hide" className="relative h-[560vh] bg-[#030303]">
+    <section ref={ref} id="story" aria-label={t.section} data-pose="hide" className="relative h-[560vh] bg-[#030303]">
       <a href="#rules" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-20 focus:z-30 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:text-black">
-        Skip the walkthrough
+        {t.skip}
       </a>
       <div className="sticky top-0 h-dvh overflow-hidden">
         <div
@@ -81,7 +223,7 @@ export function PhoneStory() {
         <div className="relative mx-auto grid h-full max-w-6xl items-center gap-6 px-4 pb-6 pt-28 sm:px-6 md:pt-24 lg:grid-cols-[minmax(0,1fr)_340px_230px] lg:gap-10 lg:pt-16">
           {/* Copy */}
           <div className="relative min-h-[17rem] sm:min-h-[15rem] lg:min-h-[26rem]">
-            {STEPS.map((x, i) => (
+            {t.steps.map((x, i) => (
               <div
                 key={x.title}
                 aria-hidden={i !== step}
@@ -118,7 +260,7 @@ export function PhoneStory() {
                   <HeartbeatScreen active={step === 1} />
                 </Screen>
                 <Screen show={step === 2}>
-                  <PhoneSimulator bare level={level} now={1796377260} amountDue={30_150105n} nextStepIn={null} caption={["Day 30", "Day 31", "Day 34", "Day 38"][level]} />
+                  <PhoneSimulator bare level={level} now={1796377260} amountDue={30_150105n} nextStepIn={null} caption={t.dayCaptions[level]} />
                 </Screen>
                 <Screen show={step === 3}>
                   <PaidScreen active={step === 3} local={local} />
@@ -142,7 +284,7 @@ export function PhoneStory() {
                 style={{ height: `calc(${((step + local) / STEPS.length) * 100}% - 12px)` }}
               />
               {STEPS.map((x, i) => {
-                const t = txFor(x.tx);
+                const tx = txFor(x.tx);
                 const on = i <= step;
                 return (
                   <li key={x.lane} className="relative pb-5 pl-7 last:pb-0">
@@ -155,12 +297,12 @@ export function PhoneStory() {
                       {i === step && <span className="absolute size-[15px] animate-ping rounded-full bg-white/50" />}
                     </span>
                     <p className={`font-mono text-[11.5px] transition-colors duration-500 ${on ? "text-white" : "text-white/40"}`}>{x.lane}</p>
-                    {on && t ? (
-                      <a href={chains[t.chain].explorer.tx(t.txHash)} target="_blank" rel="noreferrer" className="font-mono text-[10.5px] text-white/55 underline decoration-white/20 underline-offset-2 hover:text-white">
-                        {t.txHash.slice(0, 12)}… Fuji
+                    {on && tx ? (
+                      <a href={chains[tx.chain].explorer.tx(tx.txHash)} target="_blank" rel="noreferrer" className="font-mono text-[10.5px] text-white/55 underline decoration-white/20 underline-offset-2 hover:text-white">
+                        {tx.txHash.slice(0, 12)}… Fuji
                       </a>
                     ) : (
-                      <p className="font-mono text-[10.5px] text-white/25">waiting</p>
+                      <p className="font-mono text-[10.5px] text-white/25">{t.waiting}</p>
                     )}
                   </li>
                 );
@@ -171,7 +313,7 @@ export function PhoneStory() {
 
         {/* Step progress across the bottom (all sizes) */}
         <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-6xl gap-1.5 px-4 pb-5 sm:px-6">
-          {STEPS.map((x, i) => (
+          {t.steps.map((x, i) => (
             <span key={x.kicker} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/10">
               <span className="block h-full bg-white" style={{ width: `${i < step ? 100 : i === step ? Math.round(local * 100) : 0}%` }} />
             </span>
@@ -207,10 +349,11 @@ function StatusBar({ label }: { label: string }) {
 function EnrollScreen({ local }: { local: number }) {
   const k = Math.min(1, local * 1.8);
   const pub = "04a1f9…c3e7b2";
+  const t = useCopy(COPY);
   return (
     <div className="flex h-full flex-col px-6">
-      <StatusBar label="Setup" />
-      <p className="mt-8 text-center text-[13px] text-white/60">Securing this phone</p>
+      <StatusBar label={t.setup} />
+      <p className="mt-8 text-center text-[13px] text-white/60">{t.securing}</p>
       <div className="relative mx-auto mt-6 grid size-44 place-items-center">
         <svg viewBox="0 0 100 100" className="absolute inset-0 size-full -rotate-90">
           <circle cx="50" cy="50" r="46" fill="none" stroke="rgb(255 255 255 / 0.08)" strokeWidth="3" />
@@ -229,8 +372,8 @@ function EnrollScreen({ local }: { local: number }) {
           </svg>
         </div>
       </div>
-      <p className="mt-6 text-center text-xl font-extrabold tracking-[-0.02em] text-white">{k < 1 ? "Generating key…" : "Key sealed in StrongBox"}</p>
-      <p className="mt-1 text-center font-mono text-[11px] text-white/50">P-256 · non-exportable</p>
+      <p className="mt-6 text-center text-xl font-extrabold tracking-[-0.02em] text-white">{k < 1 ? t.generating : t.sealed}</p>
+      <p className="mt-1 text-center font-mono text-[11px] text-white/50">{t.nonExportable}</p>
       <div className="mt-auto mb-10 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
         <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-white/45">Public key → DeviceRegistry</p>
         <p className="mt-1.5 font-mono text-[13px] text-white">{pub}</p>
@@ -245,11 +388,12 @@ function EnrollScreen({ local }: { local: number }) {
 /** Step 2: a live ECG trace across the screen and signed beats leaving for the chain. */
 function HeartbeatScreen({ active }: { active: boolean }) {
   const beat = "h26l5-26 6 50 6-24h27";
+  const t = useCopy(COPY);
   return (
     <div className="flex h-full flex-col px-6">
-      <StatusBar label="Day 1" />
-      <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.1em] text-white/50">Heartbeat</p>
-      <p className="mt-1 text-[34px] font-black leading-none tracking-[-0.04em] text-white">#128 signed</p>
+      <StatusBar label={t.day1} />
+      <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.1em] text-white/50">{t.heartbeat}</p>
+      <p className="mt-1 text-[34px] font-black leading-none tracking-[-0.04em] text-white">{t.signed(128)}</p>
       <div className="relative mt-8 h-32 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
         <svg viewBox="0 0 560 128" preserveAspectRatio="none" className={`absolute inset-y-0 left-0 h-full w-[200%] ${active ? "ecg-scroll" : ""}`}>
           <path d={`M0 64${beat}${beat}${beat}${beat}${beat}${beat}${beat}${beat}`} fill="none" stroke="var(--color-accent)" strokeWidth="2.5" strokeLinejoin="round" />
@@ -273,7 +417,7 @@ function HeartbeatScreen({ active }: { active: boolean }) {
           <svg viewBox="0 0 16 16" className="size-4"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
         </span>
         <p className="text-[13px] leading-snug text-white">
-          Verified on chain by the P-256 precompile <span className="font-mono">0x0100</span>
+          {t.verified} <span className="font-mono">0x0100</span>
         </p>
       </div>
     </div>
@@ -283,9 +427,10 @@ function HeartbeatScreen({ active }: { active: boolean }) {
 /** Step 4: pay, confirm, and the padlock opens. */
 function PaidScreen({ active, local }: { active: boolean; local: number }) {
   const paid = !active || local > 0.3;
+  const t = useCopy(COPY);
   return (
     <div className="flex h-full flex-col px-6">
-      <StatusBar label="Day 38" />
+      <StatusBar label={t.day38} />
       <div className="mt-14 flex flex-col items-center">
         <div className={`grid size-28 place-items-center rounded-full transition-colors duration-500 ${paid ? "bg-accent/20" : "bg-white/[0.06]"}`}>
           <svg viewBox="0 0 48 48" className="size-14">
@@ -300,24 +445,18 @@ function PaidScreen({ active, local }: { active: boolean; local: number }) {
             />
           </svg>
         </div>
-        <p className="mt-6 text-[30px] font-black leading-none tracking-[-0.04em] text-white">{paid ? "Unlocked" : "Paying…"}</p>
-        <p className="mt-2 text-[13px] text-white/60">{paid ? "Seconds after the payment confirmed" : "30.15 USDC to LockstepPool"}</p>
+        <p className="mt-6 text-[30px] font-black leading-none tracking-[-0.04em] text-white">{paid ? t.unlocked : t.paying}</p>
+        <p className="mt-2 text-[13px] text-white/60">{paid ? t.unlockedNote : t.payingNote}</p>
       </div>
       <div className="mt-10 space-y-2.5">
-        {(
-          [
-            ["Paid", "30.15 USDC", true],
-            ["Device chain", "level 3 → 0", paid],
-            ["Next payment", "in 30 days", paid],
-          ] as const
-        ).map(([k, v, ok]) => (
+        {t.paidRows.map(([k, v], i) => (
           <div key={k} className="flex items-center justify-between rounded-xl border border-white/10 px-4 py-3 text-[13px]">
             <span className="text-white/60">{k}</span>
-            <span className={`font-semibold transition-colors duration-500 ${ok ? "text-white" : "text-white/30"}`}>{v}</span>
+            <span className={`font-semibold transition-colors duration-500 ${i === 0 || paid ? "text-white" : "text-white/30"}`}>{v}</span>
           </div>
         ))}
       </div>
-      <p className="mt-auto mb-10 text-center text-[11px] leading-relaxed text-white/45">Your apps and data are untouched. A late unlock would be recorded on chain.</p>
+      <p className="mt-auto mb-10 text-center text-[11px] leading-relaxed text-white/45">{t.paidFoot}</p>
     </div>
   );
 }
@@ -329,10 +468,11 @@ function InvestorScreen() {
   const c = s ? collateralMetrics(s, lastHeartbeats(s, null)) : null;
   const pool = s ? Number(s.poolValue) / 1e6 : 0;
   const junior = s && s.poolValue > 0n ? Number(s.juniorValue) / Number(s.poolValue) : 0.25;
+  const t = useCopy(COPY);
   return (
     <div className="flex h-full flex-col px-6">
-      <StatusBar label="Investor" />
-      <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.1em] text-white/50">Pool, live on Fuji</p>
+      <StatusBar label={t.investor} />
+      <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.1em] text-white/50">{t.poolLive}</p>
       <p className="mt-1 text-[38px] font-black leading-none tracking-[-0.04em] text-white">
         {pool.toFixed(2)} <span className="text-base font-semibold text-white/50">USDC</span>
       </p>
@@ -341,13 +481,13 @@ function InvestorScreen() {
         <span className="flex-1 bg-senior" />
       </div>
       <p className="mt-2 flex justify-between text-[11px] text-white/55">
-        <span>Junior {Math.round(junior * 100)}%</span>
-        <span>Senior {Math.round((1 - junior) * 100)}%</span>
+        <span>{t.junior} {Math.round(junior * 100)}%</span>
+        <span>{t.senior} {Math.round((1 - junior) * 100)}%</span>
       </p>
       <div className="mt-7 grid grid-cols-2 gap-3">
         {[
-          ["Fresh collateral", c?.freshRatio != null ? `${Math.round(c.freshRatio * 100)}%` : "–", "text-accent"],
-          ["Dark receivables", c?.darkRatio != null ? `${Math.round(c.darkRatio * 100)}%` : "–", "text-white"],
+          [t.fresh, c?.freshRatio != null ? `${Math.round(c.freshRatio * 100)}%` : "–", "text-accent"],
+          [t.dark, c?.darkRatio != null ? `${Math.round(c.darkRatio * 100)}%` : "–", "text-white"],
         ].map(([k, v, tone]) => (
           <div key={k} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
             <p className="text-[11px] text-white/55">{k}</p>
@@ -355,27 +495,28 @@ function InvestorScreen() {
           </div>
         ))}
       </div>
-      <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.1em] text-white/50">Loans</p>
+      <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.1em] text-white/50">{t.loans}</p>
       <ul className="mt-2 divide-y divide-white/10 rounded-2xl border border-white/10">
         {(s?.loans ?? []).slice(0, 3).map((l) => (
           <li key={l.id.toString()} className="flex items-center justify-between px-4 py-3 text-[13px]">
-            <span className="text-white">Loan #{l.id.toString()}</span>
+            <span className="text-white">{t.loan(l.id.toString())}</span>
             <span className="flex items-center gap-2 text-white/70">
               <span className="size-2 rounded-full" style={{ background: LEVEL_COLORS[l.lockLevel] ?? LEVEL_COLORS[0] }} />
-              {LEVEL_NAMES[l.lockLevel] ?? "Open"}
+              {t.levelNames[l.lockLevel] ?? t.levelNames[0]}
             </span>
           </li>
         ))}
       </ul>
-      <p className="mt-auto mb-9 text-[11px] leading-relaxed text-white/45">Read from the pool contract on Fuji right now.</p>
+      <p className="mt-auto mb-9 text-[11px] leading-relaxed text-white/45">{t.readNow}</p>
     </div>
   );
 }
 
 /** The four-step lock ladder, lit up to the current level. */
 function LevelMeter({ level }: { level: number }) {
+  const t = useCopy(COPY);
   return (
-    <div aria-label={level < 0 ? "Lock level" : `Lock level ${level}: ${LEVEL_NAMES[level]}`}>
+    <div aria-label={level < 0 ? t.lockLevel : t.lockLevelAria(level, t.levelNames[level])}>
       <div className="flex h-24 items-end gap-2">
         {[0, 1, 2, 3].map((i) => (
           <span
@@ -385,7 +526,7 @@ function LevelMeter({ level }: { level: number }) {
           />
         ))}
       </div>
-      <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.1em] text-white/60">{level < 0 ? "Lock level" : `Level ${level} · ${LEVEL_NAMES[level]}`}</p>
+      <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.1em] text-white/60">{level < 0 ? t.lockLevel : t.levelLine(level, t.levelNames[level])}</p>
     </div>
   );
 }

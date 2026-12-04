@@ -20,21 +20,263 @@ import {
   ErrorState,
   ExtLink,
   Hex as HexText,
-  LEVEL_NAMES,
   LevelPill,
   MockBadge,
   Panel,
   Row,
   Skeleton,
   TxStatus,
+  useLevelNames,
 } from "@/components/ui";
 import { moneyChain } from "@/config/chain";
 import { contracts, explorerFor } from "@/config/contracts";
 import deployment from "@/config/fuji.json";
 import { useTx } from "@/hooks/useTx";
+import type { Copy } from "@/i18n/lang";
+import { useCopy, useLang } from "@/i18n/LangProvider";
 import { deviceClient, publicClient } from "@/lib/client";
 import { formatDuration, formatInt, formatUsdc, formatUtc } from "@/lib/format";
 import { LOAN_STATUS, STATUS_CLOSED } from "@/lib/snapshot";
+
+const COPY: Copy<{
+  title: string;
+  intro: string;
+  lookupLabel: string;
+  placeholder: string;
+  lookup: string;
+  badQuery: string;
+  readError: string;
+  notFound: (q: string) => string;
+  notFoundHint: string;
+  loan: (id: string) => string;
+  amountDue: string;
+  amountDueHint: string;
+  paidUntil: string;
+  closed: string;
+  ahead: (d: string) => string;
+  late: (d: string) => string;
+  closedHint: string;
+  status: string;
+  statuses: readonly string[];
+  principal: string;
+  payoff: string;
+  payoffHint: string;
+  instalment: string;
+  instalmentHint: (n: number, every: string) => string;
+  paidSoFar: string;
+  borrower: string;
+  deviceId: string;
+  lockProfile: string;
+  lockProfileHint: string;
+  profile: (name: string, notice: string, partial: string, full: string) => string;
+  demoScaleTitle: string;
+  demoScale: string;
+  onRamp: string;
+  onRampTitle: string;
+  onRampHint: string;
+  noWallet: string;
+  storyPage: string;
+  noWalletRest: string;
+  payAction: string;
+  nothingDue: string;
+  pay: (usdc: string) => string;
+  payHint: string;
+  approveLabel: string;
+  payLabel: string;
+  unlockLevel: (from: number) => string;
+  unlockedNow: string;
+  unlockedAfter: (s: number) => string;
+  unlockRule: string;
+  stamp: string;
+  recorded: string;
+  newestFirst: string;
+  failOpen: string;
+  failOpenAside: string;
+  poolClosed: string;
+  poolFuture: string;
+  paidInFull: string;
+  saysPaid: string;
+  lateBy: (d: string) => string;
+  deviceLabel: string;
+  levelDetail: (level: number, name: string) => string;
+  result: string;
+  unlockedResult: string;
+  applyLevel: (l: number) => string;
+  failOpenBody: (hours: number) => string;
+  dispute: string;
+  simulator: string;
+  simLevel: string;
+  show: string;
+  live: string;
+  preview: string;
+  liveHint: string;
+  previewHint: (p: number, live: number) => string;
+  simBody: string;
+  forRule: string;
+  chainTime: (time: string, block: string) => string;
+  readFrom: string;
+}> = {
+  en: {
+    title: "Borrower",
+    intro: "One loan as the borrower's phone sees it: the pool record on C-Chain and the lock level on the device chain, polled every 2 seconds.",
+    lookupLabel: "Loan id or device id",
+    placeholder: "Loan id (1) or device id (0x…)",
+    lookup: "Look up",
+    badQuery: "Enter a loan id (a whole number) or a 32-byte device id starting with 0x.",
+    readError: "Could not read this loan from Fuji.",
+    notFound: (q) => `No loan found for ${q}.`,
+    notFoundHint: "Loans are numbered from 1. A device id only resolves once a loan is bound to it.",
+    loan: (id) => `Loan #${id}`,
+    amountDue: "Amount due now",
+    amountDueHint: "USDC to be current again (amountDue)",
+    paidUntil: "Paid until",
+    closed: "Closed",
+    ahead: (d) => `${d} ahead`,
+    late: (d) => `${d} late`,
+    closedHint: "Paid in full; the lock is removed permanently",
+    status: "Status",
+    statuses: LOAN_STATUS,
+    principal: "Outstanding principal",
+    payoff: "Payoff now",
+    payoffHint: "accrued interest + principal",
+    instalment: "Instalment",
+    instalmentHint: (n, every) => `${n} instalments, every ${every}`,
+    paidSoFar: "Paid so far",
+    borrower: "Borrower",
+    deviceId: "Device id",
+    lockProfile: "Lock profile",
+    lockProfileHint: "fixed at origination",
+    profile: (name, notice, partial, full) => `${name}: notice +${notice}, partial +${partial}, full +${full}`,
+    demoScaleTitle: "Demo time scale: 1 day = 30 s. Same contract logic; the DEMO profile sets shorter timings.",
+    demoScale: "Demo time scale: one day is 30 seconds.",
+    onRamp: "Mobile money → USDC",
+    onRampTitle: "Mobile money on-ramp is mocked: this pays test USDC directly. Production: Kotani Pay / Fonbnk.",
+    onRampHint: "pays test USDC directly; anyone can repay a loan",
+    noWallet: "No wallet?",
+    storyPage: "The story page",
+    noWalletRest: "replays a recorded payment and unlock step by step, with each Fuji transaction.",
+    payAction: "pay the amount due",
+    nothingDue: "Nothing due",
+    pay: (usdc) => `Pay ${usdc} USDC`,
+    payHint: "approve, then repay(loanId, amountDue)",
+    approveLabel: "Approve USDC",
+    payLabel: "Pay amount due",
+    unlockLevel: (from) => `Level ${from} → 0.`,
+    unlockedNow: "The device chain showed the unlock as soon as the payment confirmed.",
+    unlockedAfter: (s) => `The device chain showed the unlock ${s} seconds after the payment confirmed.`,
+    unlockRule: "The rule allows at most one hour before a LateUnlock is recorded.",
+    stamp: "UNLOCKED · ON CHAIN · ",
+    recorded: "What the chains recorded",
+    newestFirst: "newest first",
+    failOpen: "Fail-open check",
+    failOpenAside: "what the phone evaluates",
+    poolClosed: "C-Chain pool: the loan is closed",
+    poolFuture: "C-Chain pool: paidUntil is in the future",
+    paidInFull: "paid in full",
+    saysPaid: "says paid",
+    lateBy: (d) => `late by ${d}`,
+    deviceLabel: "Device chain: LockRegistry lock level is 0",
+    levelDetail: (level, name) => `level ${level}, ${name}`,
+    result: "Result:",
+    unlockedResult: "phone unlocked",
+    applyLevel: (l) => `apply level ${l}`,
+    failOpenBody: (h) =>
+      `. The phone unlocks if either chain says paid. The lock is a ${h}-hour lease: with no chain contact for that long it lifts by itself, so a short airplane-mode trick does nothing and an outage affects a borrower for at most ${h} hours.`,
+    dispute: " A dispute is open, which freezes the lock at level 0.",
+    simulator: "Phone simulator",
+    simLevel: "Simulator level",
+    show: "Show",
+    live: "Live",
+    preview: "Preview level ",
+    liveHint: "Live: shows the level the phone would apply now.",
+    previewHint: (p, live) => `Preview of level ${p}; the live level is ${live}.`,
+    simBody:
+      " This is a simulator of the LOCKSTEP Android app, not the phone. The real app is a Device Owner kiosk; in production the lock is applied by Google Device Lock Controller or Samsung Knox Guard. See",
+    forRule: " for the rule.",
+    chainTime: (time, block) => `Chain time ${time}, block ${block}.`,
+    readFrom: ", read from",
+  },
+  tr: {
+    title: "Borçlu",
+    intro: "Bir kredi, borçlunun telefonunun gördüğü haliyle: C-Chain'deki havuz kaydı ve cihaz zincirindeki kilit seviyesi, 2 saniyede bir sorgulanır.",
+    lookupLabel: "Kredi kimliği veya cihaz kimliği",
+    placeholder: "Kredi kimliği (1) veya cihaz kimliği (0x…)",
+    lookup: "Sorgula",
+    badQuery: "Bir kredi kimliği (tam sayı) ya da 0x ile başlayan 32 baytlık bir cihaz kimliği girin.",
+    readError: "Bu kredi Fuji'den okunamadı.",
+    notFound: (q) => `${q} için kredi bulunamadı.`,
+    notFoundHint: "Krediler 1'den başlayarak numaralanır. Bir cihaz kimliği, ancak ona bir kredi bağlandıktan sonra sonuç verir.",
+    loan: (id) => `Kredi #${id}`,
+    amountDue: "Şu an ödenecek tutar",
+    amountDueHint: "Yeniden güncel olmak için gereken USDC (amountDue)",
+    paidUntil: "Şu tarihe kadar ödendi",
+    closed: "Kapandı",
+    ahead: (d) => `${d} önde`,
+    late: (d) => `${d} gecikmede`,
+    closedHint: "Tamamen ödendi; kilit kalıcı olarak kaldırıldı",
+    status: "Durum",
+    statuses: ["Yok", "Aktif", "Temerrütte", "Kapandı", "Zarar yazıldı"],
+    principal: "Kalan anapara",
+    payoff: "Şimdi kapatma tutarı",
+    payoffHint: "işlemiş faiz + anapara",
+    instalment: "Taksit",
+    instalmentHint: (n, every) => `${n} taksit, her ${every}`,
+    paidSoFar: "Şu ana kadar ödenen",
+    borrower: "Borçlu",
+    deviceId: "Cihaz kimliği",
+    lockProfile: "Kilit profili",
+    lockProfileHint: "kredi açılışında sabitlendi",
+    profile: (name, notice, partial, full) => `${name}: uyarı +${notice}, kısmi +${partial}, tam +${full}`,
+    demoScaleTitle: "Demo zaman ölçeği: 1 gün = 30 sn. Sözleşme mantığı aynı; DEMO profili daha kısa süreler belirler.",
+    demoScale: "Demo zaman ölçeği: bir gün 30 saniyedir.",
+    onRamp: "Mobil para → USDC",
+    onRampTitle: "Mobil para girişi simüle ediliyor: bu düğme doğrudan test USDC'si öder. Üretimde: Kotani Pay / Fonbnk.",
+    onRampHint: "doğrudan test USDC'si öder; herkes bir krediyi geri ödeyebilir",
+    noWallet: "Cüzdanınız yok mu?",
+    storyPage: "Hikâye sayfası",
+    noWalletRest: "kaydedilmiş bir ödemeyi ve kilit açmayı, her Fuji işlemiyle birlikte adım adım yeniden oynatır.",
+    payAction: "ödenecek tutarı ödemek",
+    nothingDue: "Ödenecek tutar yok",
+    pay: (usdc) => `${usdc} USDC öde`,
+    payHint: "önce approve, sonra repay(loanId, amountDue)",
+    approveLabel: "USDC onayı",
+    payLabel: "Ödenecek tutarı öde",
+    unlockLevel: (from) => `Seviye ${from} → 0.`,
+    unlockedNow: "Cihaz zinciri, ödeme onaylanır onaylanmaz kilidin açıldığını gösterdi.",
+    unlockedAfter: (s) => `Cihaz zinciri, ödeme onaylandıktan ${s} saniye sonra kilidin açıldığını gösterdi.`,
+    unlockRule: "Kural, bir LateUnlock kaydedilmeden önce en fazla bir saate izin verir.",
+    stamp: "KİLİT AÇILDI · ZİNCİRDE · ",
+    recorded: "Zincirlerin kaydettikleri",
+    newestFirst: "en yeni önce",
+    failOpen: "Arızada açık kontrolü",
+    failOpenAside: "telefonun değerlendirdiği",
+    poolClosed: "C-Chain havuzu: kredi kapandı",
+    poolFuture: "C-Chain havuzu: paidUntil gelecekte",
+    paidInFull: "tamamen ödendi",
+    saysPaid: "ödendi diyor",
+    lateBy: (d) => `${d} gecikmede`,
+    deviceLabel: "Cihaz zinciri: LockRegistry kilit seviyesi 0",
+    levelDetail: (level, name) => `seviye ${level}, ${name}`,
+    result: "Sonuç:",
+    unlockedResult: "telefonun kilidi açık",
+    applyLevel: (l) => `${l}. seviyeyi uygula`,
+    failOpenBody: (h) =>
+      `. Zincirlerden biri ödendi diyorsa telefonun kilidi açılır. Kilit ${h} saatlik bir kiralamadır: bu süre boyunca zincirle hiç bağlantı olmazsa kendiliğinden kalkar. Bu yüzden kısa bir uçak modu hilesi işe yaramaz ve bir kesinti borçluyu en fazla ${h} saat etkiler.`,
+    dispute: " Açık bir itiraz var; bu, kilidi 0. seviyede dondurur.",
+    simulator: "Telefon simülatörü",
+    simLevel: "Simülatör seviyesi",
+    show: "Göster",
+    live: "Canlı",
+    preview: "Önizleme seviyesi ",
+    liveHint: "Canlı: telefonun şu an uygulayacağı seviyeyi gösterir.",
+    previewHint: (p, live) => `${p}. seviyenin önizlemesi; canlı seviye ${live}.`,
+    simBody:
+      " Bu, telefonun kendisi değil, LOCKSTEP Android uygulamasının bir simülatörüdür. Gerçek uygulama bir Device Owner kioskudur; üretimde kilidi Google Device Lock Controller veya Samsung Knox Guard uygular. Kural için bkz.",
+    forRule: ".",
+    chainTime: (time, block) => `Zincir saati ${time}, blok ${block}.`,
+    readFrom: ", kaynak:",
+  },
+};
 
 const POLL_MS = 2_000;
 const DEFAULT_LOAN = String(deployment.demoDevice?.loanId ?? 1);
@@ -101,6 +343,7 @@ export default function BorrowerPage() {
 }
 
 function Borrower() {
+  const t = useCopy(COPY);
   const params = useSearchParams();
   const router = useRouter();
   const initial = params.get("device") ?? params.get("loan") ?? DEFAULT_LOAN;
@@ -127,36 +370,35 @@ function Borrower() {
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div className="max-w-2xl">
-          <h1 className="font-serif text-4xl tracking-[-0.01em] text-ink sm:text-5xl">Borrower</h1>
+          <h1 className="font-serif text-4xl tracking-[-0.01em] text-ink sm:text-5xl">{t.title}</h1>
           <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
-            One loan as the borrower&apos;s phone sees it: the pool record on C-Chain and the lock level on the device chain, polled every
-            2 seconds.
+            {t.intro}
           </p>
         </div>
         <form onSubmit={lookup} className="flex w-full max-w-md gap-2">
           <label className="flex-1">
-            <span className="sr-only">Loan id or device id</span>
+            <span className="sr-only">{t.lookupLabel}</span>
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Loan id (1) or device id (0x…)"
+              placeholder={t.placeholder}
               className="h-10 w-full rounded-md border border-line-strong bg-surface px-3 font-mono text-sm outline-none focus:border-accent"
             />
           </label>
           <Button type="submit" variant="secondary">
-            Look up
+            {t.lookup}
           </Button>
         </form>
       </header>
 
       {!query ? (
-        <ErrorState title="Enter a loan id (a whole number) or a 32-byte device id starting with 0x." />
+        <ErrorState title={t.badQuery} />
       ) : q.isError && !q.data ? (
-        <ErrorState title="Could not read this loan from Fuji." detail={q.error.message} onRetry={() => q.refetch()} />
+        <ErrorState title={t.readError} detail={q.error.message} onRetry={() => q.refetch()} />
       ) : !q.data ? (
         <Skeleton className="h-96 w-full" />
       ) : !q.data.found ? (
-        <EmptyState title={`No loan found for ${active}.`}>Loans are numbered from 1. A device id only resolves once a loan is bound to it.</EmptyState>
+        <EmptyState title={t.notFound(active)}>{t.notFoundHint}</EmptyState>
       ) : (
         <LoanView data={q.data} />
       )}
@@ -168,6 +410,9 @@ type Found = Extract<Awaited<ReturnType<typeof readBorrower>>, { found: true }>;
 
 function LoanView({ data }: { data: Found }) {
   const { loan, device, profile, now } = data;
+  const t = useCopy(COPY);
+  const { lang } = useLang();
+  const levelNames = useLevelNames();
   const [preview, setPreview] = useState<number | null>(null);
   const [paying, setPaying] = useState(false);
   /** Seconds from payment confirmation until the device chain showed level 0 (null: not measured yet). */
@@ -198,7 +443,7 @@ function LoanView({ data }: { data: Found }) {
       // approval still covers the amount due if another instalment falls due before the payment.
       const allowance = await publicClient.readContract({ address: contracts.usdc, abi: erc20Abi, functionName: "allowance", args: [address, contracts.pool] });
       if (allowance < data.payoff) {
-        const ok = await tx.run("Approve USDC", () =>
+        const ok = await tx.run(t.approveLabel, () =>
           write.mutateAsync({ address: contracts.usdc, abi: erc20Abi, functionName: "approve", args: [contracts.pool, data.payoff], chainId: moneyChain.id }),
         );
         if (!ok) return;
@@ -207,7 +452,7 @@ function LoanView({ data }: { data: Found }) {
       const amount = await publicClient.readContract({ ...pool, functionName: "amountDue", args: [data.loanId] });
       if (amount === 0n) return;
       const fromLevel = device.level;
-      const ok = await tx.run("Pay amount due", () =>
+      const ok = await tx.run(t.payLabel, () =>
         write.mutateAsync({ ...pool, functionName: "repay", args: [data.loanId, amount], chainId: moneyChain.id }),
       );
       if (ok && fromLevel > 0) setUnlock(await measureUnlock(data.loanId, fromLevel));
@@ -233,69 +478,69 @@ function LoanView({ data }: { data: Found }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="space-y-6">
-        <Panel title={`Loan #${data.loanId.toString()}`} aside={<BlockStamp block={data.blockNumber} contract={contracts.pool} contractLabel="LockstepPool" />}>
+        <Panel title={t.loan(data.loanId.toString())} aside={<BlockStamp block={data.blockNumber} contract={contracts.pool} contractLabel="LockstepPool" />}>
           <div className="grid gap-6 sm:grid-cols-2">
             <div>
-              <p className="text-sm text-muted">Amount due now</p>
+              <p className="text-sm text-muted">{t.amountDue}</p>
               <p className="mt-1 font-serif text-4xl text-ink">{formatUsdc(data.amountDue)}</p>
-              <p className="text-xs text-muted">USDC to be current again (amountDue)</p>
+              <p className="text-xs text-muted">{t.amountDueHint}</p>
             </div>
             <div>
-              <p className="text-sm text-muted">Paid until</p>
+              <p className="text-sm text-muted">{t.paidUntil}</p>
               <p className={`mt-1 font-serif text-2xl ${poolPaid ? "text-accent-ink" : "text-danger"}`}>
-                {closed ? "Closed" : poolPaid ? `${formatDuration(-late)} ahead` : `${formatDuration(late)} late`}
+                {closed ? t.closed : poolPaid ? t.ahead(formatDuration(-late, lang)) : t.late(formatDuration(late, lang))}
               </p>
-              <p className="text-xs text-muted">{closed ? "Paid in full; the lock is removed permanently" : formatUtc(Number(loan.paidUntil))}</p>
+              <p className="text-xs text-muted">{closed ? t.closedHint : formatUtc(Number(loan.paidUntil))}</p>
             </div>
           </div>
           <dl className="mt-5">
-            <Row label="Status">{LOAN_STATUS[loan.status] ?? loan.status}</Row>
-            <Row label="Outstanding principal">{formatUsdc(loan.principal)} USDC</Row>
-            <Row label="Payoff now" hint="accrued interest + principal">{formatUsdc(data.payoff)} USDC</Row>
-            <Row label="Instalment" hint={`${loan.instalments} instalments, every ${formatDuration(Number(loan.period))}`}>{formatUsdc(loan.instalment)} USDC</Row>
-            <Row label="Paid so far">{formatUsdc(loan.paidTotal)} USDC</Row>
-            <Row label="Borrower"><AddressLink address={loan.borrower} /></Row>
-            <Row label="Device id"><HexText value={loan.deviceId} head={10} tail={6} /></Row>
-            <Row label="Lock profile" hint="fixed at origination">
+            <Row label={t.status}>{t.statuses[loan.status] ?? loan.status}</Row>
+            <Row label={t.principal}>{formatUsdc(loan.principal)} USDC</Row>
+            <Row label={t.payoff} hint={t.payoffHint}>{formatUsdc(data.payoff)} USDC</Row>
+            <Row label={t.instalment} hint={t.instalmentHint(loan.instalments, formatDuration(Number(loan.period), lang))}>{formatUsdc(loan.instalment)} USDC</Row>
+            <Row label={t.paidSoFar}>{formatUsdc(loan.paidTotal)} USDC</Row>
+            <Row label={t.borrower}><AddressLink address={loan.borrower} /></Row>
+            <Row label={t.deviceId}><HexText value={loan.deviceId} head={10} tail={6} /></Row>
+            <Row label={t.lockProfile} hint={t.lockProfileHint}>
               {profile
-                ? `${profile.name}: notice +${formatDuration(profile.noticeAfter)}, partial +${formatDuration(profile.partialAfter)}, full +${formatDuration(profile.fullAfter)}`
+                ? t.profile(profile.name, formatDuration(profile.noticeAfter, lang), formatDuration(profile.partialAfter, lang), formatDuration(profile.fullAfter, lang))
                 : `#${loan.profile}`}
             </Row>
           </dl>
           {profile?.name === "DEMO" && (
             <p className="mt-3 flex items-center gap-2 text-xs text-muted">
-              <MockBadge title="Demo time scale: 1 day = 30 s. Same contract logic; the DEMO profile sets shorter timings." /> Demo time scale: one day is 30 seconds.
+              <MockBadge title={t.demoScaleTitle} /> {t.demoScale}
             </p>
           )}
 
           <div className="mt-5 border-t border-line pt-4">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="text-sm font-medium text-ink">Mobile money → USDC</p>
-              <MockBadge title="Mobile money on-ramp is mocked: this pays test USDC directly. Production: Kotani Pay / Fonbnk." />
-              <span className="text-xs text-muted">pays test USDC directly; anyone can repay a loan</span>
+              <p className="text-sm font-medium text-ink">{t.onRamp}</p>
+              <MockBadge title={t.onRampTitle} />
+              <span className="text-xs text-muted">{t.onRampHint}</span>
             </div>
             <div className="mt-3">
               {!address && <p className="mb-3 text-xs text-muted">
-                No wallet? <Link href="/" className="underline underline-offset-2 hover:text-ink">The story page</Link> replays a recorded payment and unlock step by step, with each Fuji transaction.
+                {t.noWallet} <Link href="/" className="underline underline-offset-2 hover:text-ink">{t.storyPage}</Link> {t.noWalletRest}
               </p>}
-              <RequireWallet action="pay the amount due">
+              <RequireWallet action={t.payAction}>
                 <div className="flex flex-wrap items-center gap-3">
                   <Button disabled={!canPay} onClick={pay}>
-                    {data.amountDue === 0n ? "Nothing due" : `Pay ${formatUsdc(data.amountDue)} USDC`}
+                    {data.amountDue === 0n ? t.nothingDue : t.pay(formatUsdc(data.amountDue))}
                   </Button>
-                  <span className="text-xs text-muted">approve, then repay(loanId, amountDue)</span>
+                  <span className="text-xs text-muted">{t.payHint}</span>
                 </div>
               </RequireWallet>
               <TxStatus state={tx.state} />
               {unlock && (
                 <div className="mt-4 flex items-center gap-4 rounded-xl border border-accent/30 bg-accent-soft px-4 py-3" role="status">
-                  <Stamp text="UNLOCKED · ON CHAIN · " center={unlock.seconds <= 1 ? "✓" : `${unlock.seconds}s`} className="stamp-slam size-16 shrink-0" />
+                  <Stamp text={t.stamp} center={unlock.seconds <= 1 ? "✓" : `${unlock.seconds}s`} className="stamp-slam size-16 shrink-0" />
                   <p className="text-sm text-ink">
-                    Level {unlock.from} → 0.{" "}
+                    {t.unlockLevel(unlock.from)}{" "}
                     {unlock.seconds <= 1
-                      ? "The device chain showed the unlock as soon as the payment confirmed."
-                      : `The device chain showed the unlock ${unlock.seconds} seconds after the payment confirmed.`}{" "}
-                    The rule allows at most one hour before a LateUnlock is recorded.
+                      ? t.unlockedNow
+                      : t.unlockedAfter(unlock.seconds)}{" "}
+                    {t.unlockRule}
                   </p>
                 </div>
               )}
@@ -303,20 +548,18 @@ function LoanView({ data }: { data: Found }) {
           </div>
         </Panel>
 
-        <Panel title="What the chains recorded" aside={<span className="text-xs text-muted">newest first</span>}>
+        <Panel title={t.recorded} aside={<span className="text-xs text-muted">{t.newestFirst}</span>}>
           <LoanTimeline loanId={data.loanId} paidUntil={Number(loan.paidUntil)} now={now} open={!closed} />
         </Panel>
 
-        <Panel title="Fail-open check" aside={<span className="text-xs text-muted">what the phone evaluates</span>}>
+        <Panel title={t.failOpen} aside={<span className="text-xs text-muted">{t.failOpenAside}</span>}>
           <ul className="space-y-3 text-sm">
-            <Signal ok={poolPaid} label={closed ? "C-Chain pool: the loan is closed" : "C-Chain pool: paidUntil is in the future"} source={contracts.pool} detail={closed ? "paid in full" : poolPaid ? "says paid" : `late by ${formatDuration(late)}`} />
-            <Signal ok={deviceSaysOpen} label="Device chain: LockRegistry lock level is 0" source={contracts.lockRegistry} detail={`level ${device.level}, ${LEVEL_NAMES[device.level] ?? ""}`} />
+            <Signal ok={poolPaid} label={closed ? t.poolClosed : t.poolFuture} source={contracts.pool} detail={closed ? t.paidInFull : poolPaid ? t.saysPaid : t.lateBy(formatDuration(late, lang))} />
+            <Signal ok={deviceSaysOpen} label={t.deviceLabel} source={contracts.lockRegistry} detail={t.levelDetail(device.level, levelNames[device.level] ?? "")} />
           </ul>
           <p className="mt-4 rounded-md bg-sunken px-3 py-2.5 text-sm text-ink-2">
-            Result: <strong className="text-ink">{effectiveLevel === 0 ? "phone unlocked" : `apply level ${effectiveLevel}`}</strong>. The phone unlocks if
-            either chain says paid. The lock is a {device.leaseSeconds / 3600}-hour lease: with no chain contact for that long it lifts by itself,
-            so a short airplane-mode trick does nothing and an outage affects a borrower for at most {device.leaseSeconds / 3600} hours.
-            {device.disputed && " A dispute is open, which freezes the lock at level 0."}
+            {t.result} <strong className="text-ink">{effectiveLevel === 0 ? t.unlockedResult : t.applyLevel(effectiveLevel)}</strong>{t.failOpenBody(device.leaseSeconds / 3600)}
+            {device.disputed && t.dispute}
           </p>
         </Panel>
       </div>
@@ -324,19 +567,19 @@ function LoanView({ data }: { data: Found }) {
       <aside className="space-y-4 lg:sticky lg:top-32 lg:self-start">
         <div className="flex items-center justify-between">
           <p className="text-sm font-semibold text-ink">
-            Phone simulator
+            {t.simulator}
           </p>
           <LevelPill level={shownLevel} />
         </div>
-        <div className="flex flex-wrap items-center gap-1 text-xs" role="group" aria-label="Simulator level">
-          <span className="mr-1 text-muted">Show</span>
+        <div className="flex flex-wrap items-center gap-1 text-xs" role="group" aria-label={t.simLevel}>
+          <span className="mr-1 text-muted">{t.show}</span>
           <button
             type="button"
             onClick={() => setPreview(null)}
             aria-pressed={preview === null}
             className={`rounded px-2 py-1 ${preview === null ? "bg-ink text-paper" : "border border-line text-muted hover:text-ink"}`}
           >
-            Live
+            {t.live}
           </button>
           {[0, 1, 2, 3].map((l) => (
             <button
@@ -346,25 +589,24 @@ function LoanView({ data }: { data: Found }) {
               aria-pressed={preview === l}
               className={`min-w-7 rounded px-2 py-1 ${preview === l ? "bg-ink text-paper" : "border border-line text-muted hover:text-ink"}`}
             >
-              <span className="sr-only">Preview level </span>
+              <span className="sr-only">{t.preview}</span>
               {l}
             </button>
           ))}
         </div>
         <PhoneSimulator level={shownLevel} now={now} amountDue={data.amountDue} nextStepIn={preview === null ? nextStepIn : null} onPay={pay} payDisabled={!canPay} />
         <p className="text-xs leading-relaxed text-muted">
-          {preview === null ? "Live: shows the level the phone would apply now." : `Preview of level ${preview}; the live level is ${effectiveLevel}.`} This is a
-          simulator of the LOCKSTEP Android app, not the phone. The real app is a Device Owner kiosk; in production the lock is applied by
-          Google Device Lock Controller or Samsung Knox Guard. See{" "}
-          <ExtLink href={explorerFor(contracts.lockRegistry).address(contracts.lockRegistry)}>LockRegistry</ExtLink> for the rule.
+          {preview === null ? t.liveHint : t.previewHint(preview, effectiveLevel)}{t.simBody}{" "}
+          <ExtLink href={explorerFor(contracts.lockRegistry).address(contracts.lockRegistry)}>LockRegistry</ExtLink>{t.forRule}
         </p>
-        <p className="text-xs text-muted">Chain time {formatUtc(now)}, block {formatInt(data.blockNumber)}.</p>
+        <p className="text-xs text-muted">{t.chainTime(formatUtc(now), formatInt(data.blockNumber))}</p>
       </aside>
     </div>
   );
 }
 
 function Signal({ ok, label, detail, source }: { ok: boolean; label: string; detail: string; source: string }) {
+  const t = useCopy(COPY);
   return (
     <li className="flex items-start gap-3">
       <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full ${ok ? "bg-accent-soft text-accent-ink" : "bg-sunken text-muted"}`} aria-hidden>
@@ -377,7 +619,7 @@ function Signal({ ok, label, detail, source }: { ok: boolean; label: string; det
       <span>
         <span className="text-ink">{label}</span>
         <span className="block text-xs text-muted">
-          {detail}, read from <ExtLink href={explorerFor(source).address(source)}>{source.slice(0, 8)}…</ExtLink>
+          {detail}{t.readFrom} <ExtLink href={explorerFor(source).address(source)}>{source.slice(0, 8)}…</ExtLink>
         </span>
       </span>
     </li>
