@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { chains, SINGLE_CHAIN } from "@/config/chain";
 import { demoTransactions, deployedContracts } from "@/config/contracts";
-import { usePoolSnapshot } from "@/hooks/useChainData";
+import { useState } from "react";
+import { useEventIndex, usePoolSnapshot } from "@/hooks/useChainData";
+import { verifyHeartbeat, type HeartbeatCheck } from "@/lib/verifyHeartbeat";
 import { formatInt } from "@/lib/format";
 import { collateralMetrics, lastHeartbeats } from "@/lib/metrics";
 import { formatUtc } from "@/lib/format";
@@ -67,7 +69,7 @@ function EvidenceCard() {
   const latest = s?.loans.filter((l) => l.heartbeat.lastSeen > 0).sort((a, b) => b.heartbeat.lastSeen - a.heartbeat.lastSeen)[0];
   return (
     <aside aria-label="Latest heartbeat on chain" className="relative self-start lg:mt-10">
-      <div className="evidence-card relative rotate-[1.5deg] rounded-2xl border border-line bg-surface p-6 shadow-[0_1px_0_rgb(255_255_255)_inset,0_24px_48px_-28px_rgb(19_32_28/0.45)]">
+      <div className="evidence-card relative rotate-[0.6deg] rounded-2xl border border-line bg-surface p-6 shadow-[0_1px_0_rgb(255_255_255)_inset,0_24px_48px_-28px_rgb(19_32_28/0.45)]">
         <p className="text-sm font-semibold text-ink">Latest heartbeat accepted</p>
         <p className="mt-1 text-xs text-muted">HeartbeatHub, read from Fuji just now</p>
         <dl className="mt-5 space-y-3 text-sm">
@@ -77,10 +79,56 @@ function EvidenceCard() {
           <Line k="Signed at" v={latest ? formatUtc(latest.heartbeat.lastSeen) : null} />
           <Line k="Signature" v="P-256, checked by precompile 0x0100" />
         </dl>
+        <VerifyButton deviceId={latest?.deviceId} />
         <Stamp text="VERIFIED ON CHAIN · P-256 · " center="✓" className="stamp-slam absolute -right-6 -top-8 size-28" />
       </div>
-      <div aria-hidden className="absolute inset-0 -z-10 -rotate-[2.5deg] rounded-2xl border border-line bg-sunken" />
+      <div aria-hidden className="absolute inset-0 -z-10 -rotate-[1.8deg] rounded-2xl border border-line bg-sunken" />
     </aside>
+  );
+}
+
+/** Re-runs the latest heartbeat's signature check against the precompile, from the visitor's browser. */
+function VerifyButton({ deviceId }: { deviceId?: string }) {
+  const events = useEventIndex();
+  const [state, setState] = useState<{ status: "idle" | "busy" } | { status: "done"; check: HeartbeatCheck } | { status: "error"; message: string }>({ status: "idle" });
+  const beat = deviceId ? events.data?.heartbeats.filter((h) => h.deviceId.toLowerCase() === deviceId.toLowerCase()).at(-1) : undefined;
+  const short = (h: string) => `${h.slice(0, 10)}…${h.slice(-6)}`;
+
+  async function run() {
+    if (!beat) return;
+    setState({ status: "busy" });
+    try {
+      setState({ status: "done", check: await verifyHeartbeat(beat.transactionHash, beat.loanId) });
+    } catch (e) {
+      setState({ status: "error", message: e instanceof Error ? e.message.split("\n")[0] ?? "failed" : "failed" });
+    }
+  }
+
+  return (
+    <div className="mt-5">
+      <button
+        type="button"
+        onClick={run}
+        disabled={!beat || state.status === "busy"}
+        className="inline-flex h-10 w-full items-center justify-center rounded-full border border-ink text-sm font-semibold text-ink transition-colors hover:bg-ink hover:text-white disabled:border-line-strong disabled:text-muted disabled:hover:bg-transparent"
+      >
+        {state.status === "busy" ? "Asking the precompile…" : beat ? "Check the signature yourself" : "Loading the heartbeat…"}
+      </button>
+      {state.status === "done" && (
+        <div className="screen-in mt-4 rounded-xl bg-sunken p-4 font-mono text-[11.5px] leading-relaxed text-ink-2" aria-live="polite">
+          <p className="font-sans text-sm font-semibold text-ink">
+            {state.check.valid ? "Valid: the device key signed this heartbeat." : "Not valid."}
+          </p>
+          <p className="mt-2">eth_call 0x…0100</p>
+          <p>digest {short(state.check.digest)}</p>
+          <p>r {short(state.check.r)} · s {short(state.check.s)}</p>
+          <p>returned {short(state.check.result)}</p>
+          <p>gas {state.check.gas.toLocaleString("en-US")}</p>
+          <p className="mt-2 font-sans text-xs text-muted">Run from your browser: the signature comes from the transaction calldata, the hashing is SHA-256 here, and the check is Avalanche&apos;s precompile, not LOCKSTEP code.</p>
+        </div>
+      )}
+      {state.status === "error" && <p className="mt-3 text-sm text-danger">{state.message}</p>}
+    </div>
   );
 }
 
