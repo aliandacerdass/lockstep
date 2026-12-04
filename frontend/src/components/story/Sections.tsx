@@ -36,7 +36,7 @@ export function Hero() {
           <RiseWords text="The phone is the collateral. Now investors can check it." />
         </h1>
         <p className="mt-7 max-w-[56ch] text-[17px] leading-relaxed text-ink-2">
-          Millions of phones in Kenya are sold on credit, and a remote lock is the only security behind each loan. LOCKSTEP puts that
+          Millions of phones in Kenya and across Africa are sold on credit, and a remote lock is the only security behind each loan. LOCKSTEP puts that
           lock on Avalanche: the phone signs a daily heartbeat with a key in its secure chip, the contract decides the lock by rules
           the lender cannot bend, and a senior/junior USDC pool funds the loans.
         </p>
@@ -294,7 +294,7 @@ export function WhyAvalanche() {
           <h2 className="max-w-[16ch] font-serif text-4xl leading-tight text-ink sm:text-5xl">Money on C-Chain, phones on their own chain</h2>
           <p className="mt-6 max-w-[54ch] text-[16px] leading-relaxed text-ink-2">
             Investors, USDC and the loan book live on Avalanche C-Chain. A million phones checking in every day is a different load, so
-            the device contracts run on a LOCKSTEP L1 with its own gas token, where only allowlisted relayers can send transactions.
+            the device contracts are built to run on a LOCKSTEP L1 with its own gas token, where only allowlisted relayers can send transactions.
             Avalanche&apos;s interchain messaging (ICM) carries every payment from the pool to the device chain.
           </p>
           <ul className="mt-6 space-y-2 text-[15px] text-ink-2">

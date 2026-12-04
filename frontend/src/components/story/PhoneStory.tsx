@@ -18,7 +18,7 @@ const STEPS = [
   },
   {
     title: "Every day, the phone signs a heartbeat",
-    body: "The phone signs a sequence number and a recent block hash, so a heartbeat cannot be replayed or made in advance. Avalanche's P-256 precompile checks the signature on chain for about 31,000 gas.",
+    body: "The phone signs a sequence number and a recent block hash, so a heartbeat cannot be replayed or made in advance. Avalanche's P-256 precompile checks the signature on chain; a transaction that does only that costs about 31,000 gas.",
     tx: "Device heartbeat verified",
     lane: "heartbeat · P-256 ✓",
   },
