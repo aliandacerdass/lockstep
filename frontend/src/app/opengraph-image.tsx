@@ -8,7 +8,7 @@ export const contentType = "image/png";
 export default function OpengraphImage() {
   const bars = [
     { h: 70, c: "#4fd1a1" },
-    { h: 120, c: "#a87b06" },
+    { h: 120, c: "#7f8a2e" },
     { h: 170, c: "#c2510c" },
     { h: 220, c: "#b42318" },
   ];

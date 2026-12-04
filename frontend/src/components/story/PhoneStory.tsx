@@ -14,33 +14,42 @@ const STEPS = [
     title: "A key is born inside the phone",
     body: "At sale, the phone creates a P-256 key in its secure chip (StrongBox or TEE). The private key never leaves the chip. Its public half is registered on chain, and one phone can back only one loan.",
     tx: "Enroll device",
-    lane: "DeviceRegistry.enroll",
+    lane: "enroll · key registered",
   },
   {
     title: "Every day, the phone signs a heartbeat",
     body: "The phone signs a sequence number and a recent block hash, so a heartbeat cannot be replayed or made in advance. Avalanche's P-256 precompile checks the signature on chain for about 31,000 gas.",
     tx: "Device heartbeat verified",
-    lane: "HeartbeatHub.heartbeat · P-256 ✓",
+    lane: "heartbeat · P-256 ✓",
   },
   {
     title: "A missed payment escalates slowly, by rule",
     body: "Days late are counted from the pool's paidUntil, against a profile fixed when the loan was signed: a notice first, then apps restricted, then the phone restricted. The lender cannot skip a step or lock early. The emergency call never goes away.",
     tx: "Originate loan 1",
-    lane: "LockRegistry.lockLevel 0 → 1 → 2 → 3",
+    lane: "lockLevel 0 → 3",
   },
   {
     title: "One payment, and the phone opens in seconds",
     body: "The borrower pays the amount due in USDC (mobile money in production). The pool tells the device chain, the level drops to 0, and the phone unlocks. If the unlock takes longer than an hour, a LateUnlock event records it for anyone to see.",
     tx: "Borrower pays the amount due",
-    lane: "LockstepPool.repay → Unlocked",
+    lane: "repay → Unlocked",
   },
   {
     title: "The investor sees the same chain",
     body: "Fresh collateral, lock levels, repayment rates and the junior buffer are read straight from the contracts at one block. No lender report sits in between.",
     tx: "Senior tranche deposit",
-    lane: "SeniorVault · JuniorVault",
+    lane: "tranche deposits",
   },
 ] as const;
+
+/** What the phone's lock screen says under the clock: time passing is what drives the lock. */
+function dayCaption(step: number, level: number): string {
+  if (step === 0) return "Day 0 · phone sold on credit";
+  if (step === 1) return "Day 1 · heartbeat signed";
+  if (step === 2) return ["Day 30 · payment due today", "Day 31 · 1 day late", "Day 34 · 4 days late", "Day 38 · 8 days late"][level] ?? "";
+  if (step === 3) return "Day 38 · paid, unlocked";
+  return "Day 38 · current again";
+}
 
 const txFor = (prefix: string) => demoTransactions.find((t) => t.what.startsWith(prefix));
 
@@ -90,7 +99,7 @@ export function PhoneStory() {
 
           {/* Phone, driven by the scroll */}
           <div className="relative mx-auto -mb-48 origin-top scale-[0.6] drop-shadow-[0_0_60px_rgb(79_209_161/0.14)] sm:mb-0 sm:scale-90 lg:scale-100">
-            <PhoneSimulator level={level} now={1796380800 + Math.round(progress * 86400)} amountDue={30_150105n} nextStepIn={null} />
+            <PhoneSimulator level={level} now={1796377260} amountDue={30_150105n} nextStepIn={null} caption={dayCaption(step, level)} />
             <KeyBirth show={step === 0} local={local} />
             <Pulse show={step === 1} />
             <UnlockFlash show={step === 3} />
@@ -111,12 +120,16 @@ export function PhoneStory() {
                     target="_blank"
                     rel="noreferrer"
                     tabIndex={on ? 0 : -1}
-                    className={`relative block rounded-lg border px-3 py-2 text-[12px] leading-snug transition-all duration-500 ${
-                      on ? "border-[var(--color-pulse)]/40 bg-white/[0.06] text-white" : "border-white/10 text-white/25"
-                    } ${i === step ? "translate-x-0" : on ? "translate-x-0 opacity-70" : "translate-x-3"}`}
+                    className={`relative block w-full whitespace-nowrap rounded-lg border px-3 py-2 text-[12px] leading-snug transition-colors duration-500 ${
+                      i === step
+                        ? "border-[var(--color-pulse)]/50 bg-white/[0.08] text-[#e6efe9]"
+                        : on
+                          ? "border-white/15 text-[#b9c7c1]"
+                          : "border-white/10 text-[#6f817a]"
+                    }`}
                   >
                     <span className="font-mono text-[11px]">{x.lane}</span>
-                    {i === 1 && on && <Stamp text="VERIFIED · P-256 · ON CHAIN · " center="✓" tone="pulse" className="stamp-slam absolute -right-5 -top-5 size-14" />}
+                    {i === 1 && on && <Stamp text="VERIFIED · P-256 · ON CHAIN · " center="✓" tone="pulse" className="stamp-slam absolute -left-9 top-1/2 size-12 -translate-y-1/2" />}
                     {on && t && <span className="mt-0.5 block font-mono text-[10px] text-[var(--color-pulse)]">{t.txHash.slice(0, 10)}… on Fuji</span>}
                   </a>
                 );
@@ -151,7 +164,7 @@ function Ladder({ level }: { level: number }) {
           <span
             key={i}
             className="w-7 rounded-md transition-[background-color,height] duration-500"
-            style={{ height: `${28 + i * 22}%`, background: level >= i ? colors[level] : "rgb(255 255 255 / 0.1)" }}
+            style={{ height: `${28 + i * 22}%`, background: level >= i ? colors[i] : "rgb(255 255 255 / 0.1)" }}
           />
         ))}
       </div>
@@ -166,7 +179,7 @@ function KeyBirth({ show, local }: { show: boolean; local: number }) {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-x-6 top-24 rounded-2xl bg-[#0f1d19]/92 px-4 py-5 text-center text-white backdrop-blur transition-opacity duration-500"
+      className="pointer-events-none absolute inset-x-6 top-[150px] rounded-2xl bg-[#0f1d19]/92 px-4 py-5 text-center text-white backdrop-blur transition-opacity duration-500"
       style={{ opacity: show ? 1 : 0 }}
     >
       <svg viewBox="0 0 48 48" className="mx-auto size-14">
@@ -195,7 +208,7 @@ function UnlockFlash({ show }: { show: boolean }) {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-x-6 bottom-20 rounded-2xl bg-accent px-4 py-3 text-center text-sm font-semibold text-white shadow-lg transition-[opacity,transform] duration-500"
+      className="pointer-events-none absolute inset-x-6 top-16 rounded-2xl bg-accent px-4 py-3 text-center text-sm font-semibold text-white shadow-lg transition-[opacity,transform] duration-500"
       style={{ opacity: show ? 1 : 0, transform: `translateY(${show ? 0 : 12}px)` }}
     >
       Payment confirmed. Phone unlocked.
@@ -213,11 +226,11 @@ function InvestorView({ show }: { show: boolean }) {
   return (
     <div
       aria-hidden={!show}
-      className="absolute -inset-x-10 top-16 rounded-2xl border border-white/10 bg-[#f4f7f5] p-5 text-ink shadow-2xl transition-[opacity,transform] duration-700 ease-[cubic-bezier(.16,1,.3,1)]"
+      className="absolute inset-x-3 top-14 rounded-2xl border border-white/10 bg-[#f4f7f5] p-4 text-ink shadow-2xl transition-[opacity,transform] duration-700 ease-[cubic-bezier(.16,1,.3,1)]"
       style={{ opacity: show ? 1 : 0, transform: `translateY(${show ? 0 : 40}px) scale(${show ? 1 : 0.96})` }}
     >
       <p className="text-sm font-semibold">Pool, live on Fuji</p>
-      <p className="mt-3 font-serif text-4xl">{pool.toFixed(2)} <span className="font-sans text-sm text-muted">USDC</span></p>
+      <p className="mt-2 font-serif text-3xl">{pool.toFixed(2)} <span className="font-sans text-sm text-muted">USDC</span></p>
       <div className="mt-4 flex h-3 overflow-hidden rounded-full">
         <span className="bg-junior" style={{ width: `${junior * 100}%` }} />
         <span className="flex-1 bg-senior" />

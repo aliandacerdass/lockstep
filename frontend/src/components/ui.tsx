@@ -162,14 +162,14 @@ export function Row({ label, children, hint }: { label: ReactNode; children: Rea
 export const LEVEL_NAMES = ["Open", "Notice", "Partial restriction", "Full restriction"] as const;
 const LEVEL_STYLE = [
   "bg-accent-soft text-accent-ink",
-  "bg-warn-soft text-[#7d5b04]",
+  "bg-warn-soft text-[#56601c]",
   "bg-[#fde9da] text-[#9a3f08]",
   "bg-danger-soft text-danger",
 ] as const;
 
 export function LevelPill({ level }: { level: number }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ${LEVEL_STYLE[level] ?? LEVEL_STYLE[0]}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${LEVEL_STYLE[level] ?? LEVEL_STYLE[0]}`}>
       <span className="font-mono">{level}</span>
       {LEVEL_NAMES[level] ?? "Unknown"}
     </span>

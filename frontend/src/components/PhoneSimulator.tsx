@@ -10,6 +10,8 @@ interface Props {
   amountDue: bigint;
   /** Seconds until the next restriction step, if one is scheduled. */
   nextStepIn: number | null;
+  /** Replaces the date under the clock (the story uses it to show how late the payment is). */
+  caption?: string;
   onPay?: () => void;
   payDisabled?: boolean;
 }
@@ -31,7 +33,7 @@ const APPS = [
  * each lock level; it is not the phone. Emergency calls, incoming calls/SMS and the payment app are
  * available at every level (consumer rule 3).
  */
-export function PhoneSimulator({ level, now, amountDue, nextStepIn, onPay, payDisabled }: Props) {
+export function PhoneSimulator({ level, now, amountDue, nextStepIn, onPay, payDisabled, caption }: Props) {
   const [dialer, setDialer] = useState(false);
   const due = `${formatUsdc(amountDue)} USDC`;
   const d = new Date(now * 1000);
@@ -46,7 +48,7 @@ export function PhoneSimulator({ level, now, amountDue, nextStepIn, onPay, payDi
           <div className={`flex items-center justify-between px-6 pb-1 pt-3 text-[11px] font-semibold ${level === 3 ? "text-white/80" : "text-ink"}`}>
             <span>{clock}</span>
             <span className="h-4 w-16 rounded-full bg-[#1b2422]" aria-hidden />
-            <span>LTE</span>
+            <span>Safaricom</span>
           </div>
 
           {level === 3 ? (
@@ -67,7 +69,7 @@ export function PhoneSimulator({ level, now, amountDue, nextStepIn, onPay, payDi
               {level === 0 && (
                 <div className="mt-6 text-center">
                   <p className="font-serif text-4xl text-ink">{clock}</p>
-                  <p className="mt-1 text-xs text-muted">{date} (UTC)</p>
+                  <p className="mt-1 text-xs text-muted">{caption ?? `${date} (UTC)`}</p>
                 </div>
               )}
 
@@ -146,6 +148,7 @@ function Kiosk({ due, onPay, payDisabled, onEmergency }: { due: string; onPay?: 
         <path d="M8 10.5V8a4 4 0 018 0v2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
       </svg>
       <p className="mt-4 text-center font-serif text-[22px] leading-tight">This phone is restricted until the next payment</p>
+      <p className="mt-1.5 text-center text-[11px] italic text-white/60" lang="sw">Simu hii imezuiliwa hadi malipo yajayo</p>
       <p className="mt-3 text-center text-xs text-white/70">Amount due</p>
       <p className="text-center text-xl font-semibold">{due}</p>
       <p className="mt-4 text-center text-[11px] leading-relaxed text-white/60">
