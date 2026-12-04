@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { ConnectButton, NetworkBanner } from "./Wallet";
 
 const TABS = [
@@ -16,19 +17,50 @@ const TABS = [
 /** The mark is the lock ladder: open, notice, partial, full. */
 function Mark() {
   return (
-    <svg viewBox="0 0 24 24" className="size-6" aria-hidden>
+    <svg viewBox="0 0 24 24" className="size-6 text-ink" aria-hidden>
       <rect x="2" y="15" width="4" height="6" rx="1" fill="var(--color-accent)" />
-      <rect x="7.3" y="11" width="4" height="10" rx="1" fill="var(--color-ink)" />
-      <rect x="12.6" y="7" width="4" height="14" rx="1" fill="var(--color-ink)" />
-      <rect x="18" y="3" width="4" height="18" rx="1" fill="var(--color-ink)" />
+      <rect x="7.3" y="11" width="4" height="10" rx="1" fill="currentColor" />
+      <rect x="12.6" y="7" width="4" height="14" rx="1" fill="currentColor" />
+      <rect x="18" y="3" width="4" height="18" rx="1" fill="currentColor" />
     </svg>
   );
 }
 
+/** True while the dark story band (#story) sits under the header. */
+function useOverNight(pathname: string) {
+  const [over, setOver] = useState(false);
+  useEffect(() => {
+    if (pathname !== "/") return;
+    let frame = requestAnimationFrame(check);
+    function check() {
+      frame = 0;
+      const el = document.getElementById("story");
+      const r = el?.getBoundingClientRect();
+      setOver(!!r && r.top <= 64 && r.bottom >= 64);
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+      setOver(false);
+    };
+  }, [pathname]);
+  return over;
+}
+
 export function Header() {
   const pathname = usePathname();
+  const night = useOverNight(pathname);
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur">
+    <header
+      data-night={night || undefined}
+      className={`sticky top-0 z-20 border-b backdrop-blur transition-colors duration-300 ${
+        night ? "night-header border-white/10 bg-[#0f1d19]/85" : "border-line bg-paper/90"
+      }`}
+    >
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6 md:h-16 md:flex-nowrap md:py-0">
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
           <Mark />

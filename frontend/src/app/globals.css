@@ -98,6 +98,15 @@ input[type="range"] {
 }
 .nav-fade::-webkit-scrollbar { display: none; }
 
+/* Header over the dark story band: invert text and pills. */
+.night-header { color: white; }
+.night-header .text-ink { color: white; }
+.night-header .text-muted { color: rgb(255 255 255 / 0.65); }
+.night-header .bg-ink { background-color: white; color: var(--color-night); }
+.night-header .bg-ink.text-white { color: var(--color-night); }
+.night-header .border-line-strong { border-color: rgb(255 255 255 / 0.25); }
+.night-header a:hover { background-color: rgb(255 255 255 / 0.08); }
+
 /* Story page */
 .story-night {
   background:
