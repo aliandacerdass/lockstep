@@ -236,6 +236,11 @@ function RepaymentPanel({ snapshot: s, repayment: r, eventsLoading }: { snapshot
         <EmptyState title="No loans originated yet.">Repayment rates need at least one loan with an instalment due.</EmptyState>
       ) : (
         <>
+          <p className="mb-5 flex flex-wrap items-center gap-2 rounded-lg bg-warn-soft px-3 py-2 text-sm text-ink-2">
+            <MockBadge title="Demo time scale: 1 day = 30 s, a contract parameter of the DEMO lock profile." />
+            Demo loans run on a 30-second instalment clock, so an unpaid demo loan is late within minutes. These rates describe the demo
+            book, not a forecast.
+          </p>
           <dl className="grid grid-cols-2 gap-6 md:grid-cols-4">
             <Metric label="Repayment rate, plan vs paid" value={formatPct(r.rrPlanVsPaid)} note={r.planned === 0n ? "No instalment due yet" : `${formatUsdc(r.paid)} paid of ${formatUsdc(r.planned)} USDC due`} />
             <Metric label="RAR30" value={formatPct(r.rar30)} note={`${formatUsdc(r.rar30Principal)} USDC more than 30 days past paidUntil`} />

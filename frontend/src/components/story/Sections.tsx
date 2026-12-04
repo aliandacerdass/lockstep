@@ -123,7 +123,7 @@ function VerifyButton({ deviceId }: { deviceId?: string }) {
           <p>digest {short(state.check.digest)}</p>
           <p>r {short(state.check.r)} · s {short(state.check.s)}</p>
           <p>returned {short(state.check.result)}</p>
-          <p>gas {state.check.gas.toLocaleString("en-US")}</p>
+          <p>gas {state.check.gas.toLocaleString("en-US")} (as a transaction, incl. 21,000 base)</p>
           <p className="mt-2 font-sans text-xs text-muted">Run from your browser: the signature comes from the transaction calldata, the hashing is SHA-256 here, and the check is Avalanche&apos;s precompile, not LOCKSTEP code.</p>
         </div>
       )}
@@ -353,7 +353,7 @@ export function Proof() {
   const tests: [string, string][] = [
     ["109", "contract tests, including fuzz and invariant tests"],
     [String(deployedContracts.length), "contracts deployed and verified on Fuji"],
-    [String(demoTransactions.length), "recorded demo transactions you can open"],
+    ["~31k", "gas for a transaction that only asks the P-256 precompile, including the 21,000 base cost"],
     ["23", "Android unit tests: the phone signs the exact bytes the contract hashes"],
   ];
   return (

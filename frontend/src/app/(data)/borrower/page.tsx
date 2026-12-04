@@ -362,11 +362,11 @@ function LoanView({ data }: { data: Found }) {
 function Signal({ ok, label, detail, source }: { ok: boolean; label: string; detail: string; source: string }) {
   return (
     <li className="flex items-start gap-3">
-      <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full ${ok ? "bg-accent-soft text-accent-ink" : "bg-danger-soft text-danger"}`} aria-hidden>
+      <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full ${ok ? "bg-accent-soft text-accent-ink" : "bg-sunken text-muted"}`} aria-hidden>
         {ok ? (
           <svg viewBox="0 0 16 16" className="size-3"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
         ) : (
-          <svg viewBox="0 0 16 16" className="size-3"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+          <svg viewBox="0 0 16 16" className="size-3"><path d="M4 8h8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
         )}
       </span>
       <span>
