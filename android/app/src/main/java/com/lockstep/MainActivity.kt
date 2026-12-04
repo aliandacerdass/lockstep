@@ -143,6 +143,9 @@ class MainActivity : Activity() {
         addView(Ui.text(context, if (full) "Phone restricted" else "Apps restricted", 34f, Color.WHITE, true).apply {
             setPadding(0, Ui.dp(context, 24), 0, Ui.dp(context, 8))
         })
+        addView(Ui.text(context, "Simu hii imezuiliwa hadi malipo yajayo", 15f, 0xFF94A3B8.toInt()).apply {
+            setPadding(0, 0, 0, Ui.dp(context, 10))
+        })
         addView(Ui.text(context, "Your phone loan payment is overdue. Pay to unlock. It unlocks within seconds of payment.", 18f, 0xFFCBD5E1.toInt()))
         addView(Ui.text(context, "Amount due", 15f, 0xFF94A3B8.toInt()).apply { setPadding(0, Ui.dp(context, 28), 0, 0) })
         addView(Ui.text(context, Ui.usdc(s.amountDue), 44f, Color.WHITE, true))
