@@ -38,7 +38,7 @@ export function Hero() {
           <span className="live-dot size-2 rounded-full bg-accent" aria-hidden />
           Live on Avalanche Fuji{s ? `, block ${formatInt(s.blockNumber)}` : ""}
         </p>
-        <h1 className="mt-6 font-serif text-[46px] leading-[0.95] tracking-[-0.05em] text-ink sm:text-[64px] lg:text-[84px] xl:text-[92px]">
+        <h1 className="mt-6 font-serif text-[46px] leading-[0.95] tracking-[-0.05em] text-ink sm:text-[60px] lg:text-[70px] xl:text-[78px]">
           <span className="block"><RiseWords text="The phone is the collateral." /></span>
           <span className="block text-ink-2"><RiseWords text="Now investors can check it." offset={5} /></span>
         </h1>

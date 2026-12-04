@@ -31,7 +31,7 @@ export function Header() {
                   <Link
                     href={t.href}
                     aria-current={active ? "page" : undefined}
-                    className={`block rounded-full px-3 py-1.5 text-sm transition-colors ${
+                    className={`block rounded-full px-3 py-1.5 font-mono text-[11.5px] uppercase tracking-[0.06em] transition-colors ${
                       active ? "bg-ink font-semibold text-paper" : "text-muted hover:bg-sunken hover:text-ink"
                     }`}
                   >
@@ -42,7 +42,7 @@ export function Header() {
             })}
           </ul>
         </nav>
-        <span className="hidden shrink-0 rounded-full border border-line-strong px-2.5 py-1 text-[11px] text-muted lg:inline">Avalanche Fuji testnet</span>
+        <span className="hidden shrink-0 font-mono text-[11px] uppercase tracking-[0.06em] text-muted lg:inline">Fuji testnet</span>
         <div className="ml-auto shrink-0 md:ml-0">
           <ConnectButton />
         </div>
